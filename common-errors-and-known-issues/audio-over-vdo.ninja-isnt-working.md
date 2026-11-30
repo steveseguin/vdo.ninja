@@ -1,5 +1,5 @@
 ---
-description: Find where audio stops: at the microphone, in the browser, or in OBS.
+description: Find where audio stops between the microphone, the browser, and OBS.
 ---
 
 # Audio over VDO.Ninja isn't working

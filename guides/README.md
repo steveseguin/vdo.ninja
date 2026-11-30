@@ -1,5 +1,5 @@
 ---
-description: Choose a VDO.Ninja guide by what you want to do: phone cameras, OBS, guests, audio, recording, or picture quality.
+description: Guides for phone cameras, OBS, guest rooms, audio, recording, and picture quality.
 ---
 
 # VDO.Ninja guides and how-to articles
