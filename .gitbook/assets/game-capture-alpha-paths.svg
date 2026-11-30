@@ -13,7 +13,7 @@
     <rect x="40" y="248" width="640" height="112" rx="12" fill="#eaf3ff" stroke="#2463ac" stroke-width="2"/>
     <text x="360" y="282" font-size="27" font-weight="bold" fill="#174d8c">Browser + H.264</text>
     <text x="360" y="313" font-size="24" fill="#17253b">Chrome or OBS Browser Source</text>
-    <text x="360" y="342" font-size="23" fill="#174d8c">vdo.ninja/alpha/ viewer + &amp;transparent</text>
+    <text x="360" y="342" font-size="23" fill="#174d8c">vdo.ninja viewer + &amp;transparent</text>
     <text x="360" y="391" font-size="23" fill="#46556c">OR</text>
     <rect x="40" y="410" width="640" height="86" rx="12" fill="#eaf6ee" stroke="#34754a" stroke-width="2"/>
     <text x="360" y="444" font-size="27" font-weight="bold" fill="#245b36">OBS native receiver + H.264 or VP9</text>

@@ -50,7 +50,7 @@ Spout2 is video-only. Game Capture defaults these sources to **No audio**; selec
 
 Game Capture 0.2.68 adds H.264 browser alpha. The source app must supply transparent pixels through Spout2. Choose the playback mode for your receiver:
 
-* **Browser or OBS Browser Source:** select H.264, set **Alpha Playback** to **Browser / OBS Browser Source (H.264)**, and enable browser alpha. Use the generated viewer link with the `https://vdo.ninja/alpha/` base, preserve its query parameters, and add `&transparent`.
+* **Browser or OBS Browser Source:** select H.264, set **Alpha Playback** to **Browser / OBS Browser Source (H.264)**, and enable browser alpha. Open the viewer link on `https://vdo.ninja/`. Keep the stream ID and password, and add `&transparent` for a clear page background.
 * **Ninja OBS Plugin:** set **Alpha Playback** to **OBS native receiver**, select H.264 or VP9, and enable alpha. In the plugin's **VDO.Ninja Source**, enable **Use Native Receiver (Experimental)**.
 
 Start at 720p30, then raise the resolution or frame rate after checking playback. Stop streaming and capture before changing alpha modes.
@@ -58,6 +58,10 @@ Start at 720p30, then raise the resolution or frame rate after checking playback
 If a sender is listed but displays black, configure Game Capture and the sender app to use the same GPU in Windows Graphics settings.
 
 The complete setup and troubleshooting flow is in [Using Game Capture and Spout2 with VDO.Ninja](../guides/using-game-capture-with-vdo.ninja.md).
+
+## Apple Silicon Mac
+
+The [Game Capture Mac beta](https://github.com/steveseguin/game-capture/releases/tag/macos-v0.2.69-beta.1) can send a transparent window or Syphon source on macOS 14.2 or later. Select H.264, choose **Browser / OBS Browser Source (H.264)**, enable browser alpha, and share the viewer link. See the [Mac setup guide](https://steveseguin.github.io/game-capture/macos-guide.html) for capture permissions.
 
 ## Downloads
 

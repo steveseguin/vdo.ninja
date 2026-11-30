@@ -64,11 +64,11 @@ A director can also address a specific guest via full screen text messages, or v
 
 Text Messages can be broadcast to the room from the director.
 
-### Switch a guest to Meshcast (alpha)
+### Switch a guest to Meshcast
 
-On current alpha pages, open a guest's **Additional Controls** and select **Use Meshcast**, the last button after **Rotate Video**. Select it again to return the guest to direct connections. Both the director and guest need the updated alpha page for the button to appear.
+On vdo.ninja, open a guest's **Additional Controls** and select **Use Meshcast**, the last button after **Rotate Video**. Select it again to return the guest to direct connections.
 
-Meshcast can reduce the guest's upload load by having a server distribute their stream. A small broadcast icon beside the guest indicators shows status details on hover. See [switching a connected guest to Meshcast](../../newly-added-parameters/and-meshcast.md#switch-a-connected-guest-from-the-directors-room-alpha) for the steps, screenshot, and viewer compatibility details.
+Meshcast can reduce the guest's upload load by having a server distribute their stream. A small broadcast icon beside the guest indicators shows status details on hover. See [switching a connected guest to Meshcast](../../newly-added-parameters/and-meshcast.md#switch-a-connected-guest-from-the-directors-room) for the steps, screenshot, and viewer compatibility details.
 
 ## Isolated Solo links for each Room Guest <a href="#h.208l8vmog36i" id="h.208l8vmog36i"></a>
 

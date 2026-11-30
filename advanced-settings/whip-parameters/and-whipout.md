@@ -34,7 +34,7 @@ Added experimental "WHIP" support to VDO.Ninja, which means in the near future y
 To publish use: [https://whip.vdo.ninja/bearertoken](https://whip.vdo.ninja/bearertoken)\
 To view use: [https://vdo.ninja/?whip=bearertoken](https://vdo.ninja/?whip=bearertoken)
 
-You can also go to [https://vdo.ninja/alpha/whip](https://vdo.ninja/alpha/whip) for a page to help auto-generate basic VDO.Ninja WHIP links for you.
+You can also go to [https://vdo.ninja/whip](https://vdo.ninja/whip) for a page to help auto-generate basic VDO.Ninja WHIP links for you.
 
 You have to use a version of OBS that contains WHIP support to get OBS to WHIP working. As of April 2023, these are some builds of OBS that support WHIP:\
 [https://github.com/obsproject/obs-studio/suites/12263428876/artifacts/649328007](https://github.com/obsproject/obs-studio/suites/12263428876/artifacts/649328007) win (x64)\
@@ -59,7 +59,7 @@ There's a few requirements to make it work though, so either an API wrapper is n
 
 You can also add [`&autowhep`](and-autowhep.md) if your WHIP output service uses a known URL pattern and you want VDO.Ninja to try deriving the matching WHEP share URL before the WHIP response is available.
 
-I've refined the WHIP service on `vdo.ninja/alpha/?whipview=xxx`, making it as robust as I can I think, so if some third-party WHIP client/app doesn't work with it, it may not an issue with VDO.Ninja. In those cases it will be up to the client to ensure full support of the WHIP specification, else it may not work with VDO.Ninja.
+I've refined the WHIP service on `vdo.ninja/?whipview=xxx`, making it as robust as I can I think, so if some third-party WHIP client/app doesn't work with it, it may not an issue with VDO.Ninja. In those cases it will be up to the client to ensure full support of the WHIP specification, else it may not work with VDO.Ninja.
 
 ## Related
 

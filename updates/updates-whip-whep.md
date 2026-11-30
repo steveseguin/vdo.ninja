@@ -1,31 +1,10 @@
 ---
-description: Recent highlights only (rolling window)
+description: WHEP playback, WHIP publishing, and recovery controls in VDO.Ninja.
 ---
 
-# Updates - WHIP/WHEP
+# Updates - WHIP and WHEP
 
-[whip-and-whep-tooling.md](../steves-helper-apps/whip-and-whep-tooling.md "mention")
+* **Share a return feed.** In the director's **Share Website** dialog, choose **WHEP video** to play a WHEP endpoint in the room. [Setup](../source-settings/and-website.md)
+* **Recover a connection.** The primary WHIP publisher retries after connection failure. Directors can also restart primary WHIP on a guest or reconnect their own WHEP player. [Recovery controls](../steves-helper-apps/whip-and-whep-tooling.md#director-side-whip-and-whep-recovery-controls)
 
-For live updates, use:
-
-- [https://vdo.ninja/alpha/whip](https://vdo.ninja/alpha/whip)
-- [https://whep.vdo.ninja/](https://whep.vdo.ninja/)
-- [https://cloudflare.vdo.ninja/](https://cloudflare.vdo.ninja/)
-- [https://updates.vdo.ninja/](https://updates.vdo.ninja/)
-
-## Scope of this page
-
-- Only highlights from the last 120 days are kept here.
-- Current window: **November 9, 2025 to March 9, 2026**.
-- Anything older should be removed after permanent docs are updated.
-- This page is not a long-term changelog archive.
-
-## Recent highlights (rolling)
-
-- No curated highlights are currently pinned in this docs branch. Use the live sources above.
-
-## Editor maintenance rule
-
-- Add only recent, high-signal items in the active rolling window.
-- Prefer documenting stable behavior in guides/reference pages, not in update logs.
-- Remove items as they age out of the window.
+Use the [WHIP/WHEP link generator](https://vdo.ninja/whip) to build publishing and playback links.

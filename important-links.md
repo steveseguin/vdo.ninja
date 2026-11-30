@@ -44,7 +44,7 @@ description: All useful links you might take a look at
 | Mixer App Beta | [https://vdo.ninja/beta/mixer](https://vdo.ninja/beta/mixer) |
 | Mixer App Alpha | [https://vdo.ninja/alpha/mixer](https://vdo.ninja/alpha/mixer) |
 | Comms - multi-group audio chat | [https://comms.cam/](https://comms.cam/) |
-| Voice chat room app | [https://vdo.ninja/alpha/meet](https://vdo.ninja/alpha/meet) |
+| Voice chat room app | [https://vdo.ninja/meet](https://vdo.ninja/meet) |
 | Device Support | [https://vdo.ninja/supports](https://vdo.ninja/supports) |
 | Device IDs | [https://vdo.ninja/devices](https://vdo.ninja/devices) |
 | Web-based Media Conversion Tools | [https://isolated.vdo.ninja/convert](https://isolated.vdo.ninja/convert) |
@@ -53,9 +53,10 @@ description: All useful links you might take a look at
 | Remote Monitor | [https://vdo.ninja/monitor](https://vdo.ninja/monitor) |
 | Tech Demonstrations | [https://vdo.ninja/examples/](https://vdo.ninja/examples/) |
 | Domain-isolated hosted version | [https://isolated.vdo.ninja](https://isolated.vdo.ninja/) |
+| VDO.Ninja for Stream Deck | [Setup guide and download](https://steveseguin.github.io/vdo-streamdeck/) |
 | Companion | [https://companion.vdo.ninja/](https://companion.vdo.ninja/) |
-| MIDI Controller App | [https://vdo.ninja/alpha/remotemidi](https://vdo.ninja/alpha/remotemidi) |
-| API / IFRAME sandbox page for developers | [https://vdo.ninja/alpha/iframe](https://vdo.ninja/alpha/iframe) |
+| MIDI Controller App | [https://vdo.ninja/remotemidi](https://vdo.ninja/remotemidi) |
+| API / IFRAME sandbox page for developers | [https://vdo.ninja/iframe](https://vdo.ninja/iframe) |
 | Example for multiple rooms | [https://vdo.ninja/examples/multi?rooms=room1,room2,room3](https://vdo.ninja/examples/multi?rooms=room1,room2,room3) |
 | VDO.Ninja shop | [https://zero.vdo.ninja](https://zero.vdo.ninja) |
 | Logos and media assets | [https://drive.google.com/drive/folders/1gYfxKEvFbKl_UgHBT5PeGc5PJ-8yrGqW](https://drive.google.com/drive/folders/1gYfxKEvFbKl_UgHBT5PeGc5PJ-8yrGqW) |
@@ -65,14 +66,14 @@ description: All useful links you might take a look at
 | Chat Lite | [https://vdo.ninja/chat-lite/](https://vdo.ninja/chat-lite/) |
 | Meshcast Server List | [https://meshcast.io/servers.json](https://meshcast.io/servers.json) |
 | Meshcast v2 app | [https://app.meshcast.io](https://app.meshcast.io) |
-| Speed Test | [https://vdo.ninja/alpha/check](https://vdo.ninja/alpha/check) |
-| Testing regions for alpha check | [https://vdo.ninja/alpha/regions](https://vdo.ninja/alpha/regions) |
+| Speed Test | [https://vdo.ninja/check](https://vdo.ninja/check) |
+| Speed test regions | [https://vdo.ninja/regions](https://vdo.ninja/regions) |
 | VDO.Ninja + Chat Overlay Auto Mixer | [https://chat.overlay.ninja/automix](https://chat.overlay.ninja/automix) |
 | VDO.Ninja + Social Stream Auto Mixer | [https://socialstream.ninja/automix](https://socialstream.ninja/automix) |
 | Proxy helper for `&proxy` | [https://proxy.vdo.ninja/alpha/](https://proxy.vdo.ninja/alpha/) |
 | WHIP support for VDO.Ninja | [https://whip.vdo.ninja/](https://whip.vdo.ninja/) |
 | Publish via WHIP | [https://vdo.ninja/whip](https://vdo.ninja/whip) |
-| Publish via WHIP (alpha) | [https://vdo.ninja/alpha/whip](https://vdo.ninja/alpha/whip) |
+| Publish via WHIP | [https://vdo.ninja/whip](https://vdo.ninja/whip) |
 | Use VDO.Ninja and Kick chat at the same time | [https://vdo.ninja/kick](https://vdo.ninja/kick) |
 | Teleprompter | [https://vdo.ninja/teleprompter](https://vdo.ninja/teleprompter) |
 | Mic Test | [https://vdo.ninja/mictest](https://vdo.ninja/mictest) |

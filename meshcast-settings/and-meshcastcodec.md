@@ -14,9 +14,11 @@ Meshcast Option / Sender-Side Option! ([`&meshcast`](../newly-added-parameters/a
 
 Example: `&meshcastcodec=h264`
 
-<table><thead><tr><th width="209">Value</th><th>Description</th></tr></thead><tbody><tr><td><code>h264</code></td><td>h264 codec</td></tr><tr><td><code>vp8</code></td><td>vp8 codec</td></tr><tr><td><code>vp9</code></td><td>vp9 codec</td></tr><tr><td><code>42e01f</code>*</td><td>open h264 codec</td></tr><tr><td>(xxxxxx)*</td><td>h264 profile IDs</td></tr></tbody></table>
-
-\*on beta and alpha
+| Value | Requested codec |
+| --- | --- |
+| `h264` | H.264 |
+| `vp8` | VP8 |
+| `vp9` | VP9 |
 
 ## Details
 
@@ -24,13 +26,7 @@ Adding `&meshcastcodec` to the publisher's side together with [`&meshcast`](../n
 
 Example usage: `https://vdo.ninja/?meshcast&meshcastcodec=vp9`
 
-There's 4 codec options currently, including the default option:
-
-* The unspecified default, which is software h264.&#x20;
-* There's also `h264`, which is what the browser then sets. This could include hardware encoding, but that will not work with Firefox or Safari viewers then.&#x20;
-* `vp8` is pretty compatible, so if the default codec doesn't work, you can try that.&#x20;
-* `vp9` is also available, which has better compression/quality, but not fully compatible with all devices.&#x20;
-* av1 and svc are not yet supported, but that is planned at some point.
+Choose a codec the sender can encode and the viewers can decode. If a viewer cannot play the chosen codec, try VP8 or H.264.
 
 ## Related
 

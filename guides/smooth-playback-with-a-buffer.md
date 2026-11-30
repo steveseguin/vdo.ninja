@@ -6,6 +6,10 @@ description: Add or remove playback buffering in OBS, understand buffer=0, and c
 
 A playback buffer gives late-arriving media more time before it is shown. Try it for uneven delivery when a little extra delay is acceptable. First check the [connection](choose-a-network-for-live-events.md) and [bitrate](how-do-i-control-bitrate-quality.md); buffering cannot sustain a stream that needs more upload than is available.
 
+## Align several cameras for OBS
+
+Open [Camera sync](https://vdo.ninja/examples/camera-sync.html), paste two to eight viewer links, one per line, and choose **Load cameras**. Keep their microphones on for an audio clap test. Choose **Capture one clap**, then clap where every camera can hear it. Repeat to check the timing, choose **Apply suggested delays**, and use **Copy all view links** to paste the adjusted links into the corresponding OBS Browser Sources.
+
 ## Normal VDO.Ninja video
 
 1. In OBS, right-click the camera's **Browser Source > Properties**.

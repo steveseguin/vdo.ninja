@@ -91,6 +91,8 @@ There is a toggle in the director's room which adds `&trb=2000` to the guest's i
 
 ![](<../../.gitbook/assets/image (94) (1).png>)
 
+For a guest's speaker view, larger camera tiles can receive a larger share of this budget. See [how tile size affects room bitrate](../../guides/video-bitrate-in-rooms.md#give-the-active-speaker-more-detail).
+
 ## Related
 
 {% content-ref url="roombitrate.md" %}

@@ -89,7 +89,9 @@ By using \&midichannel=1, you can again set VDO.Ninja to only trigger on inputs 
 
 This command is not compatible with \&midiout or \&midiin.&#x20;
 
-## Elgato Streamdeck support
+## Elgato Stream Deck
+
+For guest selection, mic controls, scenes, and dial feedback, use the [VDO.Ninja Stream Deck plugin](../steves-helper-apps/vdo-ninja-stream-deck.md). To use your existing MIDI mappings, follow the MIDI setup below.
 
 You can configure a Streamdeck to issue MIDI commands, via the use of a MIDI plugin for Streamdeck. This allows you to send hotkey commands from your Streamdeck to VDO.Ninja locally, on the same computer, or even remotely, via the MIDI remote control feature.
 

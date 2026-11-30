@@ -50,7 +50,7 @@ It takes a comma separated list:
 * Third value is how sticky the gate-open position is, in milliseconds. The current implementation checks this in 100-ms steps, so use multiples of 100 ms. For example, `3000` means about 3 seconds.
 
 Example:\
-[`https://vdo.ninja/alpha/?noisegate&noisegatesettings=10,25,3000`](https://vdo.ninja/alpha/?noisegate\&noisegatesettings=10,25,3000)
+[`https://vdo.ninja/?noisegate&noisegatesettings=10,25,3000`](https://vdo.ninja/?noisegate\&noisegatesettings=10,25,3000)
 
 To help users with testing the noise gate and configuring the noise gate settings, there's an interactive page here for it: [https://vdo.ninja/noisegate](https://vdo.ninja/noisegate)
 

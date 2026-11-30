@@ -5,7 +5,7 @@ description: Makes the screen share behave like a webcam share
 # \&smallshare
 
 Sender-Side Option! ([`&push`](../../source-settings/push.md))\
-Viewer-Side Option! ([`&scene`](../view-parameters/scene.md), [`&room`](../../general-settings/room.md), [`&solo`](../mixer-scene-parameters/and-solo.md)) \*on alpha
+Viewer-Side Option! ([`&scene`](../view-parameters/scene.md), [`&room`](../../general-settings/room.md), [`&solo`](../mixer-scene-parameters/and-solo.md))
 
 ## Details
 

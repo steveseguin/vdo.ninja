@@ -14,6 +14,8 @@ MIDI hotkeys are compatible with an Elgato Streamdeck by means of a free Streamd
 [midi.md](../midi-settings/midi.md)
 {% endcontent-ref %}
 
+For Stream Deck keys and dials, the [native VDO.Ninja plugin](../steves-helper-apps/vdo-ninja-stream-deck.md) connects directly to your room.
+
 ## Bitfocus Companion
 
 There is also Bitfocus Companion control compatibility, available here: [https://github.com/bitfocus/companion-module-vdo-ninja](https://github.com/bitfocus/companion-module-vdo-ninja)

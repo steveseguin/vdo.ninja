@@ -275,6 +275,8 @@ The VDO.Ninja Podcast Studio (`/podcast/`) has its own advanced recording system
 * **Cloud upload** — guest backups go to Google Drive during recording; host recordings upload to Dropbox after Stop
 * **`&studioiso`** — controls whether isolated disk recording is enabled (on by default)
 
+To show guests a presentation in [Podcast Studio](https://vdo.ninja/podcast/), click **Share screen** and choose the tab, window, or screen in the browser picker. Click **Stop sharing** to end the presentation. Use the host microphone selector for your voice.
+
 After reopening, look under **Timeline & Outputs** for **Saved audio**. Expand the saved take and choose **Prepare download** for each track, then download the WAV or original audio. Copies stay until you choose **Clear saved audio** or clear your browser data. Use the same browser and device; interrupted takes may be incomplete.
 
 This is a distinct recording pipeline from the standard `&record` system — it is designed specifically for podcast workflows where you need separate, high-quality audio tracks per guest.

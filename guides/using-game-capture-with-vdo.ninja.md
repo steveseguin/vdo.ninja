@@ -49,11 +49,11 @@ Use [Game Capture 0.2.68 or later](https://github.com/steveseguin/game-capture/r
 3. Set **Alpha Playback** to **Browser / OBS Browser Source (H.264)**.
 4. Turn on **Enable browser alpha (H.264)**. Selecting the playback mode alone does not enable it.
 5. Start capture and select **GO LIVE**, then **Copy Link**.
-6. Change the viewer link's base to `https://vdo.ninja/alpha/`, keeping everything from `?` onward. Add `&transparent` and open it in Chrome or an OBS **Browser Source**.
+6. Open the viewer link on `https://vdo.ninja/` in Chrome or an OBS **Browser Source**. Keep everything from `?` onward and add `&transparent` to clear the page background.
 
 For example, `https://vdo.ninja/?view=YOUR_ID&password=YOUR_PASSWORD` becomes:
 
-`https://vdo.ninja/alpha/?view=YOUR_ID&password=YOUR_PASSWORD&transparent`
+`https://vdo.ninja/?view=YOUR_ID&password=YOUR_PASSWORD&transparent`
 
 Keep your own stream ID, password, and any other query parameters. In OBS, add a **Color Source** or another picture and drag it below the Browser Source in the Sources list. You should see it through the transparent areas, without a black box around the avatar.
 
@@ -82,7 +82,7 @@ For a receiver that cannot play alpha, turn alpha off and choose **Alpha Backgro
 * **Sender is black:** set both apps to the same GPU in Windows **Settings -> System -> Display -> Graphics**.
 * **No sound:** choose an audio source; Spout2 carries no audio.
 * **Alpha option is disabled:** choose the **VDO.Ninja** output and **H.264** video codec for Browser alpha.
-* **No video in Browser alpha mode:** use the `/alpha/` viewer URL and confirm the alpha checkbox is on. Older viewers cannot play this mode. Reload or reconnect the viewer if playback stops.
+* **No video in Browser alpha mode:** confirm **Enable browser alpha (H.264)** is on, then reload the viewer on `https://vdo.ninja/` and reconnect.
 * **Transparent areas are solid:** confirm the source app sends alpha, the alpha checkbox is on, and **Alpha Playback** matches your receiver. Browser viewers cannot composite the native mode's separate mask.
 * **Translucent colors look washed out in OBS:** right-click the Browser Source and choose **Blending Method -> SRGB Off**.
 * **Low frame rate or high CPU:** lower the resolution or FPS. Try hardware H.264 encoding for the color video.

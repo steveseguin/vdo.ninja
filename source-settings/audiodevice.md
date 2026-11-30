@@ -40,11 +40,13 @@ This web-based tool will also auto-create links for you, just by clicking on the
 
 There is a toggle in the director's room which adds `&ad` to the guest's invite link.![](<../.gitbook/assets/image (95) (2).png>)
 
-### Update in V22
+### Select two microphones at setup
 
-`&audiodevice` can accept multiple audio devices now. `&audiodevice=cam,cable` for example, will select the camlink and virtual audio cable devices as an audio source when joining.
+Add a comma-separated list to the guest's link, for example `&audiodevice=USB_Mic,CABLE_Output`. Use a distinct device name or ID for each input. If a name matches several microphones, use the full device label or its ID from [Devices](https://vdo.ninja/devices). A device whose name contains a comma can still be selected by its full name. Check the selected inputs before joining.
 
-`&audiodevice={device name}` will now also now show the selected audio devices before joining, while `&audiodevice=1` or `&audiodevice=0` will still hide the option to change or see audio devices.
+### Change a microphone during a session
+
+In the director's room, open **Audio settings** on the guest's tile and load their device list. Under **Add microphone**, choose the second input and click **request**. The guest approves the change unless they have already granted remote control, in which case the button says **apply**. When two or more inputs are active, use **Remove microphone** to take one out of the mix. The other input stays live.
 
 ## Related
 

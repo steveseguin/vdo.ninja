@@ -1,29 +1,9 @@
 ---
-description: Recent highlights only (rolling window)
+description: Controls for VDO.Ninja mixer layouts and guest feeds.
 ---
 
 # Updates - Mixer App
 
-[mixer-app.md](../steves-helper-apps/mixer-app.md "mention")
+Open the [Mixer](https://vdo.ninja/mixer) to arrange guest feeds in scenes. You can crop each slot independently and keep the crop settings with the saved layout. See the [Mixer guide](../steves-helper-apps/mixer-app.md).
 
-For live updates, use:
-
-- [https://vdo.ninja/alpha/mixer](https://vdo.ninja/alpha/mixer)
-- [https://updates.vdo.ninja/](https://updates.vdo.ninja/)
-
-## Scope of this page
-
-- Only highlights from the last 120 days are kept here.
-- Current window: **November 9, 2025 to March 9, 2026**.
-- Anything older should be removed after permanent docs are updated.
-- This page is not a long-term changelog archive.
-
-## Recent highlights (rolling)
-
-- No curated highlights are currently pinned in this docs branch. Use the live sources above.
-
-## Editor maintenance rule
-
-- Add only recent, high-signal items in the active rolling window.
-- Prefer documenting stable behavior in guides/reference pages, not in update logs.
-- Remove items as they age out of the window.
+To switch layouts from a Stream Deck, connect the director mixer room and add a **Mixer Control** key. [Stream Deck setup](../steves-helper-apps/vdo-ninja-stream-deck.md)

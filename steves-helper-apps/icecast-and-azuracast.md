@@ -14,8 +14,8 @@ The setup helper builds the link for you:
 
 The alpha helper is here:
 
-{% embed url="https://vdo.ninja/alpha/icecast" %}
-[https://vdo.ninja/alpha/icecast](https://vdo.ninja/alpha/icecast)
+{% embed url="https://vdo.ninja/icecast" %}
+[https://vdo.ninja/icecast](https://vdo.ninja/icecast)
 {% endembed %}
 
 There are two modes:

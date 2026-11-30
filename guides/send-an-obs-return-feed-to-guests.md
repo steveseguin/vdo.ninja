@@ -150,7 +150,7 @@ https://vdo.ninja/?room=ROOM&push=RETURN_ID&mediamtx=media.example.com
 https://vdo.ninja/?room=ROOM&push=RETURN_ID&whipout=ENCODED_WHIP_URL&autowhep
 ```
 
-[`&autowhep`](../advanced-settings/whip-parameters/and-autowhep.md) recognizes common URL patterns, including Cloudflare Stream's. Use [`&whepshare`](../advanced-settings/whip-parameters/and-whepshare.md) to set the WHEP playback URL yourself; it takes priority. `&whepshare` can also share a stream that is already on a WHEP server. [`&cftoken`](../advanced-settings/whip-parameters/and-cftoken-alpha.md) is an alpha shortcut; test it first.
+[`&autowhep`](../advanced-settings/whip-parameters/and-autowhep.md) recognizes common URL patterns, including Cloudflare Stream's. Use [`&whepshare`](../advanced-settings/whip-parameters/and-whepshare.md) to set the WHEP playback URL yourself; it takes priority. `&whepshare` can also share a stream that is already on a WHEP server. [`&cftoken`](../advanced-settings/whip-parameters/and-cftoken-alpha.md) is an option for a Cloudflare Stream publisher.
 
 {% hint style="danger" %}
 Keep WHIP URLs and tokens only on the publisher link. Never put a publishing credential in a guest invite.
@@ -160,7 +160,7 @@ Keep WHIP URLs and tokens only on the publisher link. Never put a publishing cre
 
 ## Share a website player instead
 
-In the Director's Room, select **Share Website**, paste an embeddable player URL, and send it to the guests. See [`&website`](../source-settings/and-website.md).
+In the Director's Room, select **Share Website**, paste an embeddable player URL, and send it to the guests. If the return is a WHEP endpoint, select **WHEP video** as the link type and paste the playback URL. See [website and WHEP sharing](../source-settings/and-website.md).
 
 <figure><img src="../.gitbook/assets/obs-return-share-website-dialog.png" alt="VDO.Ninja Share Website dialog with a field for an embeddable website URL"><figcaption><p>The director can share an embeddable player with every guest.</p></figcaption></figure>
 

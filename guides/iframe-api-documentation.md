@@ -350,7 +350,7 @@ This approach can allow you to do very advanced and dynamic configurations for V
 <style>body,iframe{width:100%;height:100%;margin:0;padding:0;border:0;background-color:#0000;}</style><body></body><script>
 
 var IFRAMEWINDOW = document.createElement("iframe"); // create VDO.Ninja in an IFRAME
-IFRAMEWINDOW.src = "https://vdo.ninja/alpha/?scene&transparent&room=sssss123";
+IFRAMEWINDOW.src = "https://vdo.ninja/?scene&transparent&room=sssss123";
 
 IFRAMEWINDOW.onload = function(){ // start polling shortly after we connect
     setInterval(function(){

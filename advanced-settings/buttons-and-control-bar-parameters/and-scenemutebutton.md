@@ -4,20 +4,20 @@ description: Lets a guest mute their microphone and shared audio in scenes while
 
 # \&scenemutebutton
 
-Guest-side option. Currently available in [VDO.Ninja alpha](https://vdo.ninja/alpha/); use updated alpha pages for the guest and scene viewers.
+Guest-side option.
 
 ## Details
 
 Add `&scenemutebutton` to a guest's invite link to show **Mute in scenes** beside their microphone button. The guest can then talk to the room without their voice playing in the scene outputs used for the show.
 
 ```text
-https://vdo.ninja/alpha/?room=YOUR_ROOM&scenemutebutton
+https://vdo.ninja/?room=YOUR_ROOM&scenemutebutton
 ```
 
 For example, capture this room scene in OBS:
 
 ```text
-https://vdo.ninja/alpha/?room=YOUR_ROOM&scene=0
+https://vdo.ninja/?room=YOUR_ROOM&scene=0
 ```
 
 The button starts off. When the guest enables it, the broadcast icon turns amber and the label changes to **Muted in scenes**. It covers both their microphone and separate screenshare audio. Directors, co-directors and normal room participants can still hear them, provided their microphone and listening controls allow it.

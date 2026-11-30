@@ -51,7 +51,7 @@ Use a Spout2 avatar or graphics source that supplies an alpha channel in [Game C
 
 This native mode sends H.264 or VP9 color video with a separate VP9 transparency mask. Its browser viewers receive only the color video.
 
-For transparency in an ordinary OBS **Browser Source** or Chrome, choose Game Capture's H.264 **Browser** alpha mode instead and use the VDO.Ninja `/alpha/` viewer. Follow the [browser alpha setup](../guides/using-game-capture-with-vdo.ninja.md#browser-or-obs-browser-source).
+For transparency in an ordinary OBS **Browser Source** or Chrome, choose Game Capture's H.264 **Browser** alpha mode instead and open the viewer link on `https://vdo.ninja/`. Follow the [browser alpha setup](../guides/using-game-capture-with-vdo.ninja.md#browser-or-obs-browser-source).
 
 See [Using Game Capture and Spout2 with VDO.Ninja](../guides/using-game-capture-with-vdo.ninja.md) for the complete sender setup and troubleshooting flow.
 

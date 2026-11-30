@@ -15,8 +15,8 @@ description: Useful tools that could help you make your stream better
 | Video streaming quality test | [https://vdo.ninja/speedtest](https://vdo.ninja/speedtest) |
 | Remote Monitor | [https://vdo.ninja/monitor](https://vdo.ninja/monitor) |
 | Companion | [https://companion.vdo.ninja/](https://companion.vdo.ninja/) |
-| MIDI Controller App | [https://vdo.ninja/alpha/remotemidi](https://vdo.ninja/alpha/remotemidi) |
-| API / IFRAME sandbox page for developers | [https://vdo.ninja/alpha/iframe](https://vdo.ninja/alpha/iframe) |
+| MIDI Controller App | [https://vdo.ninja/remotemidi](https://vdo.ninja/remotemidi) |
+| API / IFRAME sandbox page for developers | [https://vdo.ninja/iframe](https://vdo.ninja/iframe) |
 | WHIP publish tool | [https://vdo.ninja/whip](https://vdo.ninja/whip) |
 | PTZ control surface | [https://vdo.ninja/ptz.html](https://vdo.ninja/ptz.html) |
 | Ninja OBS Plugin | [https://steveseguin.github.io/ninja-obs-plugin/](https://steveseguin.github.io/ninja-obs-plugin/) |

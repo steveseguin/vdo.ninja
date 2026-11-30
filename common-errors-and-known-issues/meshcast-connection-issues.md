@@ -15,10 +15,9 @@ If guests can’t see/hear each other or director tiles spin when using `&meshca
 
 ## Use Meshcast button is missing
 
-The [Use Meshcast button](../newly-added-parameters/and-meshcast.md#switch-a-connected-guest-from-the-directors-room-alpha) appears at the end of a guest's **Additional Controls** in the director's room.
+The [Use Meshcast button](../newly-added-parameters/and-meshcast.md#switch-a-connected-guest-from-the-directors-room) appears at the end of a guest's **Additional Controls** in the director's room.
 
-* Use current `/alpha/` pages for both the director and the guest. Updating only the director's page is not enough: the guest must report that it supports switching.
-* If both links use `/alpha/` but the button is still missing after an update, hard-refresh the guest tab and rejoin. Use **Ctrl+Shift+R** on Windows/Linux or **Cmd+Shift+R** on macOS. Refresh the director's tab too if it was open before the update.
+* If the button is missing on vdo.ninja after an update, hard-refresh the guest tab and rejoin. Use **Ctrl+Shift+R** on Windows/Linux or **Cmd+Shift+R** on macOS. Refresh the director's tab too if it was open before the update.
 * The guest needs to be publishing a camera or microphone feed. The button is hidden when the guest's own link disables Meshcast with `&nomeshcast` or `&nowhep`, disables primary WHIP publishing, or is already publishing to a custom WHIP service such as MediaMTX.
 * Firefox guests need Firefox 110 or newer for this switch.
 

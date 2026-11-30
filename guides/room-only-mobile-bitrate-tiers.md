@@ -33,7 +33,7 @@ The default automatic room-only budgets are:
 | Tier 1 | weaker or stressed mobile devices | 1500-kbps |
 | Tier 2 | normal or stronger devices | 2000-kbps |
 
-The value is a total room budget, not a per-person bitrate. If a guest is watching three other guests, a 2000-kbps total budget is split across those visible videos, so each feed is requested at about 666-kbps.
+The value is a total room budget, not a per-person bitrate. If a guest is watching three other guests in equal-sized camera tiles, a 2000-kbps total budget is split across those visible videos, so each feed is requested at about 666-kbps.
 
 Low-tier mobile senders are treated more carefully. If a weak mobile guest is in the same room, other guests will request less from that specific sender, while still allowing stronger senders to use the higher room-only budget.
 

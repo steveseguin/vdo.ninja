@@ -33,8 +33,8 @@ If wanting to use this page for public use, I'd probably want to secure things a
 \
 The audience parameter is available with VDO.Ninja v25.2 and newer.
 
-1. An example push link is this: [https://vdo.ninja/alpha/?audience=12345abcPublishingToken\&push=JkYwyxy](https://vdo.ninja/alpha/?audience=12345abcPublishingToken\&push=JkYwyxy)
-2. The view link you'd be provided woudl be something then like this: [https://vdo.ninja/alpha/?audience=HrDrNy3jiA50QzlU\&view=JkYwyxy](../getting-started/vdo.ninja-basics.md)
+1. An example push link is this: [https://vdo.ninja/?audience=12345abcPublishingToken\&push=JkYwyxy](https://vdo.ninja/?audience=12345abcPublishingToken\&push=JkYwyxy)
+2. Give viewers the link generated for your audience key. It looks like `https://vdo.ninja/?audience=VIEWER_TOKEN&view=JkYwyxy`.
 
 <figure><img src="../.gitbook/assets/image (241).png" alt=""><figcaption><p>Example of the provided audience key to use</p></figcaption></figure>
 

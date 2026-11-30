@@ -17,6 +17,7 @@
 * [Steve's helper apps & tools](steves-helper-apps/README.md)
   * [Electron Capture](steves-helper-apps/electron-capture.md)
     * [Documentation](steves-helper-apps/electron-capture/documentation.md)
+  * [VDO.Ninja for Stream Deck](steves-helper-apps/vdo-ninja-stream-deck.md)
   * [Game Capture](steves-helper-apps/game-capture.md)
   * [Ninja OBS Plugin](steves-helper-apps/ninja-obs-plugin.md)
     * [Advanced packet-loss reference](guides/packet-loss-recovery-and-resilient-media.md)

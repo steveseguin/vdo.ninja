@@ -129,35 +129,14 @@ This mode should give OBS Studio control over frame rate and bitrate, so with a 
 Using WHIP to publish to VDO.Ninja directly from OBS
 {% endembed %}
 
-### Using [\&chunked](../newly-added-parameters/and-chunked.md) mode
+### Screen share using chunked video
 
-A fairly experimental, yet very exciting option to streaming over VDO.Ninja is the use of [\&chunked ](../newly-added-parameters/and-chunked.md)mode.
+If the regular screen share breaks up on a difficult connection, try [chunked video](try-chunked-video.md) with a supported browser. On the sender, `&chunked=2000` sets a video target of 2000 kbps. On the viewer, `&chunkbuffer=1000` requests one second of buffering. A larger buffer gives late data more time to arrive and adds delay.
 
-Chunked mode sends the video and audio over the data-channels, as if streaming via RTMP, rather than via the browser's default method of transmitting video. This provides VDO.Ninja more low-level control over the video, frame rate, and buffering.
-
-This mode is more resistant to packet loss and will not vary the frame rate / resolution during the stream.  It does however mean that if you are connection hiccups or is having problems, it will not be able to react and dynamically reduce quality to continuing streaming.
-
-Chunked mode also uses more CPU than the normal mode and so may not respond well to computers that are maxing out their CPU.
-
-To ensure reliability as a result, a buffer is needed; upwards of 1-second buffer delay may be needed to ensure reliable performance.
-
-To screen share using chunked mode, the following is a sample sender-side link:
-
+```text
+Sender: https://vdo.ninja/?push=YOUR_ID&screenshare&chunked=2000
+Viewer: https://vdo.ninja/?view=YOUR_ID&chunkbuffer=1000
 ```
-https://vdo.ninja/alpha/?chunked=2000&screenshare&push=STREAMIDHERE
-```
-
-A unique part of chunked mode is that the sender sets the bitrate via `&chunked=N`, where N is the kilobits per second of the video.&#x20;
-
-Viewing the stream is the same as normal:
-
-```
-https://vdo.ninja/alpha/?view=STREAMIDHERE&buffer=500
-```
-
-[`&buffer`](../advanced-settings/view-parameters/buffer.md) can be used to specify the default buffer delay, which accepts a value in milliseconds. The default may change depending on version of VDO.Ninja, but it's roughly between 500ms and 1s in most cases.  Going below 200ms is not advised unless using it over a LAN.
-
-Please provide request/feedback if you use `&chunked` mode, as it's experimental and still being improved upon.
 
 ### Meshcast and servers
 

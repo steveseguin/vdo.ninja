@@ -31,4 +31,4 @@ If a video is made invisible, it gives up its slot position, which allows a new 
 Screen sharing and highlighting a guest may still break the slotted layout.
 
 If you want more control over position, layout, and all that - consider trying out the [Mixer App](../steves-helper-apps/mixer-app.md) instead, and give some feedback:\
-[https://vdo.ninja/alpha/mixer](https://vdo.ninja/alpha/mixer)
+[https://vdo.ninja/mixer](https://vdo.ninja/mixer)

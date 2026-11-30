@@ -4,8 +4,8 @@ description: Video streaming quality test
 
 # Speed and Quality Tests
 
-{% embed url="https://vdo.ninja/alpha/check" %}
-[https://vdo.ninja/alpha/check](https://vdo.ninja/alpha/check)
+{% embed url="https://vdo.ninja/check" %}
+[https://vdo.ninja/check](https://vdo.ninja/check)
 {% endembed %}
 
 ## VDO.Ninja Speed and Quality Testing Tools
@@ -79,7 +79,7 @@ These tools are essential for properly evaluating streaming readiness, especiall
 <figure><img src="../.gitbook/assets/image (1) (1) (4).png" alt=""><figcaption></figcaption></figure>
 
 Testing regions for VDO.ninja/check\
-[https://vdo.ninja/regions](https://vdo.ninja/alpha/regions)
+[https://vdo.ninja/regions](https://vdo.ninja/regions)
 
 There is also another Speed Test option here:\
 [https://vdo.ninja/speedtest](https://vdo.ninja/speedtest)

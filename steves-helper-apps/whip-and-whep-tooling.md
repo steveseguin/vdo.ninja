@@ -36,11 +36,9 @@ This is the future! To try it out, visit [https://vdo.ninja/whip](https://vdo.ni
 \
 ![](<../.gitbook/assets/image (198).png>)![](<../.gitbook/assets/image (199).png>)
 
-### Alpha version of WHIP support and features
+### Recover a stream at startup
 
-The alpha version of VDO.Ninja has the cutting edge available to it, often with even more advanced features and fixes that have not yet made it available to the production stable release.
-
-Check out the alpha version here: [https://vdo.ninja/alpha/whip](https://vdo.ninja/alpha/whip)
+VDO.Ninja retries primary WHIP publishing after a connection failure. If a viewer should receive direct media when the publisher's WHEP feed fails to start, add `&whipfallback` to the viewer link. The publisher must also be reachable directly. Leave this option off when delivery must stay on the relay.
 
 ### Director-side WHIP and WHEP recovery controls
 
@@ -97,7 +95,7 @@ ie: WHEP: [`https://whep.urdomain.com/yourstreamtoken`](https://whep.urdomain.co
 
 ### The VDO.Ninja Mixer app supports WHIP out also
 
-The VDO.Ninja [Mixer App](mixer-app.md) ([https://vdo.ninja/alpha/mixer](https://vdo.ninja/alpha/mixer)) supports WHIP output, with an option to publish directly to Twitch as well. If OBS is too much for you, and you need just a simple studio and mixing controls, this could be a great option for you.
+The VDO.Ninja [Mixer App](mixer-app.md) ([https://vdo.ninja/mixer](https://vdo.ninja/mixer)) supports WHIP output, with an option to publish directly to Twitch as well. If OBS is too much for you, and you need just a simple studio and mixing controls, this could be a great option for you.
 
 ### `&publish` URL option
 

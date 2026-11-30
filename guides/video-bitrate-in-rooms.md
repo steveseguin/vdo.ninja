@@ -8,13 +8,19 @@ This guide will show you how to control and set up the bitrate in rooms as a dir
 
 ## Default settings
 
-In production-style rooms, every guest views the other room videos with a combined room bitrate of 500-kbps by default. This is a total budget, not a per-video value. If there is only one video stream, the guest will view that stream at about 500-kbps. With two visible video streams, each stream will be requested at about 250-kbps.
+In production-style rooms, every guest views the other room videos with a combined room bitrate of 500-kbps by default. This is a total budget, not a per-video value. If there is only one video stream, the guest will view that stream at about 500-kbps. With two equal-sized camera tiles, each stream will be requested at about 250-kbps.
 
 The room name itself does not permanently save this bitrate. To make a room start at a higher value each time, add a room bitrate parameter to the URL used to join the room.
 
 For guest-only room calls, VDO.Ninja may use higher automatic room-only bitrate tiers. These tiers are designed for conferencing-style rooms where there is no director or scene viewer connected to the guest. The normal room-only tier is 2000-kbps and the lower mobile/protected tier is 1500-kbps. These automatic tiers do not apply when an explicit room bitrate is set or when a director or scene viewer is connected. See [room-only-mobile-bitrate-tiers.md](room-only-mobile-bitrate-tiers.md "mention") for details.
 
 <figure><img src="../.gitbook/assets/docs-infographics/room-bitrate-budget.png" alt="Diagram showing total room bitrate as a shared budget split across one visible room feed or three visible room feeds"><figcaption><p>A total room bitrate is a shared room-viewing budget. More visible feeds means each feed gets a smaller share unless the total budget is raised.</p></figcaption></figure>
+
+### Give the active speaker more detail
+
+On a guest link, `&activehighlight=2` shows the speaker in a larger tile. VDO.Ninja gives larger camera tiles more of that guest's existing video budget. Equal-sized tiles keep their usual rates. To use the usual split at every tile size, add `&weightedroombitrate=0` to the guest's link.
+
+Manual camera rates, explicit video bitrate settings, and `&optimize` take precedence. Layouts that crop cameras to fill their tiles with `cover` also keep their usual rates. This includes the default speaker layout when it shows eight or more tiles.
 
 ## Which room bitrate option should I use?
 

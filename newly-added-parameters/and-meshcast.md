@@ -72,9 +72,9 @@ You can select the Meshcast server (region) via URL Parameter, if you want low-l
 [and-meshcastcode.md](../advanced-settings/meshcast-parameters/and-meshcastcode.md)
 {% endcontent-ref %}
 
-## Switch a connected guest from the director's room (alpha)
+## Switch a connected guest from the director's room
 
-In [VDO.Ninja alpha](https://vdo.ninja/alpha/), the director can turn Meshcast on or off for a guest who is already in the room. Use current alpha pages for the director, the guest, and any viewers you want to switch.
+On [vdo.ninja](https://vdo.ninja/), a director can switch a connected guest to Meshcast and switch them back to direct connections during the session.
 
 1. Open **Additional Controls** on the guest's control panel.
 2. Select **Use Meshcast**, the last button after **Rotate Video**. The button becomes highlighted when the guest is publishing via Meshcast.

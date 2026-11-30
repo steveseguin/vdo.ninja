@@ -27,9 +27,11 @@ This will enable the audio processing pipeline.
 There is a toggle in the director's room which adds `&comp` to the guest's invite link.\
 ![](<../.gitbook/assets/image (108).png>)
 
-## Update in Version 22
+## Adjust the compressor
 
-There is now an option to control the compressor remotely (3 states for the compressor; Off/On/Limiter)
+Open the guest's **Audio settings** in the director's room. Choose **On** to compress their microphone mix or **Limiter** to catch peaks. Open the gear beside the mode to adjust threshold, ratio, attack, release, knee, and makeup gain. The threshold and ratio points can also be dragged on the response curve.
+
+Listen to the guest as you adjust. These settings affect their mixed microphone audio for all viewers. To change only how loud they sound to you, use your playback volume instead.
 
 ![](<../.gitbook/assets/image (2) (4) (2).png>)
 

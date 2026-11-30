@@ -6,11 +6,11 @@ description: Focus on ease of use and high-bitrate / e-sports streams
 
 {% embed url="https://versus.cam/" %}
 
-Versus.cam is the upcoming and standalone replacement for the [vdo.ninja/monitor](https://vdo.ninja/monitor) page. Versus.cam has some interesting features that are specific to the upcoming version of VDO.Ninja, so at the moment it only works in conjunction with [vdo.ninja/alpha](https://vdo.ninja/alpha/).
+Use [Versus.cam](https://versus.cam/) to monitor players' VDO.Ninja feeds during an esports production. Create a room or add an existing viewer link.
 
 ### Details
 
-* It contains a larger and dedicated graph per scene/view link than what the [vdo.ninja/beta/'s ](https://vdo.ninja/beta/)director room has under scene-stats. Both color code to indicate packet loss, where red is bad, and green is good.&#x20;
+* Each scene or view link has its own connection graph. Green indicates good reception and red indicates packet loss.
 * It is setup to use a group room by default, with a very simple interface to login and get started without visiting VDO.ninja itself.&#x20;
 * Despite having a group room by default, it works with standalone push/view links as well, via the "Add a stream manually" button, which lets you include normal view links that exist outside rooms.
 * All the scene links and invite links are preconfigured for E-Sports , where video is set to pull around 20-mbps for smooth 1080p60 game play. The idea is, if you choose to use this page for creating links, it's all already setup to be used for ingestion.
@@ -26,7 +26,6 @@ Versus.cam is the upcoming and standalone replacement for the [vdo.ninja/monitor
 * Versus.cam is built using the VDO.Ninja IFRAME API, which I hope demonstrates the flexibility of it.
 * Versus.cam is only supported by Chrome/Chromium-based browsers; it isn't yet compatible with Firefox/Safari (they lack the features needed for it to operate).
 
-[Please report bugs](https://discord.gg/qWDshMsTar). It's a first release, using the alpha version of VDO.Ninja, so bugs are kind of expected.
 
 {% embed url="https://youtu.be/I12ASNWHPPI" %}
 [https://youtu.be/I12ASNWHPPI](https://youtu.be/I12ASNWHPPI)

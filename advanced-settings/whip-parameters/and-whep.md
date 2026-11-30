@@ -26,6 +26,8 @@ Example:
 - Use with [`&wheptoken`](and-wheptoken.md) if the WHEP endpoint requires a bearer token.
 - Honors normal viewer filters (e.g., `&novideo`, `&noaudio`).
 
+For a VDO.Ninja viewer receiving a publisher's WHEP feed, [`&whipfallback`](../../steves-helper-apps/whip-and-whep-tooling.md#recover-a-stream-at-startup) can request a direct connection if WHEP fails at startup.
+
 ## Related
 
 {% content-ref url="and-wheptoken.md" %}
