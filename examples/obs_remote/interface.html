@@ -307,31 +307,23 @@
 			if ("stats" in data){
 				var i = "stats";
 				for (var j in data[i]){
-					if (document.getElementById("stat-"+j)){
-					
+					var statEl = document.getElementById("stat-"+j);
+					if (statEl){
 						if (typeof data[i][j] == "number"){
 							data[i][j] = parseInt(data[i][j]*100)/100.0;
 						}
-						if (data[i][j]===true){
-							document.getElementById("stat-"+j).innerHTML = j+ " : <font color='#CFC'>" + data[i][j]+"</font>";
-						} else if (data[i][j] === false){
-							document.getElementById("stat-"+j).innerHTML = j+ " : <font color='#FCC'>" + data[i][j]+"</font>";
-						} else {
-							document.getElementById("stat-"+j).innerHTML = j+ " : <font color='#DDD'>" + data[i][j]+"</font>";
-						}
+						// data comes from room peers via sendData/rawData — render as text.
+						statEl.textContent = j + " : " + data[i][j];
+						statEl.style.color = data[i][j]===true ? '#CFC' : (data[i][j]===false ? '#FCC' : '#DDD');
 					}
 				}
 			} else if ("baseHeight" in data){
 				for (var i in data){
-					if (document.getElementById("setting-"+i)){
-						if (data[i]===true){
-							document.getElementById("setting-"+i).innerHTML = i+ " : <font color='#CFC'>" + data[i]+"</font>";
-						} else if (data[i] === false){
-							document.getElementById("setting-"+i).innerHTML = i+ " : <font color='#FCC'>" + data[i]+"</font>";
-						} else {
-							document.getElementById("setting-"+i).innerHTML = i+ " : <font color='#DDD'>" + data[i]+"</font>";
-						}
-					}
+				var settingEl = document.getElementById("setting-"+i);
+				if (settingEl){
+					settingEl.textContent = i + " : " + data[i];
+					settingEl.style.color = data[i]===true ? '#CFC' : (data[i]===false ? '#FCC' : '#DDD');
+				}
 				}
 			} else if ("sources" in data){
 				if ("name" in data){

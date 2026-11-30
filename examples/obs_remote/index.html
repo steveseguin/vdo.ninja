@@ -152,7 +152,10 @@
 		scenesData.scenes = [];
 
 		function sendToOBS(action, data={}){
-			document.getElementById("info").innerHTML = action + "<br />"+document.getElementById("info").innerHTML;
+			// `action` comes from room peers via sendData — render as text,
+			// never as HTML (was innerHTML: stored XSS by any room participant).
+			var info = document.getElementById("info");
+			info.innerText = action + "\n" + info.innerText;
 			obs.sendCallback(action, data, sendCallback)
 		}
 		
@@ -387,9 +390,11 @@
 				
 			}).catch(err => { // Promise convention dicates you have a catch on every chain.
 				console.log(err);
-				document.getElementById("info").innerHTML = "<br />Error trying to connect. Is SSL enabled on your domain?" + document.getElementById("info").innerHTML;
+				// err.error is server-supplied text — render as text, not HTML.
+				var info = document.getElementById("info");
+				info.innerText = "Error trying to connect. Is SSL enabled on your domain?\n" + info.innerText;
 				if ("error" in err){
-					document.getElementById("info").innerHTML = "<br />"+err.error + document.getElementById("info").innerHTML;
+					info.innerText = String(err.error) + "\n" + info.innerText;
 				}
 			});
 		};
@@ -423,10 +428,12 @@
 		});
 		// You must add this handler to avoid uncaught exceptions.
 		obs.on('error', err => {
-			document.getElementById("info").innerHTML = "<br />OBS websockets error" + document.getElementById("info").innerHTML;
+			// err.error is server-supplied text — render as text, not HTML.
+			var info = document.getElementById("info");
+			info.innerText = "OBS websockets error\n" + info.innerText;
 			console.error('socket error:', err);
 			if ("error" in err){
-				document.getElementById("info").innerHTML = "<br />"+err.error + document.getElementById("info").innerHTML;
+				info.innerText = String(err.error) + "\n" + info.innerText;
 			}
 		});
 			
