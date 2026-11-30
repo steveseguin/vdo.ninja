@@ -179,9 +179,12 @@
 					entry.appendChild(document.createTextNode(" "));
 				}
 				var message = document.createElement('span');
-				var decodedMessage = document.createElement("textarea");
-				decodedMessage.innerHTML = data;
-				message.textContent = decodedMessage.value;
+				// Chat text from the iframe API is plain text — assign it directly.
+				// The previous entity-decode trick (innerHTML into a detached
+				// textarea) executes attacker markup such as <img onerror=...>
+				// in page context before .value is read, i.e. stored XSS via a
+				// peer-controlled chat message.
+				message.textContent = data;
 				entry.appendChild(message);
 				document.getElementById('chat-overlay').prepend(entry);
 			}

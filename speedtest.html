@@ -303,7 +303,7 @@
 					var opt = document.createElement("option");
 					opt.value = value[i].locale;
 					opt.title = value[i].name;
-					opt.innerHTML = value[i].name;
+					opt.textContent = value[i].name;
 					select.appendChild(opt);
 					if (selected == opt.value){
 						opt.selected = true;
@@ -472,6 +472,13 @@
 				var previousResolution;
 
 				eventer(messageEvent, function (e) {
+					// Only accept messages from our own same-origin child iframe.
+					// Without this check any page that embeds or opens speedtest.html
+					// can drive the handlers below, including updateTurnlist()'s
+					// innerHTML sink (stored XSS on the vdo.ninja origin).
+					if (!e.data || e.origin !== location.origin) {
+						return;
+					}
 					if ("action" in e.data) {
 					
 					
