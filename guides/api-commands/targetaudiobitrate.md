@@ -13,5 +13,5 @@ Number (0+)
 ### CODE EXAMPLE
 
 ```
-iframe.contentWindow.postMessage({ "targetAudioBitrate": 1000 });
+iframe.contentWindow.postMessage({ "targetAudioBitrate": 128 }, new URL(iframe.src).origin);
 ```

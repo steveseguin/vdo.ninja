@@ -1,5 +1,5 @@
 ---
-description: Disables the video button; guests can't mute video
+description: Hides the guest's camera button
 ---
 
 # \&novideobutton
@@ -12,7 +12,7 @@ Sender-Side Option! ([`&push`](../source-settings/push.md))
 
 ## Details
 
-Disables the video button. Guests can't mute their video input.
+Hides the camera button from the guest's control bar.
 
 ![](<../.gitbook/assets/image (58) (1).png>)
 

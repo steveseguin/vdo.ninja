@@ -1,6 +1,3 @@
----
-description: General option commands for the VDO.Ninja IFRAME API with usage details and examples.
----
-
 # General Options
 
+[Browse general IFRAME API commands](../../../guides/api-commands/README.md)

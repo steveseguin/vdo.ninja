@@ -25,13 +25,12 @@ Adding `&nowhep` or `&nomeshcast` to a viewer's link keeps that viewer on a dire
 
 Related
 
-- `newly-added-parameters/and-meshcast.md`
-- `advanced-settings/meshcast-parameters/and-meshcastcode.md`
-- `meshcast-settings/and-meshcastbitrate.md`
-- `meshcast-settings/and-meshcastcodec.md`
-- `advanced-settings/meshcast-parameters/and-meshcastaudiobitrate.md`
-- `meshcast-settings/and-mcscreensharebitrate.md`
-- `meshcast-settings/and-mcscreensharecodec.md`
-- `advanced-settings/meshcast-parameters/and-nomeshcast.md`
-- `common-errors-and-known-issues/enterprise-firewall-checklist.md`
-
+- [`&meshcast`](../newly-added-parameters/and-meshcast.md)
+- [`&meshcastcode`](../advanced-settings/meshcast-parameters/and-meshcastcode.md)
+- [`&meshcastbitrate`](../meshcast-settings/and-meshcastbitrate.md)
+- [`&meshcastcodec`](../meshcast-settings/and-meshcastcodec.md)
+- [`&mcab`](../advanced-settings/meshcast-parameters/and-meshcastaudiobitrate.md)
+- [`&mcscreensharebitrate`](../meshcast-settings/and-mcscreensharebitrate.md)
+- [`&mcscreensharecodec`](../meshcast-settings/and-mcscreensharecodec.md)
+- [`&nomeshcast`](../advanced-settings/meshcast-parameters/and-nomeshcast.md)
+- [Enterprise firewall checklist](enterprise-firewall-checklist.md)

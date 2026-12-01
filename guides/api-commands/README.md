@@ -4,6 +4,8 @@ description: Reference index of VDO.Ninja API commands for controlling streams l
 
 # API commands
 
+These examples run in the parent page. Set `iframe` to the VDO.Ninja iframe element. When reading replies, check both `event.source === iframe.contentWindow` and `event.origin === new URL(iframe.src).origin`.
+
 * [audiobitrate.md](audiobitrate.md "mention")
 * [bitrate.md](bitrate.md "mention")
 * [mic.md](mic.md "mention")

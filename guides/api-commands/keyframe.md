@@ -13,5 +13,5 @@ description: API command reference for keyframe in VDO.Ninja including purpose s
 ### CODE EXAMPLE
 
 ```
-iframe.contentWindow.postMessage({ "keyframe": true });
+iframe.contentWindow.postMessage({ "keyframe": true }, new URL(iframe.src).origin);
 ```

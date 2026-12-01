@@ -34,7 +34,7 @@ In this mode, there is no group room, and all guest stream IDs need to be manual
 
 **OBS link\*:** [`https://vdo.ninja/?view=GUEST_ID&vb=12000&ab=128&scale=100`](https://vdo.ninja/?view=GUEST_ID\&vb=12000\&ab=128\&scale=100) \
 \
-&#xNAN;_\* Note the OBS Browser source should be set to a width of 1920 and a height of 1080._
+Set the OBS Browser Source width to 1920 and the height to 1080.
 
 The idea here is both you and the guest can talk to each other in the browser, at relatively very low quality, while in OBS you are capturing a very high quality version of just the guest. I'd imagine you can record the host locally in OBS, without needing VDO.Ninja in most cases.
 

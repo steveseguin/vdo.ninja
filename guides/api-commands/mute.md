@@ -25,5 +25,5 @@ General Option! ([`&push`](../../source-settings/push.md), [`&room`](../../gener
 ```javascript
 iframe.contentWindow.postMessage({
     "mute": true
-});
+}, new URL(iframe.src).origin);
 ```

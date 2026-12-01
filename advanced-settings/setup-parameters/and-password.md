@@ -16,7 +16,7 @@ General Option! ([`&push`](../../source-settings/push.md), [`&room`](../../gener
 
 Example: `&password=PASSWORD123`
 
-<table><thead><tr><th width="335">Value</th><th>Description</th></tr></thead><tbody><tr><td>(no value given)</td><td>prompts you to select a password</td></tr><tr><td>(string)</td><td>1 to 49-characters long: aLphaNumEric-characters; case sensitive.</td></tr></tbody></table>
+<table><thead><tr><th width="335">Value</th><th>Description</th></tr></thead><tbody><tr><td>(no value given)</td><td>prompts you to select a password</td></tr><tr><td>(string)</td><td>Case-sensitive password</td></tr></tbody></table>
 
 ## Details
 
@@ -30,10 +30,10 @@ You will want to add the password value to the URL if loading it into OBS.
 
 Passwords apply to both Stream IDs and Room IDs.
 
-Please use alphanumeric-characters only; spaces or other characters may cause the mechanism to fail.
+When building a link yourself, URL-encode spaces and reserved characters in the password value.
 
 {% hint style="info" %}
-**Passwords are CASE-SENSITIVE**; mobile users should watch-out for auto-capitalization when entering them.
+Passwords are case-sensitive. On mobile, check for automatic capitalization when entering one.
 {% endhint %}
 
 ### Hiding passwords from server logs
@@ -47,7 +47,7 @@ https://vdo.ninja/?push=cam1#p=mysecretpassword
 You can combine this with a hash fallback in case the fragment is stripped during URL sharing:
 
 ```
-https://vdo.ninja/?push=cam1&hash=99e5#p=secret
+https://vdo.ninja/?push=cam1&hash=ecdb#p=secret
 ```
 
 If the fragment survives, `p=secret` is used directly. If stripped, the user is prompted to enter a password, which is then validated against `&hash`.
@@ -56,9 +56,9 @@ See [Fragment URL Parameters](../../help/privacy-and-security-details/fragment-u
 
 ### Using hashed passwords
 
-Adding [`&hash=HASH_VALUE`](../../newly-added-parameters/and-hash.md) will act as if `&password=PASSWORD` was added.
+Add [`&hash=HASH_VALUE`](../../newly-added-parameters/and-hash.md) to an invite to check the password the guest enters. Share the password separately.
 
-The hash is generated from `password + salt` (salt defaults to the room name). Hash values can be 1-6 characters; shorter hashes are more secure (reveal less about the password) but more prone to false positives.
+The check uses the first 1 to 6 hexadecimal characters of a hash of the encoded password and site salt. On vdo.ninja the default salt is `vdo.ninja`. A shorter value reveals less of the hash but can also match a mistyped password.
 
 Use this link to get the hash for the password:\
 [https://vdo.ninja/examples/changepass.html](https://vdo.ninja/examples/changepass.html)

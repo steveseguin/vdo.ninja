@@ -46,7 +46,7 @@ var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 // Add the event listener
 eventer(messageEvent, function (e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
     
     // Log the data for debugging
     console.log(e.data);
@@ -67,37 +67,10 @@ The key events to watch for are:
 
 ```javascript
 function handleAction(data) {
-    if (data.action === "guest-connected") {
-        // A new guest has connected
-        console.log("Guest connected:", data.streamID);
-        
-        // You can access additional info if available
-        if (data.value && data.value.label) {
-            console.log("Guest label:", data.value.label);
-        }
-    }
-    else if (data.action === "view-connection") {
-        // Someone viewing the stream has connected
-        console.log("Viewer connected:", data.streamID);
-        
-        // The value property will be true for connections
-        if (data.value) {
-            console.log("New viewer connected");
-        } else {
-            console.log("Viewer disconnected");
-        }
-    }
-    else if (data.action === "director-connected") {
-        // The director has connected
-        console.log("Director connected");
-    }
-    else if (data.action === "scene-connected") {
-        // A scene has connected
-        console.log("Scene connected:", data.value); // Scene ID
-    }
-    else if (data.action === "slot-updated") {
-        // A stream has been assigned to a slot
-        console.log("Stream", data.streamID, "assigned to slot", data.value);
+    if (data.action === "guest-connected" || data.action === "director-connected") {
+        console.log(data.action, data.streamID, data.UUID);
+    } else if (data.action === "view-connection" || data.action === "push-connection") {
+        console.log(data.action, data.value ? "connected" : "disconnected", data.UUID);
     }
 }
 ```
@@ -106,18 +79,10 @@ function handleAction(data) {
 
 ```javascript
 function handleAction(data) {
-    // Handling disconnections
     if (data.action === "view-connection" && data.value === false) {
-        // A viewer has disconnected
-        console.log("Viewer disconnected:", data.streamID);
-    }
-    else if (data.action === "director-share" && data.value === false) {
-        // A director has stopped sharing
-        console.log("Director stopped sharing:", data.streamID);
-    }
-    else if (data.action === "push-connection" && data.value === false) {
-        // A guest has disconnected
-        console.log("Guest disconnected:", data.streamID);
+        console.log("Stopped receiving from peer:", data.UUID);
+    } else if (data.action === "push-connection" && data.value === false) {
+        console.log("Stopped sending to peer:", data.UUID);
     }
 }
 ```
@@ -156,7 +121,7 @@ var connectedUsers = {};
 // Add the event listener
 eventer(messageEvent, function (e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
     
     // Log all messages for debugging
     console.log(e.data);
@@ -168,32 +133,25 @@ eventer(messageEvent, function (e) {
 }, false);
 
 function handleAction(data) {
-    // Handle connections
-    if (data.action === "guest-connected" && data.streamID) {
-        connectedUsers[data.streamID] = data.value?.label || "Guest";
-        updateStatusDisplay("Guest connected: " + (data.value?.label || data.streamID));
+    if (data.action !== "view-connection" && data.action !== "push-connection") return;
+    if (!data.UUID) return;
+
+    const directions = connectedUsers[data.UUID] || {};
+    if (data.value) {
+        directions[data.action] = true;
+        connectedUsers[data.UUID] = directions;
+    } else {
+        delete directions[data.action];
+        if (!Object.keys(directions).length) delete connectedUsers[data.UUID];
     }
-    else if (data.action === "view-connection") {
-        if (data.value && data.streamID) {
-            connectedUsers[data.streamID] = "Viewer";
-            updateStatusDisplay("Viewer connected: " + data.streamID);
-        } else if (data.streamID) {
-            delete connectedUsers[data.streamID];
-            updateStatusDisplay("Viewer disconnected: " + data.streamID);
-        }
-    }
-    else if (data.action === "director-connected") {
-        updateStatusDisplay("Director connected");
-    }
-    else if (data.action === "push-connection" && data.value === false && data.streamID) {
-        delete connectedUsers[data.streamID];
-        updateStatusDisplay("User disconnected: " + data.streamID);
-    }
+    updateStatusDisplay(data.action + " " + (data.value ? "opened: " : "closed: ") + (data.streamID || data.UUID));
 }
 
 function updateStatusDisplay(message) {
     var timestamp = new Date().toLocaleTimeString();
-    statusDiv.innerHTML += `<p>${timestamp}: ${message}</p>`;
+    var line = document.createElement("p");
+    line.textContent = timestamp + ": " + message;
+    statusDiv.appendChild(line);
     
     // Update connected users count
     var count = Object.keys(connectedUsers).length;
@@ -202,7 +160,7 @@ function updateStatusDisplay(message) {
 
 // Add a user count display
 var countDiv = document.createElement("div");
-countDiv.innerHTML = "Connected users: <span id='user-count'>0</span>";
+countDiv.innerHTML = "Connected peers: <span id='user-count'>0</span>";
 document.body.insertBefore(countDiv, statusDiv);
 ```
 
@@ -218,7 +176,7 @@ var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 var waiting = null;
 
 eventer(messageEvent, function (e) {
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
     
     if ("action" in e.data) {
         if (e.data.action == "joining-room") {
@@ -247,10 +205,10 @@ For more detailed information about connections, you can use the `getStreamIDs` 
 
 ```javascript
 // Request info about all connected streams
-iframe.contentWindow.postMessage({ "getStreamIDs": true }, "*");
+iframe.contentWindow.postMessage({ "getStreamIDs": true }, new URL(iframe.src).origin);
 
 // Request detailed state information
-iframe.contentWindow.postMessage({ "getDetailedState": true }, "*");
+iframe.contentWindow.postMessage({ "getDetailedState": true }, new URL(iframe.src).origin);
 ```
 
 ### Best Practices

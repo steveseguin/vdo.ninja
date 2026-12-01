@@ -12,17 +12,18 @@ The solution decided on isn't an SDK framework, but rather the use of embeddable
 
 Modern web browsers allow the parent website to communicate with the child webpage, giving a high-level of control to a developer, while also abstracting the complex code and hosting requirements. Functionality, we can make an VDON video stream act much like an HTML video element tag, where you can issue commands like play, pause, or change video sources with ease.
 
-Creating an VDON iframe can be done in HTML or programmatically with JavaScript like so:
+Replace `YOUR_STREAM_ID` with a unique stream ID for your publisher. To embed the publisher from JavaScript:
 
 ```
 const iframe = document.createElement("iframe");
-iframe.allow = "encrypted-media;sync-xhr;usb;web-share;midi *;geolocation;camera *;microphone *;fullscreen;picture-in-picture;display-capture;accelerometer;autoplay;gyroscope;screen-wake-lock;";
-iframe.src = "https://vdo.ninja/?push=vhX5PYg&cleanoutput&transparent";
+iframe.allow = "camera; microphone; autoplay";
+iframe.src = "https://vdo.ninja/?push=YOUR_STREAM_ID&cleanoutput&transparent";
+document.body.appendChild(iframe);
 ```
 
 You can also make an VDO.Ninja without Javascript, using just HTML, like:
 
-`<iframe allow="encrypted-media;sync-xhr;usb;web-share;midi *;geolocation;camera *;microphone *;fullscreen;picture-in-picture;display-capture;accelerometer;autoplay;gyroscope;screen-wake-lock;" src="https://vdo.ninja/?push=vhX5PYg&cleanoutput&transparent"></iframe>`\
+`<iframe allow="camera; microphone; autoplay" src="https://vdo.ninja/?push=YOUR_STREAM_ID&cleanoutput&transparent"></iframe>`\
 \
 Adding that IFrame to the DOM will reveal a simple page for accessing for a user to select and share their webcam. For a developer wishing to access a remote guest's stream, this makes the ingestion of that stream into production software like OBS Studios very easy. The level of customization and control opens up opportunities, such as a pay-to-join audience option for a streaming interactive broadcast experience.
 
@@ -41,7 +42,7 @@ There's dozens of other examples of how the IFrame API can be used to communicat
 
 Please note that since VDO.Ninja requires SSL to be strictly enabled site wide, any website you embed a VDO.Ninja IFrame into also will require SSL enabled site wide. Using a service like Cloudflare can provide SSL-enabled caching for websites to make this fairly easy to do.
 
-Please also note that there we are allowing numerous permissions when setting up our IFRAME. You may need to adjust these for your use case; `allow="camera *;microphone *;"` for example.
+The example allows a guest to share their camera and microphone. Add `display-capture` to the iframe's `allow` attribute if guests should also be able to start a screen share.
 
 Something else to note about this IFrame API is that it can not only be controlled via URL parameters given to the IFrame _src_ URL, but also using `postMessage` and `addEventListener` methods of the browser. The later is used to dynamically control VDO.Ninja, while the former is used to initiate the instance to a desired state.
 
@@ -74,7 +75,7 @@ button.innerHTML = "Mute Speaker";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "mute": true
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -83,7 +84,7 @@ button.innerHTML = "Un-Mute Speaker";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "mute": false
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -92,7 +93,7 @@ button.innerHTML = "Toggle Speaker";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "mute": "toggle"
-    }, '*');
+    }, new URL(iframe.src).origin);
 }
 iframeContainer.appendChild(button);
 
@@ -101,7 +102,7 @@ button.innerHTML = "Mute Mic";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "mic": false
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -110,7 +111,7 @@ button.innerHTML = "Un-Mute Mic";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "mic": true
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -119,7 +120,7 @@ button.innerHTML = "Toggle Mic";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "mic": "toggle"
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -128,7 +129,7 @@ button.innerHTML = "Disconnect";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "close": true
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -137,7 +138,7 @@ button.innerHTML = "Low Bitrate";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "bitrate": 30
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -146,7 +147,7 @@ button.innerHTML = "High Bitrate";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "bitrate": 5000
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -155,7 +156,7 @@ button.innerHTML = "Default Bitrate";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "bitrate": -1
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -164,7 +165,7 @@ button.innerHTML = "Reload";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "reload": true
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -173,7 +174,7 @@ button.innerHTML = "50% Volume";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "volume": 0.5
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -182,7 +183,7 @@ button.innerHTML = "100% Volume";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "volume": 1.0
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -191,7 +192,7 @@ button.innerHTML = "Request Stats";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "getStats": true
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -201,7 +202,7 @@ button.onclick = () => {
     // Subscribe once; updates continue until getLoudness:false
     iframe.contentWindow.postMessage({
         "getLoudness": true
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -210,7 +211,7 @@ button.innerHTML = "Stop Sending Loudness Levels";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "getLoudness": false
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -219,7 +220,7 @@ button.innerHTML = "Say Hello";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "sendChat": "Hello!"
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -228,7 +229,7 @@ button.innerHTML = "previewWebcam()";
 button.onclick = () => {
     iframe.contentWindow.postMessage({
         "function": "previewWebcam"
-    }, '*');
+    }, new URL(iframe.src).origin);
 };
 iframeContainer.appendChild(button);
 
@@ -248,12 +249,12 @@ const eventer = window[eventMethod];
 const messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 
 eventer(messageEvent, function (e) {
-    if (e.source !== iframe.contentWindow) {
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin || !e.data || typeof e.data !== "object") {
         return
     } // reject messages send from other iframes
 
     if ("stats" in e.data) {
-        const outputWindow = document.createElement("div");
+        const outputWindow = document.createElement("pre");
         const inboundStats = e.data.stats.inbound || e.data.stats.inbound_stats || {};
         const outboundStats = e.data.stats.outbound || e.data.stats.outbound_stats || {};
         const totalInbound = Number.isFinite(e.data.stats.total_inbound_connections)
@@ -263,30 +264,24 @@ eventer(messageEvent, function (e) {
             ? e.data.stats.total_outbound_connections
             : Object.keys(outboundStats).length;
 
-        let out = `<br />total_inbound_connections:${totalInbound}`;
-        out += `<br />total_outbound_connections:${totalOutbound}`;
-
+        const lines = ["Inbound connections: " + totalInbound, "Outbound connections: " + totalOutbound];
         for (const streamID in inboundStats) {
-            out += `<br /><br /><b>streamID:</b> ${streamID}<br />`;
-            out += printValues(inboundStats[streamID]);
+            lines.push(streamID + ": " + JSON.stringify(inboundStats[streamID]));
         }
-
-        outputWindow.innerHTML = out;
+        outputWindow.textContent = lines.join("\n");
         iframeContainer.appendChild(outputWindow);
     }
 
     if ("gotChat" in e.data) {
         const outputWindow = document.createElement("div");
-        outputWindow.innerHTML = e.data.gotChat.msg;
+        outputWindow.textContent = e.data.gotChat.msg;
         outputWindow.style.border = "1px dotted black";
         iframeContainer.appendChild(outputWindow);
     }
 
     if ("action" in e.data) {
         const outputWindow = document.createElement("div");
-        outputWindow.innerHTML = `child-page-action: ${
-            e.data.action
-        }<br />`;
+        outputWindow.textContent = "Child page action: " + e.data.action;
         outputWindow.style.border = "1px dotted black";
         iframeContainer.appendChild(outputWindow);
     }
@@ -295,21 +290,13 @@ eventer(messageEvent, function (e) {
         console.log(e.data);
         // Snapshot + continuous updates both arrive here.
         // e.data.mode is typically "snapshot" or "update".
-        let outputWindow;
-        if (document.getElementById("loudness")) {
-            outputWindow = document.getElementById("loudness");
-        } else {
-            outputWindow = document.createElement("div");
-            outputWindow.style.border = "1px dotted black";
-            iframeContainer.appendChild(outputWindow);
+        let outputWindow = document.getElementById("loudness");
+        if (!outputWindow) {
+            outputWindow = document.createElement("pre");
             outputWindow.id = "loudness";
+            iframeContainer.appendChild(outputWindow);
         }
-        outputWindow.innerHTML = "child-page-action: loudness<br />";
-        for (const key in e.data.loudness) {
-            outputWindow.innerHTML += `${key} Loudness: ${
-                e.data.loudness[key]
-            }\n`;
-        }
+        outputWindow.textContent = JSON.stringify(e.data.loudness, null, 2);
         outputWindow.style.border = "1px black";
 
     }
@@ -354,13 +341,13 @@ IFRAMEWINDOW.src = "https://vdo.ninja/?scene&transparent&room=sssss123";
 
 IFRAMEWINDOW.onload = function(){ // start polling shortly after we connect
     setInterval(function(){
-            IFRAMEWINDOW.contentWindow.postMessage({"getDetailedState":true}, "*");  // get details every second
+            IFRAMEWINDOW.contentWindow.postMessage({"getDetailedState":true}, new URL(IFRAMEWINDOW.src).origin);  // get details every second
         },1000);
 }
 document.body.appendChild(IFRAMEWINDOW); // add the vdo.ninja element to the page, so its active/visible
 
 window.addEventListener("message", (e) => {
-  if (e.source != IFRAMEWINDOW.contentWindow){return} // only listen for vdo.ninja events
+  if (e.source !== IFRAMEWINDOW.contentWindow || e.origin !== new URL(IFRAMEWINDOW.src).origin) return; // only listen for vdo.ninja events
   console.log(e.data);// print the messages inbound to the console log
 });
 </script>

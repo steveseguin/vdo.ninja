@@ -4,10 +4,6 @@ description: Troubleshooting guide for Can't turn off echo-cancellation on macOS
 
 # Can't turn off echo-cancellation on macOS
 
-I've had user reports that MacOS is forcing Echo cancellation on all devices except the built in mic. This was at least tested with a Scarlett Solo gen3\
-\
-Any "extra" device has echo cancellation forced on currently.\
-\
-You can try forcing it off via the URL with `&aec=0` or perhaps use a virtual audio cable.\
-\
-If you have added insights or solutions, please contribute them.
+Add `&aec=0` to the **publishing** link, then reconnect and select the intended audio input. This asks the browser to disable echo cancellation for microphone capture. [Echo cancellation settings](../source-settings/aec.md).
+
+If music or background sounds still disappear, check automatic gain, noise suppression, and any processing on the interface. Compare a local recording made with the same input. A reported problem with the Scarlett Solo 3rd Gen may depend on the interface, browser, and macOS version. [Troubleshooting suppressed music](music-sounds-suppressed-or-ducked.md).

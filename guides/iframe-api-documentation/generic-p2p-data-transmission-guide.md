@@ -22,7 +22,7 @@ VDO.Ninja's data channels offer several compelling advantages that make them ide
 * **Production-Proven Reliability**: Used in production applications like Social Stream Ninja, which processes hundreds of messages per minute per peer connection
 * **Automatic LAN Optimization**: Detects when connections are on the same local network and routes data directly, reducing latency
 * **Firewall Traversal**: Enables communication between devices behind different firewalls without port forwarding
-* **Cost-Effective**: No server costs or bandwidth charges for data transmission, as everything happens peer-to-peer
+* **Cost-Effective**: A direct connection uses the peers' bandwidth. When a TURN relay is needed, the relay also carries the traffic
 * **Low Latency**: Direct connections between peers minimize delay, ideal for real-time applications
 * **Scalability**: Each peer connects directly to others, allowing for programmed distribution of loads
 * **AI Integration Ready**: Perfect for distributing AI processing tasks or sharing AI-generated content between users, or accessing private AI services that are behind firewalls.
@@ -64,12 +64,13 @@ var eventer = window[eventMethod];
 var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 
 // Connected peers storage
-var connectedPeers = {};
+var connectedPeers = new Map();
 
 // Add the event listener
 eventer(messageEvent, function(e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
+    if (!e.data || typeof e.data !== "object") return;
     
     // Process connection events to track connected peers
     if ("action" in e.data) {
@@ -83,15 +84,16 @@ eventer(messageEvent, function(e) {
 }, false);
 
 function handleConnectionEvents(data) {
-    if (data.action === "guest-connected" && data.streamID) {
-        // Store connected peer information
-        connectedPeers[data.streamID] = data.value?.label || "Guest";
-        console.log("Guest connected:", data.streamID, "Label:", connectedPeers[data.streamID]);
-    } 
-    else if (data.action === "push-connection" && data.value === false && data.streamID) {
-        // Remove disconnected peers
-        console.log("Guest disconnected:", data.streamID);
-        delete connectedPeers[data.streamID];
+    if (data.action !== "view-connection" && data.action !== "push-connection") return;
+    if (!data.UUID) return;
+    const peer = connectedPeers.get(data.UUID) || { directions: new Set() };
+    if (data.value) {
+        peer.directions.add(data.action);
+        if (data.streamID) peer.streamID = data.streamID;
+        connectedPeers.set(data.UUID, peer);
+    } else {
+        peer.directions.delete(data.action);
+        if (peer.directions.size === 0) connectedPeers.delete(data.UUID);
     }
 }
 
@@ -99,7 +101,7 @@ function handleDataReceived(data, senderUUID) {
     console.log("Data received from:", senderUUID, "Data:", data);
     
     // Example: Check for your custom data namespace
-    if (data.overlayNinja) {
+    if (data && data.overlayNinja) {
         processCustomData(data.overlayNinja, senderUUID);
     }
 }
@@ -110,9 +112,7 @@ function processCustomData(data, senderUUID) {
     
     // Example: Handle different data types
     if (data.message) {
-        displayMessage(data.message);
-    } else if (data.command) {
-        executeCommand(data.command);
+        console.log(data.message);
     }
 }
 ```
@@ -126,17 +126,14 @@ When sending data via the VDO.Ninja IFRAME API, you use this general format:
 ```javascript
 iframe.contentWindow.postMessage({
     sendData: yourDataPayload,
-    type: "pcs",  // Connection type (see below)
     UUID: targetUUID  // Optional: specific target
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 The components are:
 
 * `sendData`: Your data payload (object)
-* `type`: Connection type (string)
-  * `"pcs"`: Use peer connections (most reliable)
-  * `"rpcs"`: Use request-based connections
+* `type`: Omit to send across both directions. Use `"pcs"` for peers receiving your stream or `"rpcs"` for peers whose streams you receive.
 * `UUID` or `streamID`: Optional target identifier
 
 #### Sending to All Connected Peers
@@ -150,9 +147,8 @@ function sendDataToAllPeers(data) {
     
     // Send to all peers
     iframe.contentWindow.postMessage({
-        sendData: payload,
-        type: "pcs"  // Use peer connection for reliability
-    }, "*");
+        sendData: payload
+    }, new URL(iframe.src).origin);
 }
 
 // Example usage
@@ -174,9 +170,8 @@ function sendDataToPeer(data, targetUUID) {
     // Send to specific UUID
     iframe.contentWindow.postMessage({
         sendData: payload,
-        type: "pcs",
         UUID: targetUUID
-    }, "*");
+    }, new URL(iframe.src).origin);
 }
 
 // Example usage
@@ -188,29 +183,17 @@ sendDataToPeer({
 
 #### Sending to Peers with Specific Labels
 
+Request `getStreamIDs` first and pass the reply's `streamIDs` object as `labels`. Labels can be shared by multiple publishers and do not verify identity.
+
 ```javascript
-function sendDataByLabel(data, targetLabel) {
-    // Create the data structure
-    var payload = {
-        overlayNinja: data  // Your custom data
-    };
-    
-    // Iterate through connected peers to find those with matching label
-    var keys = Object.keys(connectedPeers);
-    for (var i = 0; i < keys.length; i++) {
-        try {
-            var UUID = keys[i];
-            var label = connectedPeers[UUID];
-            if (label === targetLabel) {
-                // Send to this specific peer
-                iframe.contentWindow.postMessage({
-                    sendData: payload,
-                    type: "pcs",
-                    UUID: UUID
-                }, "*");
-            }
-        } catch (e) {
-            console.error("Error sending to peer:", e);
+function sendDataByLabel(data, targetLabel, labels) {
+    // labels is the streamIDs object returned by getStreamIDs.
+    for (const [streamID, label] of Object.entries(labels)) {
+        if (label === targetLabel) {
+            iframe.contentWindow.postMessage({
+                sendData: { overlayNinja: data },
+                streamID: streamID
+            }, new URL(iframe.src).origin);
         }
     }
 }
@@ -219,7 +202,7 @@ function sendDataByLabel(data, targetLabel) {
 sendDataByLabel({
     message: "Hello all viewers!",
     timestamp: Date.now()
-}, "viewer");
+}, "viewer", labels);
 ```
 
 #### Sending to a Peer by StreamID
@@ -234,9 +217,8 @@ function sendDataByStreamID(data, streamID) {
     // Send to specific streamID
     iframe.contentWindow.postMessage({
         sendData: payload,
-        type: "pcs",
         streamID: streamID
-    }, "*");
+    }, new URL(iframe.src).origin);
 }
 
 // Example usage
@@ -252,32 +234,19 @@ To reliably communicate with peers, keep track of connections and disconnections
 
 ```javascript
 // Store connected peers
-var connectedPeers = {};
+var connectedPeers = new Map();
 
 function handleConnectionEvents(data) {
-    // Guest connections
-    if (data.action === "guest-connected" && data.streamID) {
-        connectedPeers[data.streamID] = data.value?.label || "Guest";
-        console.log("Guest connected:", data.streamID, "Label:", connectedPeers[data.streamID]);
-    }
-    // View connections
-    else if (data.action === "view-connection") {
-        if (data.value && data.streamID) {
-            connectedPeers[data.streamID] = "Viewer";
-            console.log("Viewer connected:", data.streamID);
-        } else if (data.streamID) {
-            console.log("Viewer disconnected:", data.streamID);
-            delete connectedPeers[data.streamID];
-        }
-    }
-    // Director connections
-    else if (data.action === "director-connected") {
-        console.log("Director connected");
-    }
-    // Handle disconnections
-    else if (data.action === "push-connection" && data.value === false && data.streamID) {
-        console.log("User disconnected:", data.streamID);
-        delete connectedPeers[data.streamID];
+    if (data.action !== "view-connection" && data.action !== "push-connection") return;
+    if (!data.UUID) return;
+    const peer = connectedPeers.get(data.UUID) || { directions: new Set() };
+    if (data.value) {
+        peer.directions.add(data.action);
+        if (data.streamID) peer.streamID = data.streamID;
+        connectedPeers.set(data.UUID, peer);
+    } else {
+        peer.directions.delete(data.action);
+        if (peer.directions.size === 0) connectedPeers.delete(data.UUID);
     }
 }
 ```
@@ -288,7 +257,7 @@ You can request a list of all connected streams:
 
 ```javascript
 function getConnectedPeers() {
-    iframe.contentWindow.postMessage({ getStreamIDs: true }, "*");
+    iframe.contentWindow.postMessage({ getStreamIDs: true }, new URL(iframe.src).origin);
 }
 
 // In your event listener, handle the response:
@@ -306,7 +275,7 @@ For more comprehensive information about the current state:
 
 ```javascript
 function getDetailedState() {
-    iframe.contentWindow.postMessage({ getDetailedState: true }, "*");
+    iframe.contentWindow.postMessage({ getDetailedState: true }, new URL(iframe.src).origin);
 }
 
 // Handle the response in your event listener
@@ -402,7 +371,7 @@ sendButton.style.padding = '8px 16px';
 inputContainer.appendChild(sendButton);
 
 // Store connected peers
-const connectedPeers = {};
+const connectedPeers = new Map();
 
 // Add event listeners
 sendButton.addEventListener('click', sendChatMessage);
@@ -419,12 +388,11 @@ function sendChatMessage() {
         const chatData = {
             type: 'chat',
             text: message,
-            sender: 'Me',
             timestamp: Date.now()
         };
         
         // Add to local chat
-        addMessageToChat(chatData.sender, chatData.text);
+        addMessageToChat("Me", chatData.text);
         
         // Send to all peers
         sendDataToAllPeers(chatData);
@@ -459,9 +427,8 @@ function sendDataToAllPeers(data) {
     
     // Send to all peers
     iframe.contentWindow.postMessage({
-        sendData: payload,
-        type: "pcs"
-    }, "*");
+        sendData: payload
+    }, new URL(iframe.src).origin);
 }
 
 // Set up event listener for messages from iframe
@@ -471,7 +438,8 @@ const messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 
 eventer(messageEvent, function(e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
+    if (!e.data || typeof e.data !== "object") return;
     
     // Process connection events
     if ("action" in e.data) {
@@ -485,33 +453,27 @@ eventer(messageEvent, function(e) {
 }, false);
 
 function handleConnectionEvents(data) {
-    if (data.action === "guest-connected" && data.streamID) {
-        // Store connected peer information
-        connectedPeers[data.streamID] = data.value?.label || "Guest";
-        console.log("Guest connected:", data.streamID, "Label:", connectedPeers[data.streamID]);
-        
-        // Announce new connection in chat
-        addMessageToChat("System", `${connectedPeers[data.streamID]} joined the chat`);
-    } 
-    else if (data.action === "push-connection" && data.value === false && data.streamID) {
-        // Announce disconnection
-        if (connectedPeers[data.streamID]) {
-            addMessageToChat("System", `${connectedPeers[data.streamID]} left the chat`);
-        }
-        
-        // Remove from tracking
-        console.log("Guest disconnected:", data.streamID);
-        delete connectedPeers[data.streamID];
+    if (data.action !== "view-connection" && data.action !== "push-connection") return;
+    if (!data.UUID) return;
+    const peer = connectedPeers.get(data.UUID) || { directions: new Set() };
+    if (data.value) {
+        peer.directions.add(data.action);
+        if (data.streamID) peer.streamID = data.streamID;
+        connectedPeers.set(data.UUID, peer);
+    } else {
+        peer.directions.delete(data.action);
+        if (peer.directions.size === 0) connectedPeers.delete(data.UUID);
     }
 }
 
 function handleDataReceived(data, senderUUID) {
     // Check for chat messages
-    if (data.chatApp && data.chatApp.type === 'chat') {
+    if (data && data.chatApp && data.chatApp.type === 'chat' && typeof data.chatApp.text === "string") {
         const chatData = data.chatApp;
         
         // Get sender name from our peer tracking if available
-        const senderName = connectedPeers[senderUUID] || chatData.sender || "Unknown";
+        const peer = connectedPeers.get(senderUUID);
+        const senderName = (peer && peer.streamID) || senderUUID || "Guest";
         
         // Add to chat
         addMessageToChat(senderName, chatData.text);
@@ -527,7 +489,7 @@ function handleDataReceived(data, senderUUID) {
 4. **Include Timestamps**: Help with ordering and synchronization
 5. **Error Handling**: Use try/catch blocks when sending messages
 6. **Data Size**: Keep payloads reasonably small to avoid performance issues
-7. **UUID vs StreamID**: Prefer UUID for targeting as it's more stable
+7. **UUID vs StreamID**: Use a UUID to address the current peer session. It can change after a reload. Use a publisher's stream ID to look up that source again
 
 ### Troubleshooting
 

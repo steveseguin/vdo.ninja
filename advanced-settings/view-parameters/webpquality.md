@@ -4,11 +4,7 @@ description: Quality setting for the &webp option
 
 # \&webpquality
 
-Viewer-Side Option! ([`&view`](view.md), [`&scene`](scene.md), [`&room`](../../general-settings/room.md))
-
-{% hint style="info" %}
-V22: Sender-Side Option! ([`&push`](../../source-settings/push.md))
-{% endhint %}
+Publisher option. Add it to the link sending the [WebP image stream](webp.md).
 
 ## Aliases
 
@@ -19,25 +15,20 @@ V22: Sender-Side Option! ([`&push`](../../source-settings/push.md))
 
 Example: `&webpquality=1`
 
-| Value | Description    |
-| ----- | -------------- |
-| `0`   | 1080p          |
-| `1`   | 720p           |
-| `2`   | 540p           |
-| `3`   | 360p           |
-| `4`   | 270p           |
-| `5`   | 270p @ 15-fps  |
-| `6`   | 270p @ 5-fps   |
-| `7`   | 270p @ 2.5-fps |
-| `8`   | 360p @ 1-fps   |
+| Value | Maximum resolution | Target frame rate |
+| --- | --- | --- |
+| Omitted | 480 x 270 | Up to 24 fps |
+| `1` | 1280 x 720 | Up to 30 fps |
+| `2` | 960 x 540 | Up to 30 fps |
+| `3` | 853 x 480 | Up to 30 fps |
+| `4`, `0`, or empty | 640 x 360 | Up to 30 fps |
+| `5` | 480 x 270 | Up to 30 fps |
+| `6` | 480 x 270 | 15 fps |
+| `7` | 480 x 270 | 5 fps |
+| `8` | 480 x 270 | 3 fps |
+| `9` | 640 x 360 | 1 fps |
 
-## Details
-
-You add this parameter to the director (or designated broadcaster) and it then sets the quality target for the [`&webp`](../../advanced-settings.md#webp) mode.
-
-Default is 270p @ 10-fps.
-
-Compression quality is set to 66% in all cases. This seems the best bang for buck. Unless specified, this is also webp.
+The image size is limited by the source resolution. Compression quality stays at 66% for these presets.
 
 ## Related
 

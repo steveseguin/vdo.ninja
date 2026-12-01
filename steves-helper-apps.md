@@ -4,14 +4,16 @@ description: List of apps and helper tools Steve has created to be used with VDO
 
 # Steve's helper apps & tools
 
-* [#electron-capture](steves-helper-apps.md#electron-capture "mention")
-* [#youtube-twitch-chat-and-social-comment-overlays-plugin](steves-helper-apps.md#youtube-twitch-chat-and-social-comment-overlays-plugin "mention")
-* [#meshcast.io](steves-helper-apps.md#meshcast.io "mention")
-* [#caption.ninja](steves-helper-apps.md#caption.ninja "mention")
-* [#raspberry-ninja](steves-helper-apps.md#raspberry-ninja "mention")
-* [#native-mobile-app-versions-for-vdo.ninja](steves-helper-apps.md#native-mobile-app-versions-for-vdo.ninja "mention")
-* [#social-stream](steves-helper-apps.md#social-stream "mention")
-* [#versus.cam](steves-helper-apps.md#versus.cam "mention")
+[Browse all VDO.Ninja helper apps](steves-helper-apps/README.md).
+
+* [Electron Capture](steves-helper-apps/electron-capture.md)
+* [Chat Overlay](#chat-overlay)
+* [Meshcast](steves-helper-apps/meshcast.io.md)
+* [Caption.Ninja](steves-helper-apps/caption.ninja.md)
+* [Raspberry.Ninja](steves-helper-apps/raspberry.ninja/README.md)
+* [Native mobile apps](steves-helper-apps/native-mobile-app.md)
+* [Social Stream Ninja](steves-helper-apps/social-stream-ninja/README.md)
+* [Versus.cam](steves-helper-apps/versus.cam.md)
 
 ## Electron Capture
 

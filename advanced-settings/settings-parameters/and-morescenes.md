@@ -28,7 +28,7 @@ https://vdo.ninja/?room=roomname&director&morescenes=16
 #### **Details**
 
 * Default without parameter: 8 scene buttons
-* Minimum value: 9 (values below 9 are set to 8)
+* Bare `&morescenes`: 16 buttons. A value below 9 keeps the standard 8 buttons.
 * Maximum practical limit depends on screen size and UI layout
 * Scene buttons appear in the director's control interface
 * Each scene can have different guests/layouts assigned
@@ -42,8 +42,7 @@ When `&morescenes=12` is used, the director will see:
 #### **Notes**
 
 * Useful for productions with many different scene configurations
-* Additional scenes can be accessed via keyboard shortcuts
-* Scene configurations are saved per room
+* Use the corresponding numbered scene URL in OBS. To recover manual assignments after a director refresh, enable [`&scenerestore`](../mixer-scene-parameters/and-scenerestore.md) before assigning guests.
 
 #### **Related Parameters**
 

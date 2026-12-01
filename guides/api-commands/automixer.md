@@ -1,31 +1,11 @@
 ---
-description: Stop the auto mixer if you want to control the layout and bitrate yourself
+description: Choose automatic or manual mixing.
 ---
 
 # automixer
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+When the mixing mode has not yet been set, use `true` to enable automatic mixing or `false` for manual control. An existing manual-mode choice is preserved.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-|        |       |          |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "automixer": true
-});
+```javascript
+iframe.contentWindow.postMessage({ automixer: false }, new URL(iframe.src).origin);
 ```

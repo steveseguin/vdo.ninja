@@ -12,15 +12,13 @@ Sender-Side Option! ([`&room`](../../general-settings/room.md))
 
 Example: `&permaid=StreamID`
 
-<table><thead><tr><th width="183">Value</th><th>Description</th></tr></thead><tbody><tr><td>(no value given)</td><td>creates a randomly generated stream ID</td></tr><tr><td>(string)</td><td>1 to 49-characters long: aLphaNumEric-characters; case sensitive.</td></tr></tbody></table>
+<table><thead><tr><th width="183">Value</th><th>Description</th></tr></thead><tbody><tr><td>(no value given)</td><td>reuses the saved stream ID or saves a generated one on first use</td></tr><tr><td>(string)</td><td>Case-sensitive stream ID. Use up to 64 letters, digits or underscores to avoid a length warning.</td></tr></tbody></table>
 
 ## Details
 
 If using `&permaid=streamidhere` to specify the stream ID, rather than just [`&push`](../../source-settings/push.md), will save that stream ID to local storage and reuse it every time `&permaid` is used without a stream ID.
 
 You could also just use `&permaid` on its own initially, which will auto assign a unique stream ID and save that generated one to local storage, which makes it easier to use one invite for many users, but have VDO.Ninja manage the stream ID assignments.
-
-If not using `&permaid`, it will just default to using `&push` with a random ID. (this avoids 'stream already in use' mishaps)
 
 `&permaid` is browser-local. It works well when the same person returns on the same browser profile, but it is not a cloud account or a reserved stream name. Clearing site data, using private/incognito mode, switching browsers, or changing devices can cause a new stream ID to be created.
 

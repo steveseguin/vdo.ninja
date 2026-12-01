@@ -1,6 +1,3 @@
----
-description: Reference index of VDO.Ninja IFRAME API commands for controlling embedded streams and interactions.
----
-
 # API commands
 
+[Browse IFRAME API commands and examples](../../guides/api-commands/README.md)

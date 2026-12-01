@@ -1,15 +1,11 @@
 ---
-description: API command reference for changeAudioOutputDevice in VDO.Ninja including purpose syntax and usage examples.
+description: Select the audio output device for the embedded page.
 ---
 
 # changeAudioOutputDevice
 
-## Type
+Pass the `deviceId` of an audio output returned by [getDeviceList](getdevicelist.md). The example assumes `output` is the chosen device. Browser support for output selection is required.
 
-number
-
-### Example
-
-```
-iframe.contentWindow.postMessage({ "changeAudioOutputDevice": 1 });
+```javascript
+iframe.contentWindow.postMessage({ changeAudioOutputDevice: output.deviceId }, new URL(iframe.src).origin);
 ```

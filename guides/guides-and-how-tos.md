@@ -20,7 +20,7 @@ description: Curated external VDO.Ninja community guides covering show formats, 
 
 ## Video
 
-* [How to add custom backgrounds and live video effects](https://snapcamera.snapchat.com/)
+* [Camera effects and virtual backgrounds in VDO.Ninja](../source-settings/effects.md)
 * [How to improve your video quality with some better lighting tricks](https://docs.google.com/document/d/e/2PACX-1vTs0So9I7Gx33IKLgxBlMPBTpvhc5JzLi3iFLxSeHEcGRJeSePkzyrStojFN3lEmlVmuPY9MID5DFbJ/pub)
 * [How to see your camera's max resolution limit, and if it supports manual focus/zoom](https://vdo.ninja/supports)
 * [How to send output of your webcam only and not the entire output from OBS into VDO.Ninja](https://github.com/exeldro/obs-virtual-cam-filter)

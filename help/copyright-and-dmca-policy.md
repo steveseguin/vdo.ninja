@@ -15,7 +15,7 @@ Even so, we respect intellectual-property rights and process valid notices under
 ### How to Submit a Notice
 
 Email: [**steve@seguin.email**](mailto:steve@seguin.email)\
-&#xNAN;_&#x53;ubject:_ “DMCA Notice – VDO.Ninja”
+_Subject:_ "DMCA Notice – VDO.Ninja"
 
 Include all of the following (required by law):
 

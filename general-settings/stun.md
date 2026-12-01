@@ -8,7 +8,7 @@ General Option! ([`&push`](../source-settings/push.md), [`&room`](room.md), [`&v
 
 ## Details
 
-This parameter lets you specify a STUN server for webRTC negotiation. The default STUN servers use those provided by Google (and recently also Cloudflare), at `stun:stun.l.google.com:19302`, but with this command you can set your own.
+Use `&stun` to set the STUN server for WebRTC connections. The app's default STUN list includes `stun:stun.l.google.com:19302` and `stun:stun.cloudflare.com:3478`.
 
 `&stun` will overwrite the existing STUN values provided by VDO.Ninja. If you wish to keep the existing STUN server options, adding additional options, or if you wish to add multiple custom STUN servers, you can use the related [`&addstun`](../newly-added-parameters/and-addstun.md) parameter. This is the same idea, but when used it won't overwrite the existing STUN options.
 
@@ -16,7 +16,7 @@ Using `&stun` and [`&addstun`](../newly-added-parameters/and-addstun.md) togethe
 
 Setting `&stun` to false will clear the default STUN servers.
 
-If your STUN server requires a password, you can pass the STUN server address with semi-comma separated values in the form `&stun=USERNAME;PASSWORD;ADDRESS`
+If your STUN server requires a password, you can pass the STUN server address with semicolon-separated values in the form `&stun=USERNAME;PASSWORD;ADDRESS`
 
 Basic sample usage of `&stun`:
 

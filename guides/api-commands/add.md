@@ -1,32 +1,11 @@
 ---
-description: API command reference for add in VDO.Ninja including purpose syntax and usage examples.
+description: Add an incoming video element to the embedded page's grid.
 ---
 
 # add
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Use a stream ID as `target`, or `"*"` for all inbound feeds. This changes the local display. To assign a guest to a room scene, use the director command `setScene` with the scene number in `value` and `value2: true`.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action            | Value              | Required | Description |
-| ----------------- | ------------------ | -------- | ----------- |
-| target (required) | '\*' \| (streamID) | yes      |             |
-|                   |                    |          |             |
-|                   |                    |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "target": "*",
-    "add": true
-});
+```javascript
+iframe.contentWindow.postMessage({ target: "GuestCamera", add: true }, new URL(iframe.src).origin);
 ```

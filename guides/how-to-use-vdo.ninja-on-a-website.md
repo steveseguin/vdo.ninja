@@ -42,7 +42,7 @@ The audience parameter is available with VDO.Ninja v25.2 and newer.
 
 There's a sandbox that lets you play with the IFRAME API here: [https://vdo.ninja/iframe](https://vdo.ninja/iframe) , but it might be more complex than you need.\
 \
-More about the[ ](how-to-use-vdo.ninja-on-a-website.md#advanced-iframe-api-options)[IFRAME API here.](https://docs.vdo.ninja/guides/iframe-api-documentation)
+See [How to embed VDO.Ninja with the iframe API](iframe-api-documentation.md).
 
 ### Transparency
 

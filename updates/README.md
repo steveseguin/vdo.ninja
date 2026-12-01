@@ -4,7 +4,7 @@ description: What is new
 
 # Updates
 
-All pages in this section are intended to be rolling, recent-only highlights. Older entries should be removed after permanent docs are updated.
+Choose a product below for recent changes. See [Releases](../releases/README.md) for version history.
 
 * [updates-vdo.ninja.md](updates-vdo.ninja.md "mention")
 * [updates-helper-apps.md](updates-helper-apps.md "mention")

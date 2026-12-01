@@ -25,5 +25,5 @@ Sender Option! ([`&push`](../../source-settings/push.md))
 ```
 iframe.contentWindow.postMessage({
     "mic": true
-});
+}, new URL(iframe.src).origin);
 ```

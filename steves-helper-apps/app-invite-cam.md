@@ -26,11 +26,11 @@ The September 2026 deployment enforces media permissions in the app's signaling 
 
 Keep guest isolation enabled for a director-only guest experience. Disabling isolation intentionally allows the configured group conversation; this is not a per-source viewing allowlist. Owners and authorized helpers can receive guest media. Viewer tokens deliberately allow viewing across the room, so someone given a scene link can alter the scene/source selection. They are bearer credentials, not invitations restricted to one person or source.
 
-**Solo-link fix verified live (September 5):** the VDO.Ninja alpha client now uses the existing viewer-only token for solo links, matching group scene links. OBS can receive them without sign-in, and that credential cannot claim director ownership. Refresh the director page before copying new links. Previously generated solo links containing director/helper login credentials are not automatically invalidated by this change; replace saved or shared copies with newly generated links.
+When sharing with OBS, copy a solo or group scene link from the director panel. These links use the viewer token and can open without sign-in. Replace any older saved or shared solo link that contains a director or helper credential. Generating a new viewing link does not revoke the old credential.
 
 Returning a guest to the lobby, blocking them, or revoking helper access updates signaling permissions and closes the affected connected media peers. If a publisher has lost its signaling connection while peer-to-peer media continues, immediate revocation cannot be guaranteed until it reconnects. Existing custom-room owners are preserved; first-visitor ownership of previously unclaimed room names remains a separate unresolved issue.
 
-See [Protecting a room from unwanted listeners](../guides/protecting-a-room-from-unwanted-listeners.md) for the September 2026 source review, practical setup, and verification limits, and the [live host and guest guide](https://app.invite.cam/guide) for the app workflow.
+See [Protecting a room from unwanted listeners](../guides/protecting-a-room-from-unwanted-listeners.md) for setup and access checks, and the [live host and guest guide](https://app.invite.cam/guide) for the app workflow.
 
 ## What it is for
 

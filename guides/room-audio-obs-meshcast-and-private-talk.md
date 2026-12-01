@@ -103,7 +103,7 @@ Monitor and plugin outputs are not copies of the streaming track: after adding s
 
 With **Share Website**, check that the embedded player's own mute works. Meshcast sends one mix to everyone; it cannot make a mix-minus per viewer.
 
-## 6. Option: use the Director/Mixer custom guest mixes
+## 6. Option: use the Director/Mixer custom guest mixes <a href="#6-option-use-the-directormixer-custom-guest-mixes" id="6-option-use-the-directormixer-custom-guest-mixes"></a>
 
 The director's **Mix** control changes what one guest receives. It does not create an OBS bus or copy OBS clips into VDO.Ninja.
 
@@ -134,7 +134,7 @@ Mix-minus stops unwanted return audio. It does not make a conversation private.
 
 1. Keep the director's listening output on headphones, outside the broadcast capture.
 2. Take the guest out of the broadcast audio selection or mute their OBS audio source, and mute any separate OBS capture of the host's mic. Leave both VDO.Ninja microphones on.
-3. On the main director's guest card, hold **Ctrl** (Windows or Linux) or **Cmd** (macOS) while you click **Solo Talk** for two-way private talk. A plain click is one-way. If the Mixer does not show it, use the Director's Room.
+3. On the guest's main camera card in the director room, hold **Ctrl** (Windows or Linux) or **Cmd** (macOS) while you click **Solo Talk** for two-way private talk. A plain click is one-way. If the Mixer does not show it, use the Director's Room.
 4. Confirm neither voice reaches the broadcast output or the Meshcast feed, including through monitor or filter routes.
 5. End Solo Talk, then restore the on-air sources.
 

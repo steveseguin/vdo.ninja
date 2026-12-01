@@ -4,7 +4,7 @@ description: Visualizes the packet loss of a guest
 
 # \&signalmeter
 
-Sender-Side Option! ([`&push`](../source-settings/push.md))
+Viewing and director option. Use it on the link displaying the incoming video.
 
 ## Options
 
@@ -23,7 +23,7 @@ It's added to the director's room, per guest, by default. It visualizes the pack
 
 Other modes support the signal-meter, but you need to add `&signalmeter` to the URL to show it. You can also do `&signalmeter=false` to disable it in the director's room.
 
-The signal meter turns into a flame when the remote computer is being throttled by the CPU, instead of the network. This represents the remote computer is overheating or overloaded. Only supported by guests using Chrome really.\
+The signal meter turns into a flame when the remote computer is being throttled by the CPU, instead of the network. The indicator appears when the sender reports a CPU limit on video encoding.\
 \
 ![](<../.gitbook/assets/image (126) (1) (1).png>)![](<../.gitbook/assets/image (111) (1) (1).png>)
 

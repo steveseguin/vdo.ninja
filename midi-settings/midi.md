@@ -34,11 +34,11 @@ Currently a Chromium-browser, like Google Chrome, is recommended when using the 
 There are two MIDI standards; one where value 33 is note A0, and the more common standard where value 33 is note A1. VDO.Ninja uses the A1 standard. Decrease your octave by one if having problems, such as if using TouchOSC.
 {% endhint %}
 
-<table><thead><tr><th width="160">Value</th><th>Description</th></tr></thead><tbody><tr><td>&#x26;midi=N</td><td>Description of MIDI </td></tr><tr><td><code>1</code></td><td>Hotkeys using A3 to G4 notes </td></tr><tr><td><code>2</code></td><td>Hotkeys using A1 to G2 notes</td></tr><tr><td><code>3</code></td><td>Hotkeys using Note C1 + velocities</td></tr><tr><td><code>4</code></td><td><p>Hotkeys using control-change inputs.</p><p></p><p>Designed mainly for the director to control multiple guests, as well as themselves.</p></td></tr></tbody></table>
+<table><thead><tr><th width="160">Value</th><th>Description</th></tr></thead><tbody><tr><td>&#x26;midi=N</td><td>Description of MIDI </td></tr><tr><td><code>1</code></td><td>Hotkeys using G3 to B4 notes </td></tr><tr><td><code>2</code></td><td>Hotkeys using G1 to B2 notes</td></tr><tr><td><code>3</code></td><td>Hotkeys using Note C1 + velocities</td></tr><tr><td><code>4</code></td><td><p>Hotkeys using control-change inputs.</p><p></p><p>Designed mainly for the director to control multiple guests, as well as themselves.</p></td></tr><tr><td><code>5</code></td><td>Mute guests with consecutive control-change numbers. See <a href="and-midioffset.md">&amp;midioffset</a>.</td></tr></tbody></table>
 
 ### **\&midi=1**
 
-<table><thead><tr><th width="209">MIDI message</th><th>Function</th></tr></thead><tbody><tr><td>Note G3</td><td>Toggle Chat</td></tr><tr><td>Note A3</td><td>Toggle Mute</td></tr><tr><td>Note B3</td><td>Toggle Video Output</td></tr><tr><td>Note C4</td><td>Toggle Screen Share</td></tr><tr><td>Note D4</td><td>Hang up</td></tr><tr><td>Note E4</td><td>Raise Hand Toggle</td></tr><tr><td>Note F4</td><td>Record Local Video Toggle</td></tr><tr><td>Note G4</td><td>Enable the Director’s audio [director only]</td></tr><tr><td>Note A4</td><td>Stop the Director’s Audio [director only]</td></tr><tr><td>Note B4</td><td>Toggle the Local Speaker Output</td></tr></tbody></table>
+<table><thead><tr><th width="209">MIDI message</th><th>Function</th></tr></thead><tbody><tr><td>Note G3</td><td>Toggle Chat</td></tr><tr><td>Note A3</td><td>Toggle Mute</td></tr><tr><td>Note B3</td><td>Toggle Video Output</td></tr><tr><td>Note C4</td><td>Toggle Screen Share</td></tr><tr><td>Note D4</td><td>Hang up</td></tr><tr><td>Note E4</td><td>For a working Raise Hand toggle, use E2 in mode 2.</td></tr><tr><td>Note F4</td><td>Record Local Video Toggle</td></tr><tr><td>Note G4</td><td>Enable the Director's audio [director only]</td></tr><tr><td>Note A4</td><td>Stop the Director's Audio [director only]</td></tr><tr><td>Note B4</td><td>Toggle the Local Speaker Output</td></tr></tbody></table>
 
 ### **\&midi=2**
 
@@ -57,11 +57,13 @@ There are two MIDI standards; one where value 33 is note A0, and the more common
 
 ### **\&midi=3**
 
+The table lists raw MIDI velocity values. The local browser MIDI input scales velocity to a range of 0 to 1. To trigger the local actions from a controller, use `&midi=4` with control change 110 and values 0 through 8. To toggle speaker output, use B2 with `&midi=2`.
+
 <table><thead><tr><th width="232">MIDI message</th><th>Function</th></tr></thead><tbody><tr><td>Note C1 + Velocity 0</td><td>Toggle Chat</td></tr><tr><td>Note C1 + Velocity 1</td><td>Toggle Mute</td></tr><tr><td>Note C1 + Velocity 2</td><td>Toggle Video Output</td></tr><tr><td>Note C1 + Velocity 3</td><td>Toggle Screen Share</td></tr><tr><td>Note C1 + Velocity 4</td><td>Hang up</td></tr><tr><td>Note C1 + Velocity 5</td><td>Raise Hand Toggle</td></tr><tr><td>Note C1 + Velocity 6</td><td>Record Local Video Toggle</td></tr><tr><td>Note C1 + Velocity 7</td><td>Enable the Director’s audio [director only]</td></tr><tr><td>Note C1 + Velocity 8</td><td>Stop the Director’s Audio [director only]</td></tr><tr><td>Note C1 + Velocity 9</td><td>Toggle the Local Speaker Output</td></tr></tbody></table>
 
 ### **\&midi=4**
 
-<table><thead><tr><th width="209">MIDI message</th><th>Function</th></tr></thead><tbody><tr><td>Command = 110</td><td>with values accepted from 0 to 8 for local toggle options.</td></tr><tr><td>Command = 110+N</td><td>where N is the guest’s order in the control room.</td></tr></tbody></table>
+<table><thead><tr><th width="209">MIDI message</th><th>Function</th></tr></thead><tbody><tr><td>Command = 110</td><td>Use values 0 through 8 for the local actions listed above, 20 through 29 for camera adjustments and 30 through 32 for camera position presets.</td></tr><tr><td>Command = 110+N</td><td>where N is the guest's order in the control room.</td></tr></tbody></table>
 
 In this case, for hotkeying remote guests as a director:
 
@@ -119,11 +121,11 @@ See below for a community-created video guide on setting up the Streamdeck with 
 This is available for version 19 and higher.
 {% endhint %}
 
-This lets you route all MIDI messages from one computer to another computer, with the purpose of remote trigger the VDO.Ninja hotkeys.
+To control a director from a MIDI device on another computer, enable [`&midiremote`](../director-settings/midiremote.md) in a room with trusted publishers. Connected publishers can send MIDI messages that trigger director controls.
 
 ```
-https://vdo.ninja/beta/?midiremote=4&director=ROOMNAMEHERE
-https://vdo.ninja/beta/?room=ROOMNAMEHERE&midiout=1&vd=0&ad=0&push&autostart&label=MIDI_CONTROLLER
+https://vdo.ninja/?midiremote=4&director=ROOMNAMEHERE
+https://vdo.ninja/?room=ROOMNAMEHERE&midiout=1&vd=0&ad=0&push&autostart&label=MIDI_CONTROLLER
 ```
 
 * \&midiremote={reference \&midi's values; 1 to 4}
@@ -168,11 +170,11 @@ Check the console log or [https://vdo.ninja/midi](https://vdo.ninja/midi) to see
 
 ![Example of how to find the midi device order ID](<../.gitbook/assets/image (18) (1).png>)
 
-While the original MIDI timestamp is transmitted to the remote computer also, it currently isn't included with the output MIDI event itself. I'm just not sure what to use it for currently, but let me know if you need it.
+To delay MIDI playback, add `&mididelay=1000` on the receiving side for a one-second delay. The receiver uses the sender's timestamp to account for time already spent in transit.
 
 Remote midi transfer does need a VDO.Ninja peer connection to send the MIDI data over. If you don't want to create a connection that includes video and/or audio, you can disable media inputs by using `&vd=0&ad=0`, which disables any audio or video input options.
 
-You can also disable playback of video or audio tracks by using `&novideo&noaudio.`
+You can also disable playback of video or audio tracks by using `&novideo&noaudio`.
 
 You can have multiple inputs and outputs per connection.
 
@@ -192,8 +194,8 @@ https://www.youtube.com/watch?v=mdAzAZo65Mc
 [and-mididevice.md](and-mididevice.md)
 {% endcontent-ref %}
 
-{% content-ref url="and-mididevice.md" %}
-[and-mididevice.md](and-mididevice.md)
+{% content-ref url="and-midioffset.md" %}
+[and-midioffset.md](and-midioffset.md)
 {% endcontent-ref %}
 
 {% content-ref url="and-midichannel.md" %}

@@ -1,30 +1,11 @@
 ---
-description: API command reference for requestStatsContinuous in VDO.Ninja including purpose syntax and usage examples.
+description: Subscribe to connection statistics from publishers.
 ---
 
 # requestStatsContinuous
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Send `true` to request updates and `false` to stop them. The iframe posts publisher responses to the parent as `remoteStats`.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| (any) |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-|        |       |          |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "requestStatsContinuous": true
-});
+```javascript
+iframe.contentWindow.postMessage({ requestStatsContinuous: true }, new URL(iframe.src).origin);
 ```

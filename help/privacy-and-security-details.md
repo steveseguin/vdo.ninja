@@ -7,7 +7,7 @@ description: VDO.Ninja - Privacy, Policies, and Data-collection
 ## Privacy & Security (Plain-English Explainer)
 
 **Last updated:** September 8, 2025\
-&#xNAN;_&#x54;his page is a friendly summary for curious users. It’s **not** the official policy. For the binding versions, see:_\
+_This page is a friendly summary for curious users. It's **not** the official policy. For the binding versions, see:_\
 • Privacy Policy: [https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-privacy-policy](https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-privacy-policy)\
 • Terms of Service: [https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-terms-of-service](https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-terms-of-service)\
 • Abuse & Child Safety: [https://docs.vdo.ninja/help/privacy-and-security-details/abuse-and-child-safety](https://docs.vdo.ninja/help/privacy-and-security-details/abuse-and-child-safety)
@@ -27,7 +27,7 @@ description: VDO.Ninja - Privacy, Policies, and Data-collection
 
 * In a direct P2P call, your device connects to the other person’s device. That usually exposes your **IP address** (and basic network/device info) to the **other participant**.
 * You can reduce this exposure by using a **VPN**, forcing a **TURN** relay path, or enabling “IP leak” protections in your browser/OS. This can affect quality/performance.
-* Because this exchange is **inherent to P2P**, VDO.Ninja can’t stop someone you’re talking to from learning your IP. Connect with **people you trust**.
+* To keep your public IP out of a direct connection with another participant, add [`&privacy`](../advanced-settings/turn-and-stun-parameters/and-privacy.md) to your own link. The relay operator can still see your connection address.
 
 ***
 

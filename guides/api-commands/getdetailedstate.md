@@ -1,31 +1,11 @@
 ---
-description: Insert a custom style sheet
+description: Read the current state of streams in the embedded VDO.Ninja page.
 ---
 
 # getDetailedState
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+The reply contains a `detailedState` object keyed by stream ID. On the director page it includes each guest's scene selections. Include `cib` to match the reply to your request.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-|        |       |          |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "style": "{ border: dashed 4px tomato }"
-});
+```javascript
+iframe.contentWindow.postMessage({ getDetailedState: true, cib: "room-state" }, new URL(iframe.src).origin);
 ```

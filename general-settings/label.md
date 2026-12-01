@@ -18,7 +18,7 @@ Example: `&label=Steve`
 | ----------------- | -------------------------------------------------- |
 | (no value given)  | It will prompt the user for a Display Name on load |
 | (string)          | Sets the label for the guest/browser tab           |
-| `TITLEn\SUBTITLE` | [Multiple lines](label.md#multiple-lines-on-alpha) |
+| `TITLE\nSUBTITLE` | [Multiple lines](#multiple-lines) |
 
 ## Details
 

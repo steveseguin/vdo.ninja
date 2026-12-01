@@ -194,7 +194,7 @@
     * [\&videobitrate](https://docs.vdo.ninja/advanced-settings/video-parameters/bitrate)
     * [\&audiobitrate](https://docs.vdo.ninja/advanced-settings/audio-parameters/audiobitrate)
     * [\&codec](https://docs.vdo.ninja/advanced-settings/video-parameters/codec)
-    * [\&novideo](https://docs.vdo.ninja/advanced-settings/video-parameters/novideo)
+    * [\&novideo](https://docs.vdo.ninja/advanced-settings/video-parameters/and-novideo)
     * [\&noaudio](https://docs.vdo.ninja/advanced-settings/audio-parameters/noaudio)
     * [\&showlabels](https://docs.vdo.ninja/advanced-settings/design-parameters/showlabels)
     * [\&room](https://docs.vdo.ninja/advanced-settings/general-parameters/room)

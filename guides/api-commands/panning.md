@@ -13,5 +13,5 @@ description: API command reference for panning in VDO.Ninja including purpose sy
 ### CODE EXAMPLE
 
 ```
-iframe.contentWindow.postMessage({ "panning": 100 });
+iframe.contentWindow.postMessage({ "panning": 100 }, new URL(iframe.src).origin);
 ```

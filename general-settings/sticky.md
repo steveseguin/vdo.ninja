@@ -10,7 +10,7 @@ General Option! ([`&push`](../source-settings/push.md), [`&room`](room.md), [`&v
 
 Allows a user to save and then later restore their streaming session settings via the use of local storage.
 
-Clearing the browser's cache will clear the settings.
+Clearing VDO.Ninja's site data removes the saved URL.
 
 This will not work if the site is wrapped as an IFRAME.
 

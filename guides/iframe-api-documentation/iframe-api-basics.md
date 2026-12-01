@@ -44,7 +44,7 @@ var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 // Add the event listener
 eventer(messageEvent, function (e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
     
     // Log the data for debugging
     console.log(e.data);
@@ -65,37 +65,10 @@ The key events to watch for are:
 
 ```
 function handleAction(data) {
-    if (data.action === "guest-connected") {
-        // A new guest has connected
-        console.log("Guest connected:", data.streamID);
-        
-        // You can access additional info if available
-        if (data.value && data.value.label) {
-            console.log("Guest label:", data.value.label);
-        }
-    }
-    else if (data.action === "view-connection") {
-        // Someone viewing the stream has connected
-        console.log("Viewer connected:", data.streamID);
-        
-        // The value property will be true for connections
-        if (data.value) {
-            console.log("New viewer connected");
-        } else {
-            console.log("Viewer disconnected");
-        }
-    }
-    else if (data.action === "director-connected") {
-        // The director has connected
-        console.log("Director connected");
-    }
-    else if (data.action === "scene-connected") {
-        // A scene has connected
-        console.log("Scene connected:", data.value); // Scene ID
-    }
-    else if (data.action === "slot-updated") {
-        // A stream has been assigned to a slot
-        console.log("Stream", data.streamID, "assigned to slot", data.value);
+    if (data.action === "guest-connected" || data.action === "director-connected") {
+        console.log(data.action, data.streamID, data.UUID);
+    } else if (data.action === "view-connection" || data.action === "push-connection") {
+        console.log(data.action, data.value ? "connected" : "disconnected", data.UUID);
     }
 }
 ```
@@ -104,18 +77,10 @@ function handleAction(data) {
 
 ```
 function handleAction(data) {
-    // Handling disconnections
     if (data.action === "view-connection" && data.value === false) {
-        // A viewer has disconnected
-        console.log("Viewer disconnected:", data.streamID);
-    }
-    else if (data.action === "director-share" && data.value === false) {
-        // A director has stopped sharing
-        console.log("Director stopped sharing:", data.streamID);
-    }
-    else if (data.action === "push-connection" && data.value === false) {
-        // A guest has disconnected
-        console.log("Guest disconnected:", data.streamID);
+        console.log("Stopped receiving from peer:", data.UUID);
+    } else if (data.action === "push-connection" && data.value === false) {
+        console.log("Stopped sending to peer:", data.UUID);
     }
 }
 ```
@@ -154,7 +119,7 @@ var connectedUsers = {};
 // Add the event listener
 eventer(messageEvent, function (e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
     
     // Log all messages for debugging
     console.log(e.data);
@@ -166,32 +131,25 @@ eventer(messageEvent, function (e) {
 }, false);
 
 function handleAction(data) {
-    // Handle connections
-    if (data.action === "guest-connected" && data.streamID) {
-        connectedUsers[data.streamID] = data.value?.label || "Guest";
-        updateStatusDisplay("Guest connected: " + (data.value?.label || data.streamID));
+    if (data.action !== "view-connection" && data.action !== "push-connection") return;
+    if (!data.UUID) return;
+
+    const directions = connectedUsers[data.UUID] || {};
+    if (data.value) {
+        directions[data.action] = true;
+        connectedUsers[data.UUID] = directions;
+    } else {
+        delete directions[data.action];
+        if (!Object.keys(directions).length) delete connectedUsers[data.UUID];
     }
-    else if (data.action === "view-connection") {
-        if (data.value && data.streamID) {
-            connectedUsers[data.streamID] = "Viewer";
-            updateStatusDisplay("Viewer connected: " + data.streamID);
-        } else if (data.streamID) {
-            delete connectedUsers[data.streamID];
-            updateStatusDisplay("Viewer disconnected: " + data.streamID);
-        }
-    }
-    else if (data.action === "director-connected") {
-        updateStatusDisplay("Director connected");
-    }
-    else if (data.action === "push-connection" && data.value === false && data.streamID) {
-        delete connectedUsers[data.streamID];
-        updateStatusDisplay("User disconnected: " + data.streamID);
-    }
+    updateStatusDisplay(data.action + " " + (data.value ? "opened: " : "closed: ") + (data.streamID || data.UUID));
 }
 
 function updateStatusDisplay(message) {
     var timestamp = new Date().toLocaleTimeString();
-    statusDiv.innerHTML += `<p>${timestamp}: ${message}</p>`;
+    var line = document.createElement("p");
+    line.textContent = timestamp + ": " + message;
+    statusDiv.appendChild(line);
     
     // Update connected users count
     var count = Object.keys(connectedUsers).length;
@@ -200,7 +158,7 @@ function updateStatusDisplay(message) {
 
 // Add a user count display
 var countDiv = document.createElement("div");
-countDiv.innerHTML = "Connected users: <span id='user-count'>0</span>";
+countDiv.innerHTML = "Connected peers: <span id='user-count'>0</span>";
 document.body.insertBefore(countDiv, statusDiv);
 ```
 
@@ -216,7 +174,7 @@ var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 var waiting = null;
 
 eventer(messageEvent, function (e) {
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
     
     if ("action" in e.data) {
         if (e.data.action == "joining-room") {
@@ -245,10 +203,10 @@ For more detailed information about connections, you can use the `getStreamIDs` 
 
 ```
 // Request info about all connected streams
-iframe.contentWindow.postMessage({ "getStreamIDs": true }, "*");
+iframe.contentWindow.postMessage({ "getStreamIDs": true }, new URL(iframe.src).origin);
 
 // Request detailed state information
-iframe.contentWindow.postMessage({ "getDetailedState": true }, "*");
+iframe.contentWindow.postMessage({ "getDetailedState": true }, new URL(iframe.src).origin);
 ```
 
 ### Best Practices
@@ -261,11 +219,9 @@ iframe.contentWindow.postMessage({ "getDetailedState": true }, "*");
 
 By implementing these techniques, you can build sophisticated applications that respond to users joining and leaving your VDO.Ninja sessions, creating more interactive and responsive experiences.
 
-##
-
-##
-
 ## VDO.Ninja IFRAME API - Complete Inbound Control Reference
+
+See the [working iframe example](https://vdo.ninja/iframe) to send commands and inspect events.
 
 This document provides a comprehensive list of all inbound remote control calls available through the VDO.Ninja IFRAME API. These commands allow you to control a VDO.Ninja instance embedded in an iframe from your parent webpage.
 
@@ -293,7 +249,7 @@ To send commands to the VDO.Ninja iframe:
 iframe.contentWindow.postMessage({
     command: value,
     // optional parameters
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 ### Audio Controls
@@ -304,13 +260,13 @@ Controls the local microphone mute state.
 
 ```
 // Unmute microphone
-iframe.contentWindow.postMessage({ mic: true }, "*");
+iframe.contentWindow.postMessage({ mic: true }, new URL(iframe.src).origin);
 
 // Mute microphone
-iframe.contentWindow.postMessage({ mic: false }, "*");
+iframe.contentWindow.postMessage({ mic: false }, new URL(iframe.src).origin);
 
 // Toggle microphone
-iframe.contentWindow.postMessage({ mic: "toggle" }, "*");
+iframe.contentWindow.postMessage({ mic: "toggle" }, new URL(iframe.src).origin);
 ```
 
 #### `mute` / `speaker` - Speaker Control
@@ -319,17 +275,17 @@ Controls the speaker mute state (incoming audio).
 
 ```
 // Mute speakers
-iframe.contentWindow.postMessage({ mute: true }, "*");
+iframe.contentWindow.postMessage({ mute: true }, new URL(iframe.src).origin);
 // OR
-iframe.contentWindow.postMessage({ speaker: false }, "*");
+iframe.contentWindow.postMessage({ speaker: false }, new URL(iframe.src).origin);
 
 // Unmute speakers
-iframe.contentWindow.postMessage({ mute: false }, "*");
+iframe.contentWindow.postMessage({ mute: false }, new URL(iframe.src).origin);
 // OR
-iframe.contentWindow.postMessage({ speaker: true }, "*");
+iframe.contentWindow.postMessage({ speaker: true }, new URL(iframe.src).origin);
 
 // Toggle speaker
-iframe.contentWindow.postMessage({ mute: "toggle" }, "*");
+iframe.contentWindow.postMessage({ mute: "toggle" }, new URL(iframe.src).origin);
 ```
 
 #### `volume` - Volume Control
@@ -338,13 +294,13 @@ Sets the volume level for incoming audio (0.0 to 1.0).
 
 ```
 // Set volume to 50%
-iframe.contentWindow.postMessage({ volume: 0.5 }, "*");
+iframe.contentWindow.postMessage({ volume: 0.5 }, new URL(iframe.src).origin);
 
 // Set volume for specific stream
 iframe.contentWindow.postMessage({ 
     volume: 0.8, 
     target: "streamID123" // or use "*" for all streams
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `panning` - Audio Panning
@@ -352,11 +308,11 @@ iframe.contentWindow.postMessage({
 Adjusts stereo panning for incoming audio.
 
 ```
-// Pan left (-90 to 90, where -90 is full left, 90 is full right)
+// Pan halfway left (0 is full left, 90 is center, 180 is full right)
 iframe.contentWindow.postMessage({ 
-    panning: -45,
+    panning: 45,
     UUID: "connection-uuid" // optional, applies to all if omitted
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `targetAudioBitrate` - Audio Bitrate Target
@@ -367,7 +323,7 @@ Sets the target audio bitrate (in kbps).
 iframe.contentWindow.postMessage({ 
     targetAudioBitrate: 128,
     target: "streamID123" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `audiobitrate` - Audio Bitrate Control
@@ -379,7 +335,7 @@ iframe.contentWindow.postMessage({
     audiobitrate: 64,
     lock: true, // optional, defaults to true
     target: "streamID123" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `PPT` - Push-to-Talk
@@ -388,13 +344,13 @@ Controls push-to-talk functionality.
 
 ```
 // Activate PPT (unmute)
-iframe.contentWindow.postMessage({ PPT: true }, "*");
+iframe.contentWindow.postMessage({ PPT: true }, new URL(iframe.src).origin);
 
 // Deactivate PPT (mute)
-iframe.contentWindow.postMessage({ PPT: false }, "*");
+iframe.contentWindow.postMessage({ PPT: false }, new URL(iframe.src).origin);
 
 // Toggle PPT
-iframe.contentWindow.postMessage({ PPT: "toggle" }, "*");
+iframe.contentWindow.postMessage({ PPT: "toggle" }, new URL(iframe.src).origin);
 ```
 
 ### Video Controls
@@ -405,13 +361,13 @@ Controls the local camera on/off state.
 
 ```
 // Turn on camera
-iframe.contentWindow.postMessage({ camera: true }, "*");
+iframe.contentWindow.postMessage({ camera: true }, new URL(iframe.src).origin);
 
 // Turn off camera
-iframe.contentWindow.postMessage({ camera: false }, "*");
+iframe.contentWindow.postMessage({ camera: false }, new URL(iframe.src).origin);
 
 // Toggle camera
-iframe.contentWindow.postMessage({ camera: "toggle" }, "*");
+iframe.contentWindow.postMessage({ camera: "toggle" }, new URL(iframe.src).origin);
 ```
 
 #### `pauseinvisible` - Pause Invisible Videos
@@ -420,13 +376,13 @@ Controls whether videos hidden in the mixer are paused.
 
 ```
 // Enable pause invisible
-iframe.contentWindow.postMessage({ pauseinvisible: true }, "*");
+iframe.contentWindow.postMessage({ pauseinvisible: true }, new URL(iframe.src).origin);
 
 // Disable pause invisible
-iframe.contentWindow.postMessage({ pauseinvisible: false }, "*");
+iframe.contentWindow.postMessage({ pauseinvisible: false }, new URL(iframe.src).origin);
 
 // Toggle
-iframe.contentWindow.postMessage({ pauseinvisible: "toggle" }, "*");
+iframe.contentWindow.postMessage({ pauseinvisible: "toggle" }, new URL(iframe.src).origin);
 ```
 
 #### `keyframe` - Request Keyframe
@@ -434,7 +390,7 @@ iframe.contentWindow.postMessage({ pauseinvisible: "toggle" }, "*");
 Forces a keyframe to be sent to all scene connections.
 
 ```
-iframe.contentWindow.postMessage({ keyframe: true }, "*");
+iframe.contentWindow.postMessage({ keyframe: true }, new URL(iframe.src).origin);
 ```
 
 ### Stream Management
@@ -446,7 +402,7 @@ Loads a specific stream by ID.
 ```
 iframe.contentWindow.postMessage({ 
     requestStream: "streamID123" 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `close` / `hangup` - Disconnect Streams
@@ -455,13 +411,13 @@ Disconnects and hangs up connections.
 
 ```
 // Normal hangup
-iframe.contentWindow.postMessage({ close: true }, "*");
+iframe.contentWindow.postMessage({ close: true }, new URL(iframe.src).origin);
 
 // Emergency stop (immediate)
-iframe.contentWindow.postMessage({ close: "estop" }, "*");
+iframe.contentWindow.postMessage({ close: "estop" }, new URL(iframe.src).origin);
 
 // Hangup and reload
-iframe.contentWindow.postMessage({ close: "reload" }, "*");
+iframe.contentWindow.postMessage({ close: "reload" }, new URL(iframe.src).origin);
 ```
 
 ### Recording Controls
@@ -472,15 +428,15 @@ Controls local video recording.
 
 ```
 // Start recording
-iframe.contentWindow.postMessage({ record: true }, "*");
+iframe.contentWindow.postMessage({ record: true }, new URL(iframe.src).origin);
 
 // Stop recording
-iframe.contentWindow.postMessage({ record: false }, "*");
+iframe.contentWindow.postMessage({ record: false }, new URL(iframe.src).origin);
 
 // Record specific video element
 iframe.contentWindow.postMessage({ 
     record: "videoElementId" 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 ### Group Management
@@ -493,15 +449,15 @@ Sets the groups for the local stream.
 // Set groups as array
 iframe.contentWindow.postMessage({ 
     groups: ["group1", "group2"] 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Set groups as comma-separated string
 iframe.contentWindow.postMessage({ 
     groups: "group1,group2" 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Clear groups
-iframe.contentWindow.postMessage({ groups: [] }, "*");
+iframe.contentWindow.postMessage({ groups: [] }, new URL(iframe.src).origin);
 ```
 
 #### `groupView` - Set View Groups
@@ -512,10 +468,10 @@ Sets which groups are visible.
 // View specific groups
 iframe.contentWindow.postMessage({ 
     groupView: ["group1", "group3"] 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // View all groups
-iframe.contentWindow.postMessage({ groupView: [] }, "*");
+iframe.contentWindow.postMessage({ groupView: [] }, new URL(iframe.src).origin);
 ```
 
 ### Bitrate & Quality Controls
@@ -529,13 +485,13 @@ Sets video bitrate for streams (in kbps).
 iframe.contentWindow.postMessage({ 
     bitrate: 2500,
     lock: true // optional, defaults to true
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Set bitrate for specific stream
 iframe.contentWindow.postMessage({ 
     bitrate: 1000,
     target: "streamID123" // or UUID: "uuid-here"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `targetBitrate` - Target Video Bitrate
@@ -546,7 +502,7 @@ Sets the fundamental bitrate target.
 iframe.contentWindow.postMessage({ 
     targetBitrate: 3000,
     target: "streamID123" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `manualBitrate` - Manual Bandwidth Control
@@ -557,7 +513,7 @@ Sets manual bandwidth limits.
 iframe.contentWindow.postMessage({ 
     manualBitrate: 5000,
     target: "streamID123" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `scale` - Resolution Scaling
@@ -566,16 +522,16 @@ Controls resolution scaling.
 
 ```
 // Set specific scale percentage
-iframe.contentWindow.postMessage({ scale: 50 }, "*");
+iframe.contentWindow.postMessage({ scale: 50 }, new URL(iframe.src).origin);
 
 // Disable manual scaling (enable dynamic)
-iframe.contentWindow.postMessage({ scale: false }, "*");
+iframe.contentWindow.postMessage({ scale: false }, new URL(iframe.src).origin);
 
 // Apply to specific stream
 iframe.contentWindow.postMessage({ 
     scale: 75,
     UUID: "connection-uuid"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `targetWidth` / `targetHeight` - Resolution Request
@@ -587,7 +543,7 @@ iframe.contentWindow.postMessage({
     targetWidth: 1280,
     targetHeight: 720,
     UUID: "connection-uuid" // required
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 ### Device Management
@@ -598,8 +554,8 @@ Changes the active video input device.
 
 ```
 iframe.contentWindow.postMessage({ 
-    changeVideoDevice: "deviceId-here" 
-}, "*");
+    changeVideoDevice: 1 // Index in the video input selector
+}, new URL(iframe.src).origin);
 ```
 
 #### `changeAudioDevice` - Change Microphone
@@ -608,8 +564,8 @@ Changes the active audio input device.
 
 ```
 iframe.contentWindow.postMessage({ 
-    changeAudioDevice: "deviceId-here" 
-}, "*");
+    changeAudioDevice: 1 // First microphone in the input list
+}, new URL(iframe.src).origin);
 ```
 
 #### `changeAudioOutputDevice` - Change Speaker
@@ -619,7 +575,7 @@ Changes the audio output device.
 ```
 iframe.contentWindow.postMessage({ 
     changeAudioOutputDevice: "deviceId-here" 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getDeviceList` - List Available Devices
@@ -630,7 +586,7 @@ Requests a list of available media devices.
 iframe.contentWindow.postMessage({ 
     getDeviceList: true,
     cib: "callback-id" // optional callback ID
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Response will be sent back via postMessage:
 // { deviceList: [...], cib: "callback-id" }
@@ -646,19 +602,19 @@ Sets the display layout.
 
 ```
 // Set single layout
-iframe.contentWindow.postMessage({ layout: "grid" }, "*");
+iframe.contentWindow.postMessage({ layout: "grid" }, new URL(iframe.src).origin);
 
 // Set multiple layouts (array)
 iframe.contentWindow.postMessage({ 
     layout: ["grid", "presenter"] 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // With scene control (director only)
 iframe.contentWindow.postMessage({ 
     layout: "grid",
     scene: 1,
     UUID: "target-uuid" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `previewMode` - Switch Preview Mode
@@ -668,7 +624,7 @@ Switches between preview modes.
 ```
 iframe.contentWindow.postMessage({ 
     previewMode: 1 // mode number
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `slotmode` - Slot Mode Control
@@ -678,7 +634,7 @@ Controls slot mode behavior.
 ```
 iframe.contentWindow.postMessage({ 
     slotmode: 1 // slot mode number, or false to disable
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `advancedMode` - Toggle Advanced UI
@@ -687,10 +643,10 @@ Shows/hides advanced UI elements.
 
 ```
 // Show advanced elements
-iframe.contentWindow.postMessage({ advancedMode: true }, "*");
+iframe.contentWindow.postMessage({ advancedMode: true }, new URL(iframe.src).origin);
 
 // Hide advanced elements
-iframe.contentWindow.postMessage({ advancedMode: false }, "*");
+iframe.contentWindow.postMessage({ advancedMode: false }, new URL(iframe.src).origin);
 ```
 
 #### `toggleSettings` - Toggle Settings Panel
@@ -699,10 +655,10 @@ Controls the settings panel visibility.
 
 ```
 // Toggle settings
-iframe.contentWindow.postMessage({ toggleSettings: "toggle" }, "*");
+iframe.contentWindow.postMessage({ toggleSettings: "toggle" }, new URL(iframe.src).origin);
 
 // Show settings
-iframe.contentWindow.postMessage({ toggleSettings: true }, "*");
+iframe.contentWindow.postMessage({ toggleSettings: true }, new URL(iframe.src).origin);
 ```
 
 #### `target` - DOM Manipulation
@@ -714,19 +670,19 @@ Manipulates video elements in the DOM.
 iframe.contentWindow.postMessage({ 
     target: "streamID123",
     add: true
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Remove video from grid
 iframe.contentWindow.postMessage({ 
     target: "streamID123",
     remove: true
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Replace all videos with target
 iframe.contentWindow.postMessage({ 
     target: "streamID123",
     replace: true
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Apply settings to video element
 iframe.contentWindow.postMessage({ 
@@ -735,7 +691,7 @@ iframe.contentWindow.postMessage({
         style: "transform: scale(1.5);",
         muted: true
     }
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 ### Data & Messaging
@@ -748,9 +704,8 @@ Sends data through peer connections.
 iframe.contentWindow.postMessage({ 
     sendData: { custom: "data" },
     UUID: "target-uuid", // optional
-    streamID: "streamID123", // optional
-    type: "custom-type" // optional
-}, "*");
+    // Use streamID instead of UUID to select a connected publisher
+}, new URL(iframe.src).origin);
 ```
 
 #### `sendChat` - Send Chat Message
@@ -760,7 +715,7 @@ Sends a chat message to all peers.
 ```
 iframe.contentWindow.postMessage({ 
     sendChat: "Hello everyone!" 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `sendMessage` - WebRTC Message to Viewers
@@ -769,8 +724,8 @@ Sends a message to viewer connections.
 
 ```
 iframe.contentWindow.postMessage({ 
-    sendMessage: { custom: "viewer-data" } 
-}, "*");
+    sendMessage: { pipe: { text: "Hello" } }
+}, new URL(iframe.src).origin);
 ```
 
 #### `sendRequest` - WebRTC Request to Publishers
@@ -779,8 +734,8 @@ Sends a request to publisher connections.
 
 ```
 iframe.contentWindow.postMessage({ 
-    sendRequest: { action: "some-action" } 
-}, "*");
+    sendRequest: { pipe: { text: "Hello" } }
+}, new URL(iframe.src).origin);
 ```
 
 #### `sendPeers` - Message All Peers
@@ -789,8 +744,8 @@ Sends a message to all connected peers.
 
 ```
 iframe.contentWindow.postMessage({ 
-    sendPeers: { broadcast: "data" } 
-}, "*");
+    sendPeers: { pipe: { text: "Hello" } }
+}, new URL(iframe.src).origin);
 ```
 
 #### `sendRawMIDI` - Send MIDI Data
@@ -805,7 +760,7 @@ iframe.contentWindow.postMessage({
         timestamp: Date.now()
     },
     UUID: "target-uuid" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 ### Statistics & Monitoring
@@ -819,14 +774,14 @@ Requests current statistics.
 iframe.contentWindow.postMessage({ 
     getStats: true,
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Get stats for specific stream
 iframe.contentWindow.postMessage({ 
     getStats: true,
     streamID: "streamID123",
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getFreshStats` - Get Detailed Stats
@@ -837,7 +792,7 @@ Requests detailed statistics (takes \~1 second).
 iframe.contentWindow.postMessage({ 
     getFreshStats: true,
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getRemoteStats` - Request Remote Stats
@@ -847,7 +802,7 @@ Requests statistics from remote peers.
 ```
 iframe.contentWindow.postMessage({ 
     getRemoteStats: true 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `requestStatsContinuous` - Continuous Stats
@@ -858,12 +813,12 @@ Enables/disables continuous statistics updates.
 // Enable continuous stats
 iframe.contentWindow.postMessage({ 
     requestStatsContinuous: true 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Disable continuous stats
 iframe.contentWindow.postMessage({ 
     requestStatsContinuous: false 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getLoudness` - Audio Loudness Monitoring
@@ -875,12 +830,12 @@ Enables/disables loudness monitoring.
 iframe.contentWindow.postMessage({ 
     getLoudness: true,
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Disable loudness monitoring
 iframe.contentWindow.postMessage({ 
     getLoudness: false 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 Notes:
@@ -901,7 +856,7 @@ Gets a list of all connected stream IDs.
 iframe.contentWindow.postMessage({ 
     getStreamIDs: true,
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getStreamInfo` - Detailed Stream Information
@@ -912,7 +867,7 @@ Gets detailed information about all streams.
 iframe.contentWindow.postMessage({ 
     getStreamInfo: true,
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getDetailedState` - Complete State Information
@@ -923,7 +878,7 @@ Gets comprehensive state information.
 iframe.contentWindow.postMessage({ 
     getDetailedState: true,
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 For chunked viewer integrations, each remote stream entry can include:
@@ -942,7 +897,7 @@ Gets a list of all connected guests.
 iframe.contentWindow.postMessage({ 
     getGuestList: true,
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 ### Utility Functions
@@ -952,7 +907,7 @@ iframe.contentWindow.postMessage({
 Forces a page reload.
 
 ```
-iframe.contentWindow.postMessage({ reload: true }, "*");
+iframe.contentWindow.postMessage({ reload: true }, new URL(iframe.src).origin);
 ```
 
 #### `style` - Inject Custom CSS
@@ -965,7 +920,7 @@ iframe.contentWindow.postMessage({
         .videoContainer { border: 2px solid red; }
         #mutebutton { background: blue; }
     `
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `function` - Execute Built-in Functions
@@ -976,31 +931,31 @@ Executes predefined functions.
 // Preview webcam
 iframe.contentWindow.postMessage({ 
     function: "previewWebcam" 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Publish screen
 iframe.contentWindow.postMessage({ 
     function: "publishScreen" 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Change HTML content
 iframe.contentWindow.postMessage({ 
     function: "changeHTML",
     target: "elementId",
     value: "<p>New content</p>"
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Route WebSocket message
 iframe.contentWindow.postMessage({ 
     function: "routeMessage",
     value: { /* message data */ }
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Execute arbitrary code (use with caution)
 iframe.contentWindow.postMessage({ 
     function: "eval",
     value: "console.log('Hello from eval');"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `saveVideoFrameToDisk` - Save Screenshot
@@ -1012,32 +967,32 @@ Saves a video frame to disk.
 iframe.contentWindow.postMessage({ 
     saveVideoFrameToDisk: true,
     filename: "screenshot.png" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Save specific stream
 iframe.contentWindow.postMessage({ 
     saveVideoFrameToDisk: true,
     streamID: "streamID123",
     filename: "stream-capture.jpg"
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Save all streams
 iframe.contentWindow.postMessage({ 
     saveVideoFrameToDisk: true,
     UUID: "*"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getVideoFrame` - Get Video Frame Data
 
-Gets video frame data as base64.
+The reply contains the PNG as a Blob in `imageData`, with `imageType: "png"`.
 
 ```
 iframe.contentWindow.postMessage({ 
     getVideoFrame: true,
     streamID: "streamID123", // or UUID
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `copyVideoFrameToClipboard` - Copy Screenshot
@@ -1048,7 +1003,7 @@ Copies a video frame to clipboard.
 iframe.contentWindow.postMessage({ 
     copyVideoFrameToClipboard: true,
     streamID: "streamID123" // or UUID
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getSnapshotBySlot` / `getSnapshotByStreamID` - Get Slot/Stream Snapshot
@@ -1060,13 +1015,13 @@ Gets a snapshot from a specific slot or stream using MediaStreamTrackProcessor.
 iframe.contentWindow.postMessage({ 
     getSnapshotBySlot: 0, // slot index
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 
 // By stream ID
 iframe.contentWindow.postMessage({ 
     getSnapshotByStreamID: "streamID123",
     cib: "callback-id"
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Response includes base64 image data:
 // {
@@ -1090,12 +1045,12 @@ Sets the scene state for OBS integration.
 // Scene is live
 iframe.contentWindow.postMessage({ 
     sceneState: true 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Scene is not live
 iframe.contentWindow.postMessage({ 
     sceneState: false 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `layouts` - OBS Layout Sync
@@ -1106,7 +1061,7 @@ Syncs layouts with OBS.
 iframe.contentWindow.postMessage({ 
     layouts: ["layout1", "layout2"],
     obsSceneTriggers: true // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `obsCommand` - OBS Commands
@@ -1119,7 +1074,7 @@ iframe.contentWindow.postMessage({
     remote: "remote-id", // optional
     UUID: "target-uuid", // optional
     streamID: "streamID123" // optional
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `setBufferDelay` - Audio/Video Buffer Delay
@@ -1134,19 +1089,19 @@ This is entirely viewer-side; the publisher does not need any changes. Neither `
 // Set default buffer delay
 iframe.contentWindow.postMessage({ 
     setBufferDelay: 200 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Set for specific stream
 iframe.contentWindow.postMessage({ 
     setBufferDelay: 300,
     streamID: "streamID123" // or UUID or label
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Set for all streams
 iframe.contentWindow.postMessage({ 
     setBufferDelay: 250,
     UUID: "*"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 Notes:
@@ -1172,12 +1127,12 @@ Controls the automatic mixer behavior.
 // Enable automixer
 iframe.contentWindow.postMessage({ 
     automixer: true 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Disable automixer (manual control)
 iframe.contentWindow.postMessage({ 
     automixer: false 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `enableYouTube` - YouTube Chat Integration
@@ -1190,12 +1145,12 @@ Enables YouTube chat integration.
 // Enable with API key
 iframe.contentWindow.postMessage({ 
     enableYouTube: "your-youtube-api-key" 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Enable with existing key
 iframe.contentWindow.postMessage({ 
     enableYouTube: true 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `nextSlide` / `prevSlide` - Slide Navigation
@@ -1204,10 +1159,10 @@ Controls slide navigation.
 
 ```
 // Next slide
-iframe.contentWindow.postMessage({ nextSlide: true }, "*");
+iframe.contentWindow.postMessage({ nextSlide: true }, new URL(iframe.src).origin);
 
 // Previous slide
-iframe.contentWindow.postMessage({ prevSlide: true }, "*");
+iframe.contentWindow.postMessage({ prevSlide: true }, new URL(iframe.src).origin);
 ```
 
 #### `getFaces` / `faceTrack` - Face Detection
@@ -1219,13 +1174,13 @@ Controls face detection/tracking.
 iframe.contentWindow.postMessage({ 
     getFaces: true,
     faceTrack: true
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Disable face tracking
 iframe.contentWindow.postMessage({ 
     getFaces: true,
     faceTrack: false
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `getEffectsData` - Effects Data
@@ -1236,12 +1191,12 @@ Gets data from visual effects (face tracking, etc.).
 // Get specific effect data
 iframe.contentWindow.postMessage({ 
     getEffectsData: "effect-name" 
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Disable effects data
 iframe.contentWindow.postMessage({ 
     getEffectsData: false 
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 #### `action` - Companion API Actions
@@ -1255,7 +1210,7 @@ iframe.contentWindow.postMessage({
     action: "action-name",
     value: "action-value",
     target: "optional-target"
-}, "*");
+}, new URL(iframe.src).origin);
 ```
 
 ### Response Handling
@@ -1267,10 +1222,11 @@ Many commands support a callback ID (`cib`) for tracking responses:
 iframe.contentWindow.postMessage({ 
     getStats: true,
     cib: "unique-callback-123"
-}, "*");
+}, new URL(iframe.src).origin);
 
 // Listen for response
 window.addEventListener("message", function(e) {
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
     if (e.data.cib === "unique-callback-123") {
         console.log("Stats received:", e.data.stats);
     }
@@ -1282,7 +1238,7 @@ window.addEventListener("message", function(e) {
 
 
 * All commands are sent via `postMessage` to the iframe's `contentWindow`
-* The second parameter `"*"` can be replaced with a specific origin for security
+* Send messages to the origin of your embedded VDO.Ninja page
 * Some commands require director privileges to function
 * Commands that affect remote streams often accept `UUID`, `streamID`, or `target` parameters
 * The `lock` parameter on bitrate controls prevents automatic adjustments

@@ -16,10 +16,10 @@ Example: `&stunonly`
 
 ## Details
 
-- Filters ICE to exclude TURN/relay candidates, preventing use of TURN servers.
+- Keeps public server-reflexive ICE candidates discovered through STUN. Local host and TURN relay candidates are filtered out.
 - Useful for testing direct P2P connectivity; can reduce latency when direct paths work.
 - Risk: connections behind strict NAT/firewalls may fail without TURN fallback.
-- Combine with [`&icefilter`](../../general-settings/and-icefilter.md) for custom filtering, or with [`&lanonly`](and-lanonly.md) for local-only tests.
+- Use [`&lanonly`](and-lanonly.md) on its own for local-only tests. Combining the two options filters out both kinds of candidates.
 
 ## Related
 

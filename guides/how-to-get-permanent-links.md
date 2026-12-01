@@ -254,7 +254,3 @@ https://app.invite.cam/
 {% content-ref url="sso-and-signed-in-access.md" %}
 [sso-and-signed-in-access.md](sso-and-signed-in-access.md)
 {% endcontent-ref %}
-
-## Search words
-
-People may search for this as: permanent link, persistent link, persistant link, reusable link, re-usable link, reusable guest invite, persistent browser source, OBS source refresh, same browser source, same stream ID, streamid, stream id, permaid, perma id, permanent ID, permaID, scene store, scenestore, scene restore, scenerestore, short link, shortener, URL shortner, URL shortener, invite manager, link management, app invite cam, invite.cam, SSO invite, signed-in room, authenticated invite.

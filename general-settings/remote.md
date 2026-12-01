@@ -24,7 +24,7 @@ Example: `&remote=somepasscode`
 PTZ, zoom, and focus support depends on the camera and browser. Android devices and some UVC webcams are most common. Check `https://vdo.ninja/supports` for capability.
 {% endhint %}
 
-Must be enabled by both the sender and viewer with identical passcodes in order to work. This is a security precaution. If you pass no value to `&remote`, it will still work, so long as both sides leave it blank.
+To restrict remote control to viewers with a passcode, add the same `&remote=somepasscode` to the publisher and controller links. Adding `&remote` without a value to the publisher link allows connected viewers to request supported controls without a passcode.
 
 In some ways, the `&remote` function gives permissions to a viewer that would otherwise be restricted to a director or the sender themselves.
 

@@ -38,7 +38,7 @@ The phone must support USB host mode and the camera must expose compatible UVC v
 2. Select it in the microphone list. Tap **Refresh Mics** if it is missing.
 3. Start the stream, speak, and check the sound on the receiving device.
 
-If it is still missing, check the adapter and power supply. For diagnosis, compare with the phone's built-in microphone. See [audio troubleshooting](../common-errors-and-known-issues/audio-over-vdo.ninja-isnt-working.md#external-usb--lightning-audio).
+If it is still missing, check the adapter and power supply. For diagnosis, compare with the phone's built-in microphone. See [audio troubleshooting](../common-errors-and-known-issues/audio-over-vdo.ninja-isnt-working.md).
 
 ### Samsung phones
 

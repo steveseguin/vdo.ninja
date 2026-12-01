@@ -25,9 +25,9 @@ Allows for sending of MIDI signals to a remote computer. Mirrors even the channe
 
 Device names must match exactly and should be URL encoded. If no device matches the name, the name is ambiguous, or an index is out of range, no MIDI input is selected and a warning is written to the browser console.
 
-The remote device must use [`&midiin`](midiin.md) to accept the signal and a peer connection is needed for the signal to take place.
+Connect the receiving page as a peer and add [`&midiin`](midiin.md) to play MIDI on a device, or [`&midiremote`](../director-settings/midiremote.md) to trigger VDO.Ninja hotkeys.
 
-You can disable the video and audio of VDO.Ninja, but still have a basic data-only peer-connection, but using `&videodevice=0&audiodevice=0` or [`&novideo`](../advanced-settings/video-parameters/and-novideo.md)[`&noaudio`](../advanced-settings/view-parameters/noaudio.md).
+For a MIDI-only sender, add `&videodevice=0&audiodevice=0` to turn off camera and microphone capture. To turn off incoming video and audio as well, add `&novideo&noaudio`.
 
 {% hint style="danger" %}
 If testing locally, beware of feedback loops, where the MIDI output is fed back into the MIDI input, causing high CPU usage and a lot of MIDI messages. If testing locally, use two MIDI devices and explicitly select the input and output MIDI devices to avoid these feedback loops.

@@ -1,6 +1,3 @@
----
-description: Sender side option commands for the VDO.Ninja IFRAME API including media and control behavior.
----
-
 # Sender-side Options
 
+[Browse commands for publishing audio and video](../../../guides/api-commands/README.md)

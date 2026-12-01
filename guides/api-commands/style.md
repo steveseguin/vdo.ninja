@@ -1,18 +1,11 @@
 ---
-description: Insert a custom style sheet
+description: Apply a CSS stylesheet inside the embedded page.
 ---
 
 # style
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Pass valid CSS, including the selector and declaration block.
 
-## Options
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "style": "{ border: dashed 4px tomato }"
-});
+```javascript
+iframe.contentWindow.postMessage({ style: "video { border: 4px dashed tomato; }" }, new URL(iframe.src).origin);
 ```

@@ -1,7 +1,5 @@
 ---
-description: >-
-  Like &fps, except it will allow for lower frame rates if the specific frame
-  rate requested failed
+description: Sets an upper limit on the camera capture frame rate
 ---
 
 # \&maxframerate
@@ -23,9 +21,7 @@ Example: `&maxframerate=60`
 
 ## Details
 
-Like [`&fps`](../advanced-settings.md#framerateframe-rate), except it will allow for lower frame rates if the specific frame rate requested failed.
-
-You can set `&maxframerate=60` and the system automatically selects 30 if your camera doesn't support a frame rate of 60.
+Use `&maxframerate=60` to request up to 60 frames per second. The browser can choose a lower frame rate supported by the camera.
 
 ## Related
 

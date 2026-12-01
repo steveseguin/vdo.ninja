@@ -17,5 +17,5 @@ number
 ### Example
 
 ```
-iframe.contentWindow.postMessage({ "bitrate": 3000, "lock": true });
+iframe.contentWindow.postMessage({ "bitrate": 3000, "lock": true }, new URL(iframe.src).origin);
 ```

@@ -1,23 +1,11 @@
 ---
-description: API command reference for advancedMode in VDO.Ninja including purpose syntax and usage examples.
+description: Show or hide advanced controls in the embedded page.
 ---
 
 # advancedMode
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Use `true` to show advanced controls or `false` to hide them.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "advancedMode": true
-});
+```javascript
+iframe.contentWindow.postMessage({ advancedMode: true }, new URL(iframe.src).origin);
 ```

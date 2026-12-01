@@ -6,9 +6,9 @@ description: >-
 
 # OBS Virtual Camera has low FPS
 
-If you open an OBS Virtual Camera device in VDO.Ninja before starting the output in OBS, the OBS virtual camera will default to 1080p 30fps. If you start OBS first, it will use whatever is set as the Output resolution and framerate in OBS Studio's options, under Settings -> Video.\
-\
-So, make sure the set OBS to 60-fps and then start the OBS Virtual camera before starting Chrome and/or VDO.Ninja. If you don't do this, you may be capturing at 30-fps max.
+In OBS, set the output resolution and frame rate under **Settings > Video**, then start **Virtual Camera** before selecting it in VDO.Ninja. On Windows a stopped virtual camera can report its previous output format. If the guest preview was already open, reselect the camera.
+
+Firefox users targeting 60 fps should also try [`&maxframerate=60`](../source-settings/and-maxframerate.md) on the publishing link. VDO.Ninja normally caps OBS Virtual Camera capture at 30 fps in Firefox unless you set a frame rate. Check the actual frame rate in connection statistics.
 
 <figure><img src="../.gitbook/assets/image (85).png" alt="OBS Video settings showing 1920 by 1080 resolution and Common FPS Values set to 60" width="547"><figcaption><p>Set the frame rate in Settings → Video. If these controls are greyed out, stop Virtual Camera and any active streaming or recording before editing them.</p></figcaption></figure>
 

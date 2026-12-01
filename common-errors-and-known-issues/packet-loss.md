@@ -101,33 +101,6 @@ There is a speedtest that the local user can try out to give them feedback on th
 
 If you'd like to remotely test a guest's connection, you can also have them perform the VDO.Ninja pre-check test. This is a comprehensive system and network test, which allows you to review the results of the guest remotely: [https://vdo.ninja/check](https://vdo.ninja/check)
 
-You can also do a peer-to-peer test by just making a VDO.Ninja connection with the guest. If you hold down CTRL (cmd) and click on their video, you'll see the stats. Packet loss is a listed stat, as well as the candidate type. If a guest is connecting to you via RELAY candidate type, that implies there is a firewall or security setting blocking a direct peer-to-peer connection. Addressing this will likely resolve your issues.
+Test the actual guest-to-viewer connection during the hours you plan to go live. Hold Ctrl (Cmd on macOS) and click the guest video to open [connection statistics](../guides/stats-menu/README.md). Check the packet loss and the selected candidate type while the problem is happening.
 
-When doing a pre-check or speed test, make sure to test during the hours of the day you intend to go live. Mornings will often have less packet loss than evenings, with around 7 pm to 10 pm being especially bad.
-
-### Asking ChatGPT about it..
-
-_So I asked ChatGPT about improving the network quality between two peers, and its response is below._
-
-Understanding the root causes of UDP packet loss across different network paths can be quite complex, particularly because the internet is a mesh of countless routes, and performance can be affected by a multitude of factors that are often beyond the control of end users. Here are some points to consider when trying to diagnose these issues:
-
-1. **Path Specifics**: Even if all users have good connections to a common server like Google's, the path packets take to reach your specific service might be vastly different. This can be due to the routing policies of ISPs, peering agreements, or simply the geographic distance the packets need to travel.
-2. **Network Congestion**: One of the most common causes of packet loss and latency is network congestion. This can occur at any point along the path and can be temporary (like peak usage times) or could indicate a more chronic issue with a particular segment of the network.
-3. **Quality of Service (QoS)**: ISPs may implement QoS policies that prioritize certain types of traffic over others. For instance, UDP traffic may be deprioritized in favor of TCP traffic, which could negatively impact applications that rely on UDP.
-4. **NAT and Firewall Configuration**: Users behind strict NATs or firewalls might experience connection issues if certain ports are blocked or if the NAT type is restrictive (Symmetric NAT), which can cause problems for UDP traffic in particular.
-5. **Hardware Issues**: Problems with user hardware (like routers or modems) or even the quality of the local network (like Wi-Fi interference) can cause increased packet loss.
-6. **ISP Issues**: Issues within an ISP's network, such as faulty routing, misconfigured equipment, or even under-provisioned transit links, can lead to increased latency and packet loss.
-7. **Server Performance**: On your end, the server's performance and its connection to the internet could also affect the user experience. Overloaded servers or servers with a poor connection to the backbone can be a bottleneck.
-8. **Packet Inspection**: Some ISPs may perform deep packet inspection which can introduce latency and potentially drop packets if they are deemed to be non-essential or if they match certain patterns.
-9. **Transit Providers**: Different users may have different transit providers between them and your server, which can result in different latency and packet loss characteristics.
-
-To diagnose these issues, you could:
-
-* Implement more detailed logging and monitoring on your server to see if there are patterns in the connectivity issues.
-* Ask users to run traceroutes and path analysis tools from their location to your server and back to determine where delays or losses are occurring.
-* Use network diagnostic tools that can simulate UDP traffic and measure performance across different network paths.
-* If feasible, provide alternative connection points or relay servers in different geographical locations to see if routing through these points improves performance.
-
-Ultimately, diagnosing network performance issues often requires cooperation from ISPs and a deep dive into network performance metrics. Tools like MTR (My Traceroute) can be more informative than a simple traceroute as they provide information on packet loss at each hop and over time, which can help in pinpointing where issues are occurring.
-
-#### Summary
+A relay candidate tells you the media is using TURN. It does not identify which network is losing packets. If the same guest has a good connection to one viewer and a poor connection to another, compare the two paths. Repeat the test after changing one thing, such as the guest's Wi-Fi connection, the viewer's network, or the requested bitrate. [How direct and relayed paths work](relay-candidate-being-selected.md).

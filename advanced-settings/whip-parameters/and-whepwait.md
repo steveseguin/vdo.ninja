@@ -4,7 +4,7 @@ description: Control WHEP ICE candidate collection wait time (ms)
 
 # \&whepwait
 
-WH(E)P Option! ([`&whep`](../whip-parameters/and-whip.md))
+WH(E)P Option! ([`&whep`](and-whep.md))
 
 ## Aliases
 

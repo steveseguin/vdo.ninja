@@ -4,11 +4,7 @@ description: Custom video codec for broadcasts
 
 # \&webp
 
-Viewer-Side Option! ([`&view`](view.md), [`&scene`](scene.md), [`&room`](../../general-settings/room.md))
-
-{% hint style="info" %}
-V22: Sender-Side Option! ([`&push`](../../source-settings/push.md))
-{% endhint %}
+Add `&webp` to the publisher link and [`&codec=webp`](codec.md#webp) to the viewer link.
 
 ## Aliases
 

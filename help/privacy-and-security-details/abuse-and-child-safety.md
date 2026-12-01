@@ -77,7 +77,7 @@ If the room is already over or rotating links is trivial, a late hard-block may 
 *   If you want us to help **verify a report**, please email from the **host’s email address**:
 
     > “I am the host of **\[room link]** and consent to VDO.Ninja safety staff joining to verify a report.”\
-    > &#xNAN;_(If the room is passworded, include the password and a short time window you’re comfortable with.)_
+    > _(If the room is passworded, include the password and a short time window you're comfortable with.)_
 
 ***
 

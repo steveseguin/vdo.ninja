@@ -1,24 +1,11 @@
 ---
-description: >-
-  Webrtc send message to every connected peer; like send and request; a hammer
-  vs a knife.
+description: Reload the embedded VDO.Ninja page.
 ---
 
 # reload
 
-Sender Option! ([`&push`](../../source-settings/push.md))
+Send this command to the iframe you want to reload.
 
-## Options
-
-| Value | Description    |
-| ----- | -------------- |
-| (any) | Reloads iframe |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "reload": null,
-});
+```javascript
+iframe.contentWindow.postMessage({ reload: true }, new URL(iframe.src).origin);
 ```

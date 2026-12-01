@@ -1,20 +1,11 @@
 ---
-description: >-
-  Webrtc send message to every connected peer; like send and request; a hammer
-  vs a knife.
+description: Send a VDO.Ninja protocol message to connected peers.
 ---
 
 # sendPeers
 
-Sender Option! ([`&push`](../../source-settings/push.md))
+For custom application data, use [sendData](senddata.md). The equivalent low-level message wraps the application data in `pipe`.
 
-## Options
-
-| Value    | Description |
-| -------- | ----------- |
-| (string) |             |
-
-### Example
-
-```
+```javascript
+iframe.contentWindow.postMessage({ sendPeers: { pipe: { status: "ready" } } }, new URL(iframe.src).origin);
 ```

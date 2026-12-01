@@ -42,7 +42,7 @@ See below for different install options
 
 #### Setup for a Raspberry Pi
 
-See the `raspberry_pi` sub-folder for instructions on installing and setting up a Raspberry Pi. [Jump there now](https://github.com/steveseguin/raspberry_ninja/tree/main/raspberry_pi)
+See the `raspberry_pi` sub-folder for instructions on installing and setting up a Raspberry Pi. [Jump there now](https://github.com/steveseguin/raspberry_ninja/blob/main/installers/raspberry_pi/README.md)
 
 A Raspberry Pi works fairly well with a CSI-connected camera, but USB-based cameras currently struggle a bit with older Raspberry Pi models. As a result, consider buying an Nvidia Jetson Nano 2GB instead of a Raspberry Pi if looking to jump into this all. Also, the RPI Zero W 1 and RPi 3 both don't have the greatest WiFi built-in, while the Raspberry Pi Zero 2 seems to work rather well. Without good connectivity, you may find yourself facing frame-drops and stutter. HDMI to CSI adapters do work, but they may be limited to 25-fps and can be finicky still with some camera sources; audio over HDMI is also a bit tricky to setup currently.
 
@@ -50,7 +50,7 @@ A Raspberry Pi works fairly well with a CSI-connected camera, but USB-based came
 
 #### Setup for an NVIDIA Jetson
 
-Please see the `nvidia_jetson` folder for details on installation. [Jump there now](https://github.com/steveseguin/raspberry_ninja/blob/main/nvidia_jetson/README.md)
+Please see the `nvidia_jetson` folder for details on installation. [Jump there now](https://github.com/steveseguin/raspberry_ninja/blob/main/installers/nvidia_jetson/README.md)
 
 ![image](https://user-images.githubusercontent.com/2575698/127804651-fc8ce68e-3510-4cd0-9d5a-1953c6aac0d8.png)
 
@@ -58,7 +58,7 @@ NVIDIA Jetsons work well with USB-connected cameras and have a selection of comp
 
 #### Setup for Linux Desktops
 
-You can deploy Raspberry.Ninja to a desktop pretty quickly in most cases, without compiling anything. I have an installer for recent versions of Ubuntu if interested. [Jump there now](https://github.com/steveseguin/raspberry_ninja/blob/main/ubuntu)
+You can deploy Raspberry.Ninja to a desktop pretty quickly in most cases, without compiling anything. I have an installer for recent versions of Ubuntu if interested. [Jump there now](https://github.com/steveseguin/raspberry_ninja/blob/main/installers/ubuntu/README.md)
 
 For other distros, see below for requirements
 
@@ -74,7 +74,7 @@ You can actually run Raspberry Ninja on a Windows PC via the WSL virtual machine
 
 Still, it might be useful if you want to pull a stream from a remote Raspberry.Ninja system, recording the stream to disk or using it for local machine learning.
 
-See the WSL install script here: [Jump there now](https://github.com/steveseguin/raspberry_ninja/blob/main/wsl)
+See the WSL install script here: [Jump there now](https://github.com/steveseguin/raspberry_ninja/blob/main/installers/wsl/README.md)
 
 It is possible to install Gstreamer for Windows natively, but due to the difficulty in that all, I'm not supporting it officially at present. The main challenge is `cairo` fails to compile, so that needs to be fixed first.
 
@@ -88,7 +88,7 @@ sudo apt-get install -y libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev lib
 
 pip3 install websockets
 
-sudo apt-get install -y libcario-dev ## possibly optional
+sudo apt-get install -y libcairo2-dev ## possibly optional
 pip3 install PyGObject ## possibly optional
 
 sudo apt-get install git -y
@@ -307,7 +307,7 @@ You can buy IR Filters, or you can buy lenses that come with IR filters, if need
 
 Support for the Theta 4k 360 USB camera has been added. Has been tested with the Jetson. It is likely too slow to use with a Raspberry Pi though.
 
-Install script and brief usage example found here: [https://github.com/steveseguin/raspberry\_ninja/blob/main/nvidia\_jetson/theta\_z1\_install.sh](https://github.com/steveseguin/raspberry_ninja/blob/main/nvidia_jetson/theta_z1_install.sh)\
+Install script and brief usage example found here: [https://github.com/steveseguin/raspberry\_ninja/blob/main/nvidia\_jetson/theta\_z1\_install.sh](https://github.com/steveseguin/raspberry_ninja/blob/main/installers/nvidia_jetson/theta_z1_install.sh)\
 \
 To view equirectangular 360-degree video with VDO.Ninja, you can refer the the https://vdo.ninja/360 simple 360-degree player offered. Usage is like: \
 \

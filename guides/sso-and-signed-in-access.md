@@ -107,9 +107,7 @@ For larger lobbies, use [app.invite.cam](../steves-helper-apps/app-invite-cam.md
 
 It supports anonymous guests as well as Discord identities. Use named Discord invitations when identity matters; do not assume all guests are required to sign in. Its integration is separate from the VDO.Ninja `authtoken` flow.
 
-## Verification scope
-
-Updated September 5, 2026 from the client, room settings UI, and local SSO room/auth route implementations. Live OAuth, production deployment parity, and revocation of established media were not tested. See the [room protection guide](protecting-a-room-from-unwanted-listeners.md) for verification steps and limits.
+See [Protecting a room from unwanted listeners](protecting-a-room-from-unwanted-listeners.md) for steps to check room and stream access.
 
 ## Related
 

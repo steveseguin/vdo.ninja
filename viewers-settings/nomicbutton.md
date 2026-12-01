@@ -1,5 +1,5 @@
 ---
-description: Disables the mic button; guests can't mute audio
+description: Hides the guest's microphone button
 ---
 
 # \&nomicbutton
@@ -12,7 +12,7 @@ Sender-Side Option! ([`&push`](../source-settings/push.md))
 
 ## Details
 
-Disables the mic button. Guests can't mute their audio input.
+Hides the microphone button from the guest's control bar.
 
 ![](<../.gitbook/assets/image (73).png>)
 

@@ -20,7 +20,7 @@ Example: `&obsfix=5`
 
 ## Details
 
-It's on by default and set to `15` if only using OBS and if using the VP8/VP9 video [codec](../../advanced-settings.md#codec).
+It's on by default and set to `15` if only using OBS and if using the VP8/VP9 video [codec](codec.md).
 
 * There is a bug in OBS where the VP8 codec (default in most cases) does not handle packet loss events. This function attempts fixes its.
 * You can disable this 'fix' by passing it the value `0` or `off`.

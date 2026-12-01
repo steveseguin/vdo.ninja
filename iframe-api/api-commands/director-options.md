@@ -1,6 +1,3 @@
----
-description: IFRAME API command reference for Director Options in VDO.Ninja with syntax behavior and examples.
----
-
 # Director Options
 
+[Control guests from an embedded director page](../../guides/iframe-api-documentation/iframe-api-for-directors.md)

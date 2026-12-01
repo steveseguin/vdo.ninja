@@ -4,17 +4,9 @@ description: Publishing from OBS Studio to VDO.Ninja using WHIP
 
 # From OBS to VDO.Ninja using WHIP
 
-OBS Studio v30 now has WHIP output support, which means that you can stream directly to VDO.Ninja without a browser or other software.\
-\
-While there are a few serious limitations with OBS's current WHIP implementation, when used with VDO.Ninja it still offers a great way to stream from one computer to another, on the same LAN, while minimizing CPU overhead and latency.
+Use OBS Studio's WHIP output to send its program feed to one VDO.Ninja viewer. Open the viewer before you start streaming from OBS.
 
-Prerequisites
-
-* OBS Studio (version 30 or later)
-  * For WHIP over the Internet, you'll need to use this patched version of OBS for now: \
-    [https://backup.vdo.ninja/OBS\_VDO\_Ninja.zip](https://backup.vdo.ninja/OBS_VDO_Ninja.zip) \[[source](https://github.com/steveseguin/obs-studio/)]
-* A stable internet connection
-* Access to VDO.Ninja
+Use a current [OBS Studio release](https://obsproject.com/download). WHIP output was introduced in OBS 30. For connection issues between networks, see [WHIP connection troubleshooting](#whip-connection-troubleshooting).
 
 ### Steps
 
@@ -27,7 +19,7 @@ Prerequisites
    * Go to Settings > Stream
    * Select "WHIP" as the service
    * For the server, enter: `https://whip.vdo.ninja`
-   * For the Stream Key, enter your unique stream token (STREAMTOKEN123)
+   * For the Bearer Token, enter the same token as the viewer (for example, `STREAMTOKEN123`)
 3. **Choose Encoding Settings**
    * In OBS, go to Settings > Output
    * Select your preferred encoder:
@@ -48,48 +40,21 @@ The stream token you give to OBS is the stream ID you specified in VDO.Ninja.
 
 ### Encoder options that can offer smooth playback
 
-Some H264 settings that have reported offered good results are the following:
+Start with H.264 and Opus for broad viewer compatibility. For x264 settings and viewer buffering, see [Recommended OBS WHIP settings](obs-whip-output-settings.md).
 
-* Rate Control: CRF
-* CRF: 23
-* Keyframe Interval: 1s
-* Preset: Veryfast
-* Profile: High
-* Tune: Fastdecode (required for WebRTC playback)
-* x264 Options: bframes=0 (required for WebRTC playback)
+### WHIP connection troubleshooting
 
-In some cases, adding [`&buffer=2500`](https://docs.vdo.ninja/advanced-settings/video-parameters/buffer) to the VDO.Ninja view link can further help reduce any lost of skipped frames, but at the cost of increased latency.
+1. Check that the viewer is open and both ends use the same token.
+2. If the feed works on a LAN but fails across networks, use a current OBS build. Recent OBS releases can gather ICE candidates using STUN or TURN servers advertised by a WHIP endpoint. Network restrictions and the OBS build can still affect the connection.
+3. If direct VDO.Ninja playback still fails across networks, a patched OBS build for VDO.Ninja is also available. [Windows build](https://backup.vdo.ninja/OBS_VDO_Ninja.zip), [macOS build](https://drive.google.com/file/d/1bDln_cOuAb3wA0fzvXwsY8WX1vZKGEIJ/view?usp=sharing), [OBS fork](https://github.com/steveseguin/obs-studio).
 
-### Additional Notes
+### Streaming to more than one viewer
 
-* **Codec Choice**:
-  * H.264 is widely supported and offers good quality/compression balance
-  * AV1 provides better compression but requires more processing power and may not be supported on all devices
-* **Network Considerations**:
-  * OBS Studio's WHIP implementation doesn't support STUN (NAT traversal)
-  * The receiving computer must be on the same LAN or accessible via a public IP without firewall restrictions
-  * You can use the patched version of OBS to work around this issue for now, until the official OBS is updated with full support.
-* **Troubleshooting**:
-  * If the stream doesn't appear, check your firewall settings
-  * Ensure both OBS and VDO.Ninja are using the same stream token
-  * Verify that your internet connection is stable and has sufficient upload bandwidth
-* **Quality vs. Performance**:
-  * Lower resolutions and bitrates will reduce latency and improve stability
-  * Higher resolutions and bitrates will increase quality but may introduce more delay
-
-Remember to test your setup before any important broadcasts to ensure everything works smoothly.
-
-### Streaming WHIP over the Internet or to more than one viewer
-
-I offer [https://Meshcast.io](https://meshcast.io), for free, which supports WHIP input and can broadcast to dozens of viewers online.\
-\
-There's also MediaMTX, which is a self-hosted broadcasting server option that VDO.Ninja supports. Deeper integration with MediaMTX is being added to VDO.Ninja all the time.
-
-In the future, OBS should be able to support 1 to 1 over the Internet, despite firewalls, with VDO.Ninja, in a peer to peer fashion.  Until they officially support it, you can try my patched version of OBS that has added this support: [https://backup.vdo.ninja/OBS\_VDO\_Ninja.zip](https://backup.vdo.ninja/OBS_VDO_Ninja.zip) \[[source](https://github.com/steveseguin/obs-studio/)]
+Use [Meshcast](https://meshcast.io) to ingest WHIP once and distribute it to multiple viewers, or use a self-hosted WHIP/WHEP server such as MediaMTX.
 
 ### Alternative browser-free option
 
-If looking for alternatives to publishing into VDO.Ninja, consider checking out [Raspberry.Ninja](https://docs.vdo.ninja/updates/updates-raspberry.ninja) also, which supports a broad range of encoders, including AV1-AOM, Intel QuickSync, Raspberry Pis, Nvidia Jetson, and many other hardware and software options. Playback is smooth, with support for multiple viewers. Runs on most systems, including Linux and _Windows for Linux Subsystem_ (WSL).
+If looking for alternatives to publishing into VDO.Ninja, consider checking out [Raspberry.Ninja](../updates/updates-raspberry.ninja.md) also, which supports a broad range of encoders, including AV1-AOM, Intel QuickSync, Raspberry Pis, Nvidia Jetson, and many other hardware and software options. Playback is smooth, with support for multiple viewers. Runs on most systems, including Linux and _Windows Subsystem for Linux_ (WSL).
 
 {% embed url="https://www.youtube.com/watch?v=ynSOE2d4Z9Y" %}
 Demoing OBS to VDO.Ninja via WHIP

@@ -1,15 +1,11 @@
 ---
-description: Webrtc send to viewers
+description: Send a VDO.Ninja protocol message to connected viewers.
 ---
 
 # sendMessage
 
-## Type
+Pass an object. Use [sendChat](sendchat.md) to send a readable chat message, or [sendData](senddata.md) for application data.
 
-string
-
-### Example
-
-```
-iframe.contentWindow.postMessage({ "sendMessage": "HELLO" });
+```javascript
+iframe.contentWindow.postMessage({ sendMessage: { pipe: { status: "ready" } } }, new URL(iframe.src).origin);
 ```

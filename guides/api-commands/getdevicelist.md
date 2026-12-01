@@ -1,15 +1,11 @@
 ---
-description: API command reference for getDeviceList in VDO.Ninja including purpose syntax and usage examples.
+description: List local media devices available to the embedded page.
 ---
 
 # getDeviceList
 
-## Type
+The reply contains `deviceList`. Browser permissions determine which devices and labels are available.
 
-true
-
-### Example
-
-```
-iframe.contentWindow.postMessage({ "getDeviceList": true });
+```javascript
+iframe.contentWindow.postMessage({ getDeviceList: true }, new URL(iframe.src).origin);
 ```

@@ -1,29 +1,10 @@
 ---
-description: Recent highlights only (rolling window)
+description: Release information and project links for Electron Capture App.
 ---
 
 # Updates - Electron Capture App
 
 [electron-capture.md](../steves-helper-apps/electron-capture.md "mention")
 
-For live updates, use:
-
-- [https://github.com/steveseguin/electroncapture/releases](https://github.com/steveseguin/electroncapture/releases)
-- [https://github.com/steveseguin/electroncapture/commits/master](https://github.com/steveseguin/electroncapture/commits/master)
-
-## Scope of this page
-
-- Only highlights from the last 120 days are kept here.
-- Current window: **November 9, 2025 to March 9, 2026**.
-- Anything older should be removed after permanent docs are updated.
-- This page is not a long-term changelog archive.
-
-## Recent highlights (rolling)
-
-- No curated highlights are currently pinned in this docs branch. Use the live sources above.
-
-## Editor maintenance rule
-
-- Add only recent, high-signal items in the active rolling window.
-- Prefer documenting stable behavior in guides/reference pages, not in update logs.
-- Remove items as they age out of the window.
+- [Electron Capture releases and downloads](https://github.com/steveseguin/electroncapture/releases)
+- [Electron Capture source changes](https://github.com/steveseguin/electroncapture/commits/master)

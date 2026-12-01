@@ -8,12 +8,12 @@ Sender Option! ([`&push`](../../source-settings/push.md))
 
 | Value    | Description    |
 | -------- | -------------- |
-| true     | Turns mic on   |
-| false    | Turns mic off  |
+| true     | Turns the camera on   |
+| false    | Turns the camera off  |
 | "toggle" | Toggles on/off |
 
 ### CODE EXAMPLE
 
 ```
-iframe.contentWindow.postMessage({ "camera": true });
+iframe.contentWindow.postMessage({ "camera": true }, new URL(iframe.src).origin);
 ```

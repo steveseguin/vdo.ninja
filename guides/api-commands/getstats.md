@@ -1,23 +1,11 @@
 ---
-description: >-
-  Request a current connection stats snapshot from the embedded VDO.Ninja instance.
+description: Read connection statistics from the embedded page.
 ---
 
 # getStats
 
-Sender Option! ([`&push`](../../source-settings/push.md))
+The reply contains `stats`. Include a `streamID` to select one inbound stream, or omit it to get the inbound and outbound connection snapshots.
 
-## Options
-
-| Value | Description    |
-| ----- | -------------- |
-| (any) | Returns current stats snapshot |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "getStats": true,
-});
+```javascript
+iframe.contentWindow.postMessage({ getStats: true }, new URL(iframe.src).origin);
 ```

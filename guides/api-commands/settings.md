@@ -1,32 +1,11 @@
 ---
-description: API command reference for settings in VDO.Ninja including purpose syntax and usage examples.
+description: Set properties on incoming video elements in the embedded page.
 ---
 
 # settings
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Specify a stream ID in `target`, or use `"*"` for all inbound feeds. Pass the video element properties in a `settings` object.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action            | Value              | Required | Description |
-| ----------------- | ------------------ | -------- | ----------- |
-| target (required) | '\*' \| (streamID) | yes      |             |
-|                   |                    |          |             |
-|                   |                    |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "target": "*",
-    "add": true
-});
+```javascript
+iframe.contentWindow.postMessage({ target: "GuestCamera", settings: { controls: true } }, new URL(iframe.src).origin);
 ```

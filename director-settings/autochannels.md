@@ -1,5 +1,5 @@
 ---
-description: Auto-assign guests to unique audio output channels for multitrack recording
+description: Auto-assign guests to audio output channels for multitrack recording
 ---
 
 # \&autochannels
@@ -8,7 +8,7 @@ Director Option! ([`&director`](../viewers-settings/director.md))
 
 ## Aliases
 
-* `&autochannelmode`
+* `&autochannel`
 
 ## Options
 
@@ -30,7 +30,7 @@ Example: `&autochannelmode=roundrobin`
 
 ## Details
 
-When enabled, the director will automatically assign each new guest to a unique audio output channel (C1-C8) as they join the room. This is useful for multitrack recording in OBS where you want each guest on a separate audio track.
+When enabled, the director will automatically assign each new guest to an audio output channel (C1-C8) as they join the room. This is useful for multitrack recording in OBS where you want each guest on a separate audio track.
 
 ### How it works
 
@@ -51,7 +51,7 @@ When all allowed channels have at least one guest assigned:
 
 ### Guest preferred channel
 
-Guests can request a specific channel using [`&preferchannel`](#preferchannel) in their invite link. If the preferred channel is in the director's allowed list, it will be used. Otherwise, auto-assignment falls back to the normal logic.
+Guests can request a specific channel using [`&preferchannel`](../general-settings/preferchannel.md) in their invite link. If the preferred channel is in the director's allowed list, it will be used. Otherwise, auto-assignment falls back to the normal logic.
 
 This is useful when you want the same guest to always end up on the same channel across sessions.
 

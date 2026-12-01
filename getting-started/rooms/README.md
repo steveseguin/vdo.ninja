@@ -24,14 +24,13 @@ This video explains how to record a podcast using OBS and a VDO.NInja group room
 
 ### How many people can a room support? 📈
 
-* There is Chrome-imposed limit of about 128 peers while using video and chat connections.
-* You will probably bump into video decoding limits before reaching a 128 peers limit, due to limits on the host's processor power and to a lesser degree their bandwidth.&#x20;
+Each guest in a full mesh sends media to the other participants. The practical limit depends on upload bandwidth, the number of videos each device decodes, and the director's [room capacity setting](../../advanced-settings/director-parameters/and-roomcap.md). Test with the number of guests and OBS sources you plan to use.
 
 If you want a room that can handle 30 people, it can be done.  However, everyone in the group needs good internet, a fast computer, or the room needs video previews disabled for guests. The [`&broadcast`](../../advanced-settings/view-parameters/broadcast.md) feature can help accomplish this, for example.
 
-For very large groups (i.e. larger than 40), it's generally advised that you use regular server-based chatting service, like Google Meets, and send a VDO.Ninja invite link to each person individually. This way, you can record the individual streams of those in the Google Meet at a high resolution but still have all the guests see and hear each other.
+For very large groups (i.e. larger than 40), it's generally advised that you use regular server-based chatting service, like Google Meet, and send a VDO.Ninja invite link to each person individually. This way, you can record the individual streams of those in the Google Meet at a high resolution but still have all the guests see and hear each other.
 
-If you use OBS VirtualCam, now included with OBS v26, you can broadcast from OBS directly into the Google Hangouts or other conferencing software. To avoid audio feedback/echo issues, having the guests wear headphones is suggested.
+If you use OBS VirtualCam, now included with OBS v26, you can broadcast from OBS directly into Google Meet or another conferencing app. To avoid audio feedback/echo issues, having the guests wear headphones is suggested.
 
 ### Privacy 🔒
 
@@ -42,15 +41,13 @@ If you use OBS VirtualCam, now included with OBS v26, you can broadcast from OBS
 
 Guests have their own link to join a room. They will be able to see all of the other guests in the room, including themselves. Settings to restrict what sources each group member can see or hear are also available.
 
-Guest devices present in the Room will see and hear all other present device video/audio streams.
-
 Text-chat is available to those in the room
 
 The video quality of those in a group room will appear low to guests, but this is to ensure more bandwidth and CPU resources are made available for the OBS's access to the stream. This can be changed with parameters such as [`&totalroombitrate`](../../advanced-settings/video-bitrate-parameters/totalroombitrate.md) which lets you increase the bitrate of a room.
 
 ### For the director... 🎬
 
-The director will be able to view the room, without joining it themselves, and they will have controls provided that will let them modify aspects of how the room shows up in their OBS. For example, they will be able to mute certain people so they can't be heard or seen in OBS.
+The director will be able to view the room, without joining it themselves, and they will have controls provided that will let them modify aspects of how the room shows up in their OBS. For example, they will be able to mute a guest's audio or remove the guest from a scene.
 
 The director can also join the room if needed. Toggle the 'Director will also be a performer' option when creating a room. This can also be done by appending [`&showdirector`](../../viewers-settings/and-showdirector.md) to the director page URL.
 
@@ -58,7 +55,7 @@ The director will be provided isolated direct links to each of those video strea
 
 For multiplayer game streams, each player can publish their own gameplay feed with the [Game Capture app](../../steves-helper-apps/game-capture.md) instead of browser screen sharing. The director can then add each player to OBS as an isolated view, solo link, or scene source.
 
-Using OBS VirtualCam (or the Mac equivalent), you can even let your guests view the OBS live stream with sub-100ms of latency. In this case, each guest only needs to view one video stream, the main mixed OBS stream, freeing up group resources to allow for even larger group rooms.
+Use OBS Virtual Camera to send the OBS program video back to your guests. In this case, each guest only needs to view one video stream, the main mixed OBS stream, freeing up group resources to allow for even larger group rooms.
 
 A director can also address a specific guest via full screen text messages, or via dedicated talkback audio.
 

@@ -31,5 +31,5 @@ description: Sets the speaker (output) volume of a video element
 iframe.contentWindow.postMessage({
     "volume": 0.5,
     "target": "*"
-});
+}, new URL(iframe.src).origin);
 ```

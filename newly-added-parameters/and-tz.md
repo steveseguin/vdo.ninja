@@ -1,5 +1,5 @@
 ---
-description: Specifies a negative timezone value in minutes for a TURN server
+description: Sets the timezone offset used to rank regional servers
 ---
 
 # \&tz
@@ -10,11 +10,11 @@ General Option! ([`&push`](../source-settings/push.md), [`&room`](../general-set
 
 Example: `&tz=-480`
 
-<table><thead><tr><th width="283">Value</th><th>Description</th></tr></thead><tbody><tr><td>(value in minutes)</td><td>specifies a negative timezone value in minutes</td></tr></tbody></table>
+<table><thead><tr><th width="283">Value</th><th>Description</th></tr></thead><tbody><tr><td>(value in minutes)</td><td>UTC minus local time, in minutes</td></tr></tbody></table>
 
 ## Details
 
-Using a TURN server, you can fake your location. So if a certain location is overloaded, you can try to use the TURN servers of a different location. To do so, use the `&tz` command to specify a negative timezone value in minutes, such as: [`https://vdo.ninja/?tz=-480`](https://vdo.ninja/?tz=-480), where (tz = timezone \* -60)
+VDO.Ninja uses this offset when it ranks a TURN server list locally or chooses a region for the original Meshcast service (`&meshcast1`). Meshcast 2.0 uses the browser's timezone for automatic routing. For example, `&tz=-480` represents UTC+8 and `&tz=480` represents UTC-8. To choose a specific TURN server, use [`&turn`](../general-settings/turn.md).
 
 ## Related
 

@@ -1,32 +1,11 @@
 ---
-description: API command reference for remove in VDO.Ninja including purpose syntax and usage examples.
+description: Remove an incoming video element from the embedded page.
 ---
 
 # remove
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Use a stream ID as `target`, or `"*"` for all inbound feeds. To remove a guest from a room scene, use the director command `setScene` with the scene number in `value` and `value2: false`.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action            | Value              | Required | Description |
-| ----------------- | ------------------ | -------- | ----------- |
-| target (required) | '\*' \| (streamID) | yes      |             |
-|                   |                    |          |             |
-|                   |                    |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "target": "*",
-    "remove": true
-});
+```javascript
+iframe.contentWindow.postMessage({ target: "GuestCamera", remove: true }, new URL(iframe.src).origin);
 ```

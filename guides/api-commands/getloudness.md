@@ -26,22 +26,26 @@ General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advan
 ### Example
 
 ```javascript
-// Subscribe once
-iframe.contentWindow.postMessage({
-	getLoudness: true,
-	cib: "loudness-subscription"
-}, "*");
-
 // Listen for snapshot + updates
 window.addEventListener("message", function (e) {
+	if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
 	if (!e.data || !e.data.loudness) return;
 	if (e.data.action !== "loudness") return;
 	// e.data.mode is "snapshot" or "update"
 	console.log(e.data.loudness, e.data.mode);
 });
 
-// Stop updates
+// Subscribe once
+iframe.contentWindow.postMessage({
+	getLoudness: true,
+	cib: "loudness-subscription"
+}, new URL(iframe.src).origin);
+```
+
+To stop updates later:
+
+```javascript
 iframe.contentWindow.postMessage({
 	getLoudness: false
-}, "*");
+}, new URL(iframe.src).origin);
 ```

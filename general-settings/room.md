@@ -15,7 +15,7 @@ General Option! ([`&push`](../source-settings/push.md), [`&scene`](../advanced-s
 
 Example: `&room=RoomID`
 
-<table><thead><tr><th width="335">Value</th><th>Description</th></tr></thead><tbody><tr><td>(string)</td><td>1 to 49-characters long: aLphaNumEric-characters; case sensitive.</td></tr></tbody></table>
+<table><thead><tr><th width="335">Value</th><th>Description</th></tr></thead><tbody><tr><td>(string)</td><td>Up to 30 characters. Use letters, numbers and underscores. Room names are case sensitive. Longer names are shortened to 30 characters.</td></tr></tbody></table>
 
 ## Details
 
@@ -33,7 +33,7 @@ On the official hosted service, claimed rooms support admission controls:
 
 Practically, CPU/network limits usually become the bottleneck before hard server limits.
 
-Adding [`&showonly=xxx`](../advanced-settings/video-parameters/and-novideo.md) and [`&roombitrate=0`](../advanced-settings/video-bitrate-parameters/roombitrate.md) to the guest's URL can be used to help increase the capacity of rooms to 30 or more.
+Adding [`&showonly=xxx`](../advanced-settings/video-parameters/novideo.md) and [`&roombitrate=0`](../advanced-settings/video-bitrate-parameters/roombitrate.md) to the guest's URL can be used to help increase the capacity of rooms to 30 or more.
 
 An alternative to a `&room` is a [_faux-room_](../getting-started/multi-person-chat.md), which can be done with:\
 `https://vdo.ninja/?push=aaa&view=bbb,ccc,ddd`

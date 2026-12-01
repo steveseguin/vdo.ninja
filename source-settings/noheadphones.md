@@ -28,7 +28,7 @@ It forces the following defaults:
 * **Voice isolation**: ON (if not already set)
 * **Noise gate**: ON (if not already set)
 
-This overrides [`&proaudio`](../advanced-settings/audio-parameters/and-proaudio.md) or [`&stereo`](../advanced-settings/audio-parameters/and-proaudio.md) disabling of echo cancellation, noise suppression, and auto gain control. Individual parameters like `&aec=0` can still override if needed.
+This overrides [`&proaudio`](../advanced-settings/audio-parameters/and-proaudio.md) or [`&stereo`](../general-settings/stereo.md) disabling of echo cancellation, noise suppression, and auto gain control. Individual parameters like `&aec=0` can still override if needed.
 
 ### When to use
 
@@ -53,7 +53,7 @@ Even with `&noheadphones`, some physical setup improvements help:
 
 * Add [`&noisegate=4`](noisegate.md) to duck non-active speakers' microphones (more aggressive than the default gate)
 * Use [`&noisegatesettings`](../advanced-settings/audio-parameters/and-noisegatesettings.md) to tune gate sensitivity
-* The director can use [`&mixminus`](../other-parameters.md#mix-minus-and-mixminus) for N-1 routing to prevent self-return loops
+* The director can use [`&mixminus`](../other-parameters.md#mix-minus-mixminus) for N-1 routing to prevent self-return loops
 
 ## Related
 

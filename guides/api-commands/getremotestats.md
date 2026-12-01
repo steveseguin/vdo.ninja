@@ -1,30 +1,11 @@
 ---
-description: API command reference for getRemoteStats in VDO.Ninja including purpose syntax and usage examples.
+description: Request connection statistics from publishers.
 ---
 
 # getRemoteStats
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+The embedded viewer requests stats from its connected publishers. When a publisher responds, the iframe posts `remoteStats`, `streamID` and `UUID` to the parent page.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| (any) |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-|        |       |          |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-
-});
+```javascript
+iframe.contentWindow.postMessage({ getRemoteStats: true }, new URL(iframe.src).origin);
 ```

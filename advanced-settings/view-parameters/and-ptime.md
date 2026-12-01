@@ -1,5 +1,5 @@
 ---
-description: Audio packet size
+description: Requested duration of audio per packet
 ---
 
 # \&ptime
@@ -12,7 +12,7 @@ Example: `&ptime=40`
 
 | Value           | Description             |
 | --------------- | ----------------------- |
-| (integer value) | audio packet size in ms |
+| (integer value) | duration per audio packet in ms |
 
 ## Details
 

@@ -13,5 +13,5 @@ General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advan
 ### CODE EXAMPLE
 
 ```
-iframe.contentWindow.postMessage({ "sendChat": "Hello" });
+iframe.contentWindow.postMessage({ "sendChat": "Hello" }, new URL(iframe.src).origin);
 ```

@@ -4,7 +4,7 @@ description: Getting started guide for High-def camera in VDO.Ninja with setup s
 
 # High-def camera
 
-You can customize the playback of videos by added parameters to the VDO.Ninja URL links, along with many other aspects. The default video bitrate of most modern browsers is around 2500-kbps, which is okay, but we can achieve higher video quality if we manually set this to something even higher.
+Use the viewer link to request a target video bitrate. For example, this asks the publisher for 6,000 kbps (6 Mbps). The actual bitrate also depends on the connection and encoder.
 
 `https://vdo.ninja/?view=streamid&videobitrate=6000`
 

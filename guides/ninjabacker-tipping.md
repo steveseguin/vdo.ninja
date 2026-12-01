@@ -104,7 +104,7 @@ For live-only alerts, SSE is available at `https://ninjabacker.com/v1/subscribe/
 Outgoing `type: "tip"` events are not a refund/dispute event feed. An integration must not assume it will receive a reversal notification for an earlier tip. Design any paid-reward or accounting workflow accordingly.
 {% endhint %}
 
-See the [developer guide and signature verification example](https://ninjabacker.com/developers) and the [full integration contract](https://github.com/steveseguin/ninjabacker/blob/master/INTEGRATION.md) before implementing a receiver.
+See the [developer guide and signature verification example](https://ninjabacker.com/developers) before implementing a receiver.
 
 ## Troubleshooting
 

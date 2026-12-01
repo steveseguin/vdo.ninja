@@ -18,14 +18,14 @@ Example: `&midiremote=4`
 
 ## Details
 
-This lets you route all MIDI messages from one computer to another computer, with the purpose of remote triggering the VDO.Ninja hotkeys.
+Add `&midiremote` to the link whose controls you want to operate and `&midiout` to the controller link. Enabling `&midiremote` on a director page allows MIDI from connected publishers to operate director controls. Use it in a room with trusted publishers.
 
 ```
-https://vdo.ninja/beta/?midiremote=4&director=ROOMNAMEHERE
-https://vdo.ninja/beta/?room=ROOMNAMEHERE&midiout=1&vd=0&ad=0&push&autostart&label=MIDI_CONTROLLER
+https://vdo.ninja/?midiremote=4&director=ROOMNAMEHERE
+https://vdo.ninja/?room=ROOMNAMEHERE&midiout=1&vd=0&ad=0&push&autostart&label=MIDI_CONTROLLER
 ```
 
-* `&midiremote={reference &midi's values; 1 to 4}`
+For note modes 1 through 3, send Note On messages on MIDI channel 13 and add the matching `&midi` mode on the receiving link, such as `&midiremote=3&midi=3`. Mode 4 accepts control change messages on MIDI channel 1.
 
 See [`&midi`](../midi-settings/midi.md) for a link to the page with more information on available hotkeys.
 

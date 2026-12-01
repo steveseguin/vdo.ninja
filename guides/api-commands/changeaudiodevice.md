@@ -11,5 +11,5 @@ number
 ### Example
 
 ```
-iframe.contentWindow.postMessage({ "changeAudioDevice": 1 });
+iframe.contentWindow.postMessage({ "changeAudioDevice": 1 }, new URL(iframe.src).origin);
 ```

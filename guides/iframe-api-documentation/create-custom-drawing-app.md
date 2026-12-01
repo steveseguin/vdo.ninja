@@ -48,27 +48,11 @@ var eventMethod = window.addEventListener ? "addEventListener" : "attachEvent";
 var eventer = window[eventMethod];
 var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 
-// Connected peers storage
-var connectedPeers = {};
-
 // Add the event listener
 eventer(messageEvent, function(e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
-    
-    // Process connection events to track connected peers
-    if ("action" in e.data) {
-        if (e.data.action === "guest-connected" && e.data.streamID) {
-            // Store connected peer information
-            connectedPeers[e.data.streamID] = e.data.value?.label || "Guest";
-            console.log("Guest connected:", e.data.streamID, "Label:", connectedPeers[e.data.streamID]);
-        } 
-        else if (e.data.action === "push-connection" && e.data.value === false && e.data.streamID) {
-            // Remove disconnected peers
-            console.log("Guest disconnected:", e.data.streamID);
-            delete connectedPeers[e.data.streamID];
-        }
-    }
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
+    if (!e.data || typeof e.data !== "object") return;
     
     // Handle received data
     if ("dataReceived" in e.data) {
@@ -76,7 +60,7 @@ eventer(messageEvent, function(e) {
         console.log("Data received:", e.data.dataReceived);
         
         // If our custom data format is detected
-        if ("overlayNinja" in e.data.dataReceived) {
+        if (e.data.dataReceived && e.data.dataReceived.overlayNinja) {
             processReceivedData(e.data.dataReceived.overlayNinja, e.data.UUID);
         }
     }
@@ -108,9 +92,8 @@ function sendDataToAllPeers(data) {
     
     // Send to all peers
     iframe.contentWindow.postMessage({
-        sendData: { overlayNinja: payload },
-        type: "pcs"  // Use peer connection for reliability
-    }, "*");
+        sendData: { overlayNinja: payload }
+    }, new URL(iframe.src).origin);
 }
 ```
 
@@ -128,9 +111,8 @@ function sendDataToPeer(data, targetUUID) {
     // Send to specific UUID
     iframe.contentWindow.postMessage({
         sendData: { overlayNinja: payload },
-        type: "pcs",
         UUID: targetUUID
-    }, "*");
+    }, new URL(iframe.src).origin);
 }
 ```
 
@@ -139,28 +121,11 @@ function sendDataToPeer(data, targetUUID) {
 Use this approach to send data to all peers with a specific label:
 
 ```javascript
-function sendDataByLabel(data, targetLabel) {
-    // Create the data structure
-    var payload = {
-        drawingData: data  // Your custom drawing data
-    };
-    
-    // Iterate through connected peers to find those with matching label
-    var keys = Object.keys(connectedPeers);
-    for (var i = 0; i < keys.length; i++) {
-        try {
-            var UUID = keys[i];
-            var label = connectedPeers[UUID];
-            if (label === targetLabel) {
-                // Send to this specific peer
-                iframe.contentWindow.postMessage({
-                    sendData: { overlayNinja: payload },
-                    type: "pcs",
-                    UUID: UUID
-                }, "*");
-            }
-        } catch (e) {
-            console.error("Error sending to peer:", e);
+function sendDataByLabel(data, targetLabel, labels) {
+    // Pass the streamIDs object from getStreamIDs as labels.
+    for (const [streamID, label] of Object.entries(labels)) {
+        if (label === targetLabel) {
+            sendDataByStreamID(data, streamID);
         }
     }
 }
@@ -180,9 +145,8 @@ function sendDataByStreamID(data, streamID) {
     // Send to specific streamID
     iframe.contentWindow.postMessage({
         sendData: { overlayNinja: payload },
-        type: "pcs",
         streamID: streamID
-    }, "*");
+    }, new URL(iframe.src).origin);
 }
 ```
 
@@ -271,9 +235,8 @@ function sendDrawingData(pathPoints) {
     
     // Send to all peers
     iframe.contentWindow.postMessage({
-        sendData: { overlayNinja: { drawingData: drawingData } },
-        type: "pcs"
-    }, "*");
+        sendData: { overlayNinja: { drawingData: drawingData } }
+    }, new URL(iframe.src).origin);
 }
 
 // 5. Process received drawing data
@@ -313,9 +276,8 @@ function clearDrawing() {
     
     // Send clear command to all peers
     iframe.contentWindow.postMessage({
-        sendData: { overlayNinja: { drawingData: "clear" } },
-        type: "pcs"
-    }, "*");
+        sendData: { overlayNinja: { drawingData: "clear" } }
+    }, new URL(iframe.src).origin);
 }
 
 // Undo last drawing action
@@ -324,9 +286,8 @@ function undoLastDrawing() {
     
     // Send undo command to all peers
     iframe.contentWindow.postMessage({
-        sendData: { overlayNinja: { drawingData: "undo" } },
-        type: "pcs"
-    }, "*");
+        sendData: { overlayNinja: { drawingData: "undo" } }
+    }, new URL(iframe.src).origin);
 }
 ```
 
@@ -339,25 +300,22 @@ VDO.Ninja has a built-in drawing system you can leverage if you prefer not to im
 function sendVDONinjaDrawing(drawingData) {
     iframe.contentWindow.postMessage({
         draw: drawingData,  // Can be an object with drawing data or commands like "clear", "undo"
-        type: "pcs",
         UUID: targetUUID  // Optional: specific target
-    }, "*");
+    }, new URL(iframe.src).origin);
 }
 
 // Clear VDO.Ninja's drawing
 function clearVDONinjaDrawing() {
     iframe.contentWindow.postMessage({
-        draw: "clear",
-        type: "pcs"
-    }, "*");
+        draw: "clear"
+    }, new URL(iframe.src).origin);
 }
 
 // Undo last drawing action in VDO.Ninja
 function undoVDONinjaDrawing() {
     iframe.contentWindow.postMessage({
-        draw: "undo",
-        type: "pcs"
-    }, "*");
+        draw: "undo"
+    }, new URL(iframe.src).origin);
 }
 ```
 
@@ -409,8 +367,6 @@ undoBtn.textContent = 'Undo';
 undoBtn.onclick = undoLastDrawing;
 controlsDiv.appendChild(undoBtn);
 
-// Track connected peers
-const connectedPeers = {};
 const drawingHistory = [];
 let currentPath = [];
 let isDrawing = false;
@@ -463,9 +419,8 @@ function clearDrawing() {
     
     // Send clear command
     iframe.contentWindow.postMessage({
-        sendData: { overlayNinja: { drawingData: "clear" } },
-        type: "pcs"
-    }, "*");
+        sendData: { overlayNinja: { drawingData: "clear" } }
+    }, new URL(iframe.src).origin);
 }
 
 function undoLastDrawing() {
@@ -491,9 +446,8 @@ function undoLastDrawing() {
     
     // Send undo command
     iframe.contentWindow.postMessage({
-        sendData: { overlayNinja: { drawingData: "undo" } },
-        type: "pcs"
-    }, "*");
+        sendData: { overlayNinja: { drawingData: "undo" } }
+    }, new URL(iframe.src).origin);
 }
 
 function sendDrawingData(pathPoints) {
@@ -505,9 +459,8 @@ function sendDrawingData(pathPoints) {
     };
     
     iframe.contentWindow.postMessage({
-        sendData: { overlayNinja: { drawingData: drawingData } },
-        type: "pcs"
-    }, "*");
+        sendData: { overlayNinja: { drawingData: drawingData } }
+    }, new URL(iframe.src).origin);
 }
 
 // Set up the event listener
@@ -517,32 +470,20 @@ const messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 
 eventer(messageEvent, function(e) {
     // Make sure the message is from our VDO.Ninja iframe
-    if (e.source != iframe.contentWindow) return;
+    if (e.source !== iframe.contentWindow || e.origin !== new URL(iframe.src).origin) return;
+    if (!e.data || typeof e.data !== "object") return;
     
-    // Process connection events
-    if ("action" in e.data) {
-        if (e.data.action === "guest-connected" && e.data.streamID) {
-            connectedPeers[e.data.streamID] = e.data.value?.label || "Guest";
-            console.log("Guest connected:", e.data.streamID, "Label:", connectedPeers[e.data.streamID]);
-            
-            // Send current drawing state to new peer
-            if (drawingHistory.length > 0) {
-                iframe.contentWindow.postMessage({
-                    sendData: { overlayNinja: { drawingHistory: drawingHistory } },
-                    type: "pcs",
-                    UUID: e.data.streamID
-                }, "*");
-            }
-        } 
-        else if (e.data.action === "push-connection" && e.data.value === false && e.data.streamID) {
-            console.log("Guest disconnected:", e.data.streamID);
-            delete connectedPeers[e.data.streamID];
-        }
+    // Send the current drawing to a new viewer when its connection opens.
+    if (e.data.action === "push-connection" && e.data.value === true && e.data.UUID && drawingHistory.length) {
+        iframe.contentWindow.postMessage({
+            sendData: { overlayNinja: { drawingHistory: drawingHistory } },
+            UUID: e.data.UUID
+        }, new URL(iframe.src).origin);
     }
-    
+
     // Handle received data
     if ("dataReceived" in e.data) {
-        if ("overlayNinja" in e.data.dataReceived) {
+        if (e.data.dataReceived && e.data.dataReceived.overlayNinja) {
             const data = e.data.dataReceived.overlayNinja;
             
             // Process drawing data

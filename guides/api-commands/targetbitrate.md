@@ -13,5 +13,5 @@ description: this sets the fundamental bitrate target, but does not necessarily 
 ### CODE EXAMPLE
 
 ```
-iframe.contentWindow.postMessage({ "targetBitrate": 1000 });
+iframe.contentWindow.postMessage({ "targetBitrate": 1000 }, new URL(iframe.src).origin);
 ```

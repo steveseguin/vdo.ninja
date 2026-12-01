@@ -636,7 +636,7 @@ If you are self-hosting VDO.Ninja, often these URL parameters can be hard-coded 
 | `whipoutscreensharecodec`   | `wosscodec`        | String      | WHIP screen share codec   |
 | `whipouttoken`              | -                  | String      | WHIP output token         |
 | `whipoutvideobitrate`       | `wovb`             | Integer     | WHIP video bitrate        |
-| `whitebalance`              | `wb`, `temp`       | Number      | Sets white balance        |
+| `whitebalance`              | `wb`               | Number      | Sets white balance        |
 | `width`                     | `w`                | Integer     | Sets video width          |
 | `widgetleft`                | -                  | Boolean     | -                         |
 | `widgetwidth`               | -                  | Number      | -                         |
@@ -654,7 +654,7 @@ If you are self-hosting VDO.Ninja, often these URL parameters can be hard-coded 
 
 | Parameter       | Aliases | Values  | Description               |
 | --------------- | ------- | ------- | ------------------------- |
-| `zoom`          | -       | Boolean | Enables zoom effect       |
+| `zoom`          | -       | Number | Request a camera-supported zoom setting |
 | `zoomedbitrate` | `zb`    | Integer | Sets zoomed video bitrate |
 
 ### Notes

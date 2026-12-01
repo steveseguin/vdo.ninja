@@ -12,5 +12,5 @@ Some ideas though:
 * You can use a different browser: Chrome, Firefox, Opera, etc.
 * Do not try to specific a manual resolution; perhaps try the defaults.
 * Do not use the camera in other applications at the same time.
-* Try installing SnapCam or OBS virtual cam and try to select that; use it as an intermediary device.
+* Add the camera as a source in OBS, start OBS Virtual Camera, and select that device in VDO.Ninja.
 * Uninstall NDI Tools, as it sometimes can cause issues or conflicts.

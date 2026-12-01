@@ -1,31 +1,11 @@
 ---
-description: API command reference for getEffectsData in VDO.Ninja including purpose syntax and usage examples.
+description: Receive tracking data from a running video effect.
 ---
 
 # getEffectsData
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Use `true` to request effect data or `false` to stop receiving updates. Select and start the desired effect separately.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-|        |       |          |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "getEffectsData": true,
-});
+```javascript
+iframe.contentWindow.postMessage({ getEffectsData: true }, new URL(iframe.src).origin);
 ```

@@ -8,12 +8,12 @@ Sender-Side Option! ([`&push`](../../source-settings/push.md))
 
 ## Options
 
-Example: `&quality=0`
+Example: `&zoom=200` on a camera that supports that value.
 
-| Value                             | Description                                    |
-| --------------------------------- | ---------------------------------------------- |
-|  (no value given)                 | Will ask for Pan Tilt and Zoom permissions     |
-| `Some zoom amount to use on load` | Will zoom in by this amount; depends no device |
+| Value | Result |
+| --- | --- |
+| Camera-supported number | Request that zoom setting and PTZ permission |
+| Empty | Leave the zoom setting alone. Use `&ptz` to request permission without setting a zoom level. |
 
 ## Details
 

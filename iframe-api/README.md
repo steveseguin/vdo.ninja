@@ -1,6 +1,3 @@
----
-description: Overview of the VDO.Ninja IFRAME API for embedding streams and controlling sessions from websites.
----
-
 # IFRAME API
 
+[Embed VDO.Ninja on a website](../guides/iframe-api-documentation.md)

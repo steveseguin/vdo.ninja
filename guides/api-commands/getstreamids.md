@@ -1,33 +1,11 @@
 ---
-description: >-
-  Get a list of stream Ids, with a label if it is present. label = false if not
-  there
+description: List inbound stream IDs and labels.
 ---
 
 # getStreamIDs
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+The reply contains a `streamIDs` object keyed by stream ID. An unlabeled stream can have a false label.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-|        |       |          |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "getStreamIDs": true,
-});
+```javascript
+iframe.contentWindow.postMessage({ getStreamIDs: true }, new URL(iframe.src).origin);
 ```

@@ -1,5 +1,5 @@
 ---
-description: Maximum packet size of audio
+description: Maximum duration of audio per packet
 ---
 
 # \&maxptime
@@ -12,7 +12,7 @@ Example: `&maxptime=60`
 
 | Value           | Description           |
 | --------------- | --------------------- |
-| (integer value) | max packet size in ms |
+| (integer value) | maximum duration per audio packet in ms |
 
 ## Details
 

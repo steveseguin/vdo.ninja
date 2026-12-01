@@ -1,35 +1,11 @@
 ---
-description: Disconnect and hangup all inbound streams.
+description: End the embedded VDO.Ninja session.
 ---
 
 # close
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Send `close: true` to hang up or `close: "reload"` to hang up and reload. The presence of the `close` key triggers the action, including when its value is false. The alias is `hangup`.
 
-## Aliases
-
-hangup
-
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-|        |       |          |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "close": true,
-});
+```javascript
+iframe.contentWindow.postMessage({ close: true }, new URL(iframe.src).origin);
 ```

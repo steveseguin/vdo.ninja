@@ -1,5 +1,5 @@
 ---
-description: Minimum packet size of audio
+description: Minimum duration of audio per packet
 ---
 
 # \&minptime
@@ -12,7 +12,7 @@ Example: `&minptime=20`
 
 | Value           | Description               |
 | --------------- | ------------------------- |
-| (integer value) | minimum audio packet size |
+| (integer value) | minimum duration per audio packet in ms |
 
 ## Details
 
@@ -20,7 +20,7 @@ Example: `&minptime=20`
 If you do not know what this is, you definitely don't want to touch it.
 {% endhint %}
 
-Minimum packet size of audio in ms. 10-ms is lowest that you can set in Chromium I think.
+Minimum duration of audio per packet in ms. 10-ms is lowest that you can set in Chromium I think.
 
 Optimized already, but it's available for experimentation and fun if desired.
 

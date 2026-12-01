@@ -11,5 +11,5 @@ boolean
 ### Example
 
 ```
-iframe.contentWindow.postMessage({ "sceneState": true });
+iframe.contentWindow.postMessage({ "sceneState": true }, new URL(iframe.src).origin);
 ```

@@ -22,19 +22,17 @@ Example: `&meshcast=video`
 
 ### Meshcast 2.0
 
-`&meshcast` now uses Meshcast 2.0 unless you give it a custom server address; use `&meshcast1` for the original Meshcast service. You can also use `&meshcast2` directly. This routes WHIP/WHEP through the new Meshcast 2.0 gateway and supports premium tokens or stream keys. If the token is invalid or out of slots, VDO.Ninja will fall back to the anonymous Meshcast 2.0 relay.
+`&meshcast` now uses Meshcast 2.0 unless you give it a custom server address; use `&meshcast1` for the original Meshcast service. You can also use `&meshcast2` directly. To publish anonymously, leave the value empty. To publish to a stream in your Meshcast account, use its Publish Key. If publishing fails, check the key and the account limits in Meshcast Studio.
 
 Example: `&meshcast2`
 
-Example: `&meshcast2=mc_...` or `&meshcast2=live_...`
+For an account camera feed, use `&meshcast2=YOUR_PUBLISH_KEY`. To publish a screen share as well, add `&meshcast2screen=SECOND_PUBLISH_KEY` using a separate stream. Keep these keys on the publishing side.
 
 Adding `&meshcast` to a guest or director link will trigger the service, causing the outbound audio/video stream to be transferred to a hosted server, which then distributes the stream to all the viewers. This adds a bit of latency to the stream and reduces the theoretical privacy, but it implies the guest/director does not need to encode and upload multiple videos, lowering CPU load and bandwidth usage.
 
 Viewers will automatically attempt to use the server-based feed over the peer-to-peer feed. Peer to peer is still used to send data though, and it can be optionally be used for sending audio p2p (lower latency).
 
 Meshcast lowers the sender's upload, not the viewer's download. In a room, each viewer still downloads every video it shows, at up to the Meshcast bitrate. To limit that, add [`&novideo`](../advanced-settings/video-parameters/and-novideo.md), [`&showonly=streamID1,streamID2`](../advanced-settings/video-parameters/novideo.md) or [`&broadcast`](../advanced-settings/view-parameters/broadcast.md) to the viewer's link; video that isn't allowed is never requested from the server. To give a whole room one combined picture, see [Let guests see your finished OBS scene](../guides/let-guests-see-your-obs-scene.md).
-
-Unlike the [`&broadcast`](../advanced-settings/view-parameters/broadcast.md) flag, which uses IFrames, this new server-side mode does not; it's more deeply integrated. Echo cancellation should work as a result.
 
 If publishing using `&meshcast`, I don't bother to show the viewer count, as it won't be accurate currently anyways; instead I just say you're broadcasting. I'll try to improve this in the future.
 
@@ -54,7 +52,7 @@ As a director you can also select the Meshcast server on the bottom left of the 
 ![](<../.gitbook/assets/image (2) (3) (1) (1).png>)\
 
 
-You can also specify the Meshcast server based on geographic timezone values using the [`&tz=300`](and-tz.md) parameter, where the value passed is the UTC timezone value in negative minutes. Eastern Europe I suppose would be a negative value, while North America would be a positive value. The [`&tz`](and-tz.md) will also use the closest TURN server to that timezone, if needed; just keep in mind that timezones are east/west accurate; not north/south accurate.
+Meshcast 2.0 uses the browser's timezone for automatic routing. With the original `&meshcast1` service, [`&tz=300`](and-tz.md) gives servers near UTC-5 a higher preference.
 
 Normally during peak-hours, around 7pm, the Internet in general can get slow, and Meshcast servers can occasionally become slow also as a result. Using a Meshcast server that's located in a different timezone, even if on the other side of the world, can sometimes avoid the bottlenecks in your local region, offering better results.
 

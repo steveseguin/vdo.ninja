@@ -29,11 +29,11 @@ If the director hears doubled audio locally but the stream or recording sounds c
 
 #### Guests using external speakers without headphones
 
-If guests cannot use headphones and are using external speakers (or a PA/monitor system), add [`&noheadphones`](../source-settings/noheadphones.md) to their guest links. This forces echo cancellation, noise suppression, auto gain control, voice isolation, and a noise gate all ON — even if other parameters would normally disable them.
+If guests cannot use headphones and are using external speakers (or a PA/monitor system), add [`&noheadphones`](../source-settings/noheadphones.md) to their guest links. This sets defaults for echo cancellation, noise suppression, and automatic gain. It also requests voice isolation and a noise gate when unset. Check the invite for explicit options such as `&aec=0` that override the defaults.
 
 For more aggressive control, add [`&noisegate=4`](../source-settings/noisegate.md) which ducks non-active speakers' microphones so only one person is really "hot" at a time. This is the most effective software-side fix for cascading echo in speaker-based setups. Tune sensitivity with [`&noisegatesettings`](../advanced-settings/audio-parameters/and-noisegatesettings.md).
 
-If using a director, add [`&mixminus`](../other-parameters.md#mix-minus-and-mixminus) to the director URL for N-1 audio routing (each guest hears everyone except themselves).
+If using a director, add [`&mixminus`](../other-parameters.md#enable-director-hosted-mix-minus) to the director URL for N-1 audio routing (each guest hears everyone except themselves).
 
 Physical setup also matters: keep speaker volume low, position mics close to mouths, point speakers away from mics, and prefer directional/dynamic microphones over wide-pickup condensers.
 

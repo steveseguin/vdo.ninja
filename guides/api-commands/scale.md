@@ -1,31 +1,11 @@
 ---
-description: API command reference for scale in VDO.Ninja including purpose syntax and usage examples.
+description: Set the requested video scale for inbound feeds.
 ---
 
 # scale
 
-General Option! ([`&push`](../../source-settings/push.md), [`&view`](../../advanced-settings/view-parameters/view.md), [`&scene`](../../advanced-settings/view-parameters/scene.md))
+Send a percentage and an optional target stream ID. Use `scale: false` to return to dynamic scaling.
 
-## Options
-
-| Value | Description |
-| ----- | ----------- |
-| true  |             |
-| false |             |
-
-## Modifiers
-
-| Action | Value | Required | Description |
-| ------ | ----- | -------- | ----------- |
-| UUID   |       | no       |             |
-|        |       |          |             |
-|        |       |          |             |
-
-### Example
-
-```
-
-iframe.contentWindow.postMessage({ 
-    "scene": true
-});
+```javascript
+iframe.contentWindow.postMessage({ scale: 50, target: "GuestCamera" }, new URL(iframe.src).origin);
 ```

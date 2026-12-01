@@ -1,5 +1,5 @@
 ---
-description: Set a video bitrate for a video; scene or view link; kbps. Lockable.
+description: Request an audio bitrate in kbps for incoming streams in a scene or view.
 ---
 
 # audiobitrate
@@ -17,5 +17,5 @@ number
 ### Example
 
 ```
-iframe.contentWindow.postMessage({ "audiobitrate": 3000, "lock": true });
+iframe.contentWindow.postMessage({ "audiobitrate": 128, "lock": true }, new URL(iframe.src).origin);
 ```

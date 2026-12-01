@@ -23,7 +23,7 @@ Links updates in the director's room from Version 22 onwards.
 
 ### Alternative using \&optimize=0&#x20;
 
-If using a normal manual scene, such as \&scene=3, you can add [\&optimize=0](and-solo.md#alternative-using-and-optimize-0) to the scene URL to enable a mode that is similar to \&solo. It's one of a few different ways to have permanent generic scene links that you can place specific guests into with varying stream IDs. There's also slots, however \&optimize=0 is tweaked for low CPU and network usage, at the cost of a slight added delay in adding a guest to the scene
+If using a normal manual scene, such as \&scene=3, you can add [\&optimize=0](../video-bitrate-parameters/optimize.md) to the scene URL to enable a mode that is similar to \&solo. It's one of a few different ways to have permanent generic scene links that you can place specific guests into with varying stream IDs. There's also slots, however \&optimize=0 is tweaked for low CPU and network usage, at the cost of a slight added delay in adding a guest to the scene
 
 ## Related
 

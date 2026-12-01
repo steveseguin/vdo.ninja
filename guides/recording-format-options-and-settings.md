@@ -307,7 +307,7 @@ The screen recorder has its own codec selector UI, unlike the main VDO.Ninja rec
 
 ***
 
-## Native iOS/Android App Recording
+## Native iOS/Android App Recording <a href="#native-iosandroid-app-recording" id="native-iosandroid-app-recording"></a>
 
 In the [VDO.Ninja Android or iOS app](../steves-helper-apps/native-mobile-app.md#recording), enable **Local Recording** to save video to the device while publishing, or use the live recording controls. Microphone-only mode does not offer this video recorder. Play back a saved sample before relying on it for an event.
 
