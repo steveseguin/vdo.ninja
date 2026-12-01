@@ -44,7 +44,7 @@ Use a friendly label for the person, but a hard-to-guess stream ID for the URL. 
 | One regular guest should always feed the same OBS source | Set [`&push=STREAMID`](../source-settings/push.md) on their guest link and use `&view=STREAMID` in OBS |
 | You want VDO.Ninja to remember a generated ID for that browser | Use [`&permaid`](../advanced-settings/setup-parameters/and-permaid.md) on the guest link |
 | You want one OBS source per position, not per person | Use [`&slotmode`](../advanced-settings/director-parameters/and-slotmode.md), [`&slot=N`](../advanced-settings/settings-parameters/and-slot.md), and [`&viewslot=N`](../advanced-settings/mixer-scene-parameters/and-viewslot.md) |
-| You manually add guests to scenes and want that to recover after reconnects | Add [`&scenerestore`](../advanced-settings/mixer-scene-parameters/and-scenerestore.md) to the director link |
+| Keep manual guest scene selections through a director refresh or guest reconnect | Add [`&scenerestore`](../advanced-settings/mixer-scene-parameters/and-scenerestore.md) to the main director link before assigning guests |
 | You sent an invite already and want to change where it points | Use a managed short link, such as [invite.cam](../steves-helper-apps/invite-link-generators.md) or another URL shortener |
 | You want a lobby, sign-in, waiting list, and reusable host room | Use [app.invite.cam](../steves-helper-apps/app-invite-cam.md) |
 | You need sign-in before a VDO.Ninja room is used | Use [SSO and signed-in access](sso-and-signed-in-access.md), such as `&auth` or `&requireauth` |
@@ -157,13 +157,7 @@ The OBS source follows whatever the director has assigned to slot 1. If the gues
 https://vdo.ninja/?director=MyShow&scenerestore
 ```
 
-It helps when you manually add a guest to a scene and that guest disconnects briefly. If the guest reconnects soon enough with the matching restore identity, the director can restore their previous scene selection.
-
-This is not a permanent cloud scene store. It uses a temporary local restore lease, currently around 15 minutes after the last relevant scene action. It also does not bypass room security, queue, approval, or SSO.
-
-{% hint style="info" %}
-If you are searching for `scenestore`, `scene store`, or "store scene", the current VDO.Ninja option is named `&scenerestore`.
-{% endhint %}
+Use this link before adding guests to scenes. If you refresh the control room in the same browser profile, the main director can reapply the selections and restore the button highlights. For a guest reconnect, have the guest rejoin with the same stream ID and browser profile. Saved selections expire 15 minutes after their last renewal.
 
 ## Managed invite links and short links
 

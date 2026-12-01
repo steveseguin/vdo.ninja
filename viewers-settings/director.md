@@ -1,5 +1,5 @@
 ---
-description: Enters a room as the director, instead of a guest and have full control
+description: Open the director's control room to manage guests and scenes.
 ---
 
 # \&director
@@ -23,10 +23,10 @@ Directors have powers over some aspects of those in a group room and its scenes.
 <figure><img src="../.gitbook/assets/image (153).png" alt=""><figcaption></figcaption></figure>
 
 {% hint style="warning" %}
-**First** director **to join** a room **claims the room**. There can be ONLY ONE! (1)
+In a standard room, the first director to claim the room becomes the main director. Opening another director link does not grant control of an already claimed room.
 {% endhint %}
 
-In the newer versions there is an option to have multiple directors aka [`&codirector`](../director-settings/codirector.md).
+To let another operator manage guests and scenes, enable [co-director access](../director-settings/codirector.md).
 
 ## Related
 

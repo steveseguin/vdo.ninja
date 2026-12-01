@@ -1,10 +1,10 @@
 ---
-description: Can be used to change the pre-load target bitrate for scenes
+description: Set the initial video bitrate for a publishing guest when a connection starts hidden.
 ---
 
 # \&preloadbitrate
 
-Viewer-Side Option! ([`&scene`](../advanced-settings/view-parameters/scene.md))
+Sender-side option. Add it to the [publishing guest's link](../source-settings/push.md).
 
 ## Options
 
@@ -13,18 +13,14 @@ Example: `&preloadbitrate=500`
 | Value           | Description                                    |
 | --------------- | ---------------------------------------------- |
 | (integer value) | specified video bitrate in kbps                |
-| `0`             | disables preloading the scene                  |
+| `0`             | disables the initial video preload             |
 | `-1`            | allows for unlocked bitrates during preloading |
 
 ## Details
 
-The `&preloadbitrate` flag can be used to change the pre-load target bitrate for scenes. You can set this higher or lower, or set to 0 to disable pre-loading all together. I'd strongly _avoid_ setting this to 0, as it can cause the video to stall out all together.
+When a new connection initially requests zero video bitrate, the publisher uses this rate during the [ramp-up period](and-rampuptime.md). The default is 1500 kbps for the first six seconds. For example, `&preloadbitrate=500` on the guest link lowers that initial target to 500 kbps.
 
-Videos not yet added to [`&scene=1`](../advanced-settings/view-parameters/scene.md) will have the audio bitrate drop to 16-kbps. Scene 1 has always been special, as the video pre-loads there, so the quality ramps up immediately and guests appear immediately. Other scenes (>1) or custom scenes will need to ramp up from 0 bitrate, which can take some time to load and ramp up, but this is needed - can't have every scene pre-loaded else things get overloaded.
-
-You can override all this logic I'm using for pre-loading bitrates of videos in scenes now with `&preloadbitrate=500` or whatever, where the value is in kbps.\
-`0` disables preloading the scene.\
-`-1` allows for unlocked bitrates during preloading.
+To set the ongoing video bitrate for hidden guests in one manual scene, use [`&hiddenscenebitrate`](and-hiddenscenebitrate.md) on the scene link.
 
 ## Related
 

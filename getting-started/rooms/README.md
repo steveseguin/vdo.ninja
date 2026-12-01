@@ -72,7 +72,7 @@ Meshcast can reduce the guest's upload load by having a server distribute their 
 
 ## Isolated Solo links for each Room Guest <a href="#h.208l8vmog36i" id="h.208l8vmog36i"></a>
 
-When you create a room, the guest's feeds will show up in the director’s room. While multiple people can join the director’s room, only the first director to join has the ability to issue commands. Any one in the director room can access the isolated solo streams for each guest though.
+Each guest's feed appears in the director's room with a solo link. In a standard room, other people with the director URL can view those feeds. To let a second operator control guests and scenes, give them [co-director access](../../director-settings/codirector.md).
 
 Appended to the bottom of the video control box for each guest video is a SOLO LINK button and a link. You can copy the link with either the button or the link, or you can just drag the link (on Windows) into OBS. This gives you an independent window of that guest’s stream, at high quality.
 

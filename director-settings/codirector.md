@@ -35,16 +35,9 @@ https://vdo.ninja/?director=MYROOMNAME&codirector=DirectorPWD123
 
 Any other director using the same room name and matching co-director password can join as a co-director.
 
-The first valid director in the room remains the main director. Co-directors inherit most director tools, but the main director remains authoritative and cannot be removed or controlled in the same way as other guests.
+An approved co-director can add guests to scenes and remove them. The main director retains control of co-director permissions.
 
-## Current behavior
-
-* Co-directors can share most director controls
-* The main director remains the authority
-* Some controls remain restricted to avoid conflicts with the main director
-* Queue and held-guest state is synced from the main director over the normal shared-state path
-
-That last point matters for `&queue`: late-joining co-directors should still see the current "Activate Guest" controls for held guests, and activating a guest from a co-director routes through the normal director activation flow.
+Co-directors can see held guests in the control room. Their **Activate Guest** action goes through the main director and requires **Allow co-directors to transfer guests**, which is on by default. If it is off, the main director must activate the guest.
 
 ## Optional room-settings workflow
 

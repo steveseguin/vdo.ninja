@@ -1,5 +1,5 @@
 ---
-description: Restores a guest's selected scene assignments after reconnecting
+description: Restore manual guest scene selections after a director refresh or guest reconnect.
 ---
 
 # \&scenerestore
@@ -8,23 +8,18 @@ Director Option! ([`&director`](../../viewers-settings/director.md), [`&room`](.
 
 ## Details
 
-Add `&scenerestore` to the director URL to let the main director restore a guest's manual scene assignment after that guest disconnects and rejoins.
-
-Example:
+Open the main director link with `&scenerestore` **before adding guests to scenes**.
 
 ```
 https://vdo.ninja/?director=ROOMNAME&scenerestore
 ```
 
-This is useful when guests are manually assigned to scene outputs such as `&scene=1`, `&scene=2`, or `&scene=3`, and a guest drops because of a poor connection.
+Add the guest to a scene as usual. The main director's browser saves the selection for that room. The guest's browser supplies an identifier so the director can recognize the returning feed. Only the director link needs the option.
 
-When enabled, the main director creates a temporary restore lease when a guest is placed into a scene. If that guest reconnects with the matching restore token while the lease is still active, the director can reapply the previous scene selection.
+* **If you refresh the director tab**, use the same link and browser profile. Once you regain main director control and reconnect to the guest, VDO.Ninja reapplies the saved selection and highlights the scene button again. Without this option, an open scene can keep showing the guest while the refreshed director page shows the button as unselected.
+* **If the guest disconnects**, have them rejoin the same room with the same stream ID and browser profile. A returning guest who is in the queue must be activated before the saved selection is reapplied. If the guest shares a screen alongside their camera, re-add the separate screen-share tile manually if needed.
 
-The lease auto-renews while the guest remains connected, so long-running sessions continue to be restorable. After a disconnect, or after the last scene action for that guest, the lease expires after 15 minutes. If the director hangs up, disconnects, or otherwise revokes the guest, the lease expires immediately.
-
-`&scenerestore` is opt-in. It does not bypass room authentication, director approval, queue/hold modes, or the normal director trust checks.
-
-This option is sometimes mistaken for `&scenestore` or "scene store". The current parameter name is `&scenerestore`. It is a reconnect helper for scene assignments, not a permanent cloud scene database.
+Saved selections expire 15 minutes after their last renewal. The main director renews them while the guest remains connected and assigned. Removing a guest from a scene clears that selection. Using the main director's **Hangup** control for that guest or denying the guest at the approval prompt clears their saved selections.
 
 ## Related
 

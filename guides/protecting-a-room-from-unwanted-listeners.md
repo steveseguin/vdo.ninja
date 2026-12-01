@@ -8,6 +8,8 @@ No "one director only" setting stops someone listening through other links. Prot
 
 A normal room's director URL isn't tied to an account. Anyone who knows the room name, and its password if set, can build director or scene links. They don't get the active main director's controls, but they can view.
 
+A browser connected to a scene can receive guest assignments and control status for other scenes in the room. Share raw scene links with trusted operators. For an audience that should see only the finished program, share the broadcast from OBS.
+
 | Option | Helps with | Important limit |
 | --- | --- | --- |
 | Transfer trusted guests to a new, random room | Moving the show without new invitations | Both rooms need the same password; the destination isn't truly secret |
