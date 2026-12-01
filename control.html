@@ -1603,6 +1603,14 @@
 					return sendTargetAction(camera, "getCameraOperatorSettings");
 				}
 
+				function scheduleSettingsRequest(camera, delay, retries) {
+					clearTimeout(camera.connectionTimer);
+					camera.connectionTimer = setTimeout(function () {
+						requestSettings(camera);
+						if (retries > 0) scheduleSettingsRequest(camera, 2000, retries - 1);
+					}, delay);
+				}
+
 				function setCameraBitrate(camera, bitrate) {
 					if (!camera) return;
 					postToCamera(camera, {
@@ -1824,7 +1832,7 @@
 					return true;
 				}
 
-				function addSelectControl(container, camera, key, options, current) {
+				function addSelectControl(container, camera, key, options, current, booleanSwitch) {
 					if (!options || !options.length) return false;
 					var row = document.createElement("div");
 					row.className = "control-row";
@@ -1832,15 +1840,26 @@
 					label.className = "field-label";
 					label.textContent = friendlyName(key);
 					var select = document.createElement("select");
+					if (current == null && (options.indexOf(true) !== -1 || options.indexOf(false) !== -1)) {
+						var unknown = new Option("Unknown", "", true, true);
+						unknown.disabled = true;
+						select.add(unknown);
+					}
 					for (var i = 0; i < options.length; i++) {
 						var option = document.createElement("option");
 						option.value = options[i];
 						option.textContent = friendlyName(String(options[i]));
+						if (options[i] === true) option.textContent = "On";
+						if (options[i] === false) option.textContent = "Off";
 						if (String(options[i]) === String(current)) option.selected = true;
 						select.appendChild(option);
 					}
 					select.addEventListener("change", function () {
-						sendConstraint(camera, key, select.value, true, true);
+						if (booleanSwitch) {
+							sendConstraint(camera, key, select.value === "true", false, true);
+						} else {
+							sendConstraint(camera, key, select.value, true, true);
+						}
 					});
 					label.appendChild(select);
 					row.appendChild(label);
@@ -1849,6 +1868,7 @@
 				}
 
 				function addBooleanControl(container, camera, key, current) {
+					if (current == null) return addSelectControl(container, camera, key, [false, true], current, true);
 					var row = document.createElement("div");
 					row.className = "control-row switch-line";
 					var label = document.createElement("span");
@@ -2262,6 +2282,10 @@
 					transform.body.appendChild(transformGrid);
 					panel.appendChild(transform);
 
+					renderCameraOperations(panel, camera);
+				}
+
+				function renderCameraOperations(panel, camera) {
 					var recovery = createSection("Operations", "Recovery and setup");
 					var recoveryGrid = document.createElement("div");
 					recoveryGrid.className = "button-grid";
@@ -2271,6 +2295,7 @@
 						["Copy sender link", "copy"],
 						["Remove camera", "remove"]
 					].forEach(function (spec) {
+						if (!camera.settings && spec[1] !== "copy" && spec[1] !== "remove") return;
 						var button = document.createElement("button");
 						button.type = "button";
 						button.textContent = spec[0];
@@ -2332,8 +2357,10 @@
 							var empty = document.createElement("div");
 							empty.className = "panel-empty";
 							empty.textContent = camera.status === "online" ? "Requesting supported controls…" : "Detailed controls load when the sender connects.";
+							if (camera.status === "error") empty.textContent = "Authorization required";
 							panels[key].appendChild(empty);
 						});
+						renderCameraOperations(panels.device, camera);
 						return;
 					}
 
@@ -2356,6 +2383,7 @@
 				}
 
 				function scheduleRender(camera) {
+					if (camera.key !== state.activeKey) return;
 					clearTimeout(state.renderTimer);
 					var delay = Math.max(0, state.userEditingUntil - Date.now());
 					state.renderTimer = setTimeout(function () {
@@ -2369,14 +2397,32 @@
 					if (!camera) return;
 					var data = event.data;
 
-					if (data.action === "new-stream-added" || data.action === "new-video-track-added" || data.remoteStats) {
+					var viewConnection = data.action === "view-connection";
+					if (viewConnection && data.streamID && data.streamID !== camera.id) return;
+					if (viewConnection && data.value === false) {
 						clearTimeout(camera.connectionTimer);
+						camera.settings = null;
+						camera.status = "waiting";
+						updateCameraStatus(camera);
+						if (camera.key === state.activeKey) renderControls(camera);
+						return;
+					}
+
+					// The media track can arrive before the viewer can send camera requests.
+					var channelOpen = viewConnection && data.value === true;
+					if (channelOpen || data.action === "new-stream-added" || data.action === "new-video-track-added" || data.remoteStats) {
+						if (!channelOpen) setCameraBitrate(camera, camera.key === state.activeKey ? state.activeBitrate : state.backgroundBitrate);
+						if (camera.status === "error" && !camera.settings) return;
+						var wasOnline = camera.status === "online";
 						camera.status = "online";
 						updateCameraStatus(camera);
-						setCameraBitrate(camera, camera.key === state.activeKey ? state.activeBitrate : state.backgroundBitrate);
-						setTimeout(function () {
-							requestSettings(camera);
-						}, 180);
+						if (channelOpen) {
+							if (!camera.settings) scheduleSettingsRequest(camera, 0, 2);
+						} else if (camera.settings) {
+							scheduleSettingsRequest(camera, 180, 0);
+						} else if (!wasOnline) {
+							scheduleSettingsRequest(camera, 180, 2);
+						}
 					}
 
 					if (data.action === "camera-operator-settings") {
@@ -2397,7 +2443,18 @@
 					}
 
 					if (data.action === "camera-operator-rejected") {
+						if (data.value === "constraint") {
+							scheduleRender(camera);
+							requestSettings(camera);
+							showToast("The camera rejected that setting.", true);
+							return;
+						}
 						camera.status = "error";
+						if (data.value === "settings") {
+							clearTimeout(camera.connectionTimer);
+							camera.settings = null;
+							scheduleRender(camera);
+						}
 						updateCameraStatus(camera);
 						showToast("Remote control was rejected. Check the matching &remote token.", true);
 						setFooter("Authorization failed for " + camera.label + ".");

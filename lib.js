@@ -13694,12 +13694,12 @@ function applyEffects(track) {
 
 	function getSafeEffectsCanvasTrack() {
 		try {
+			var canvasTracks = session.canvas.captureStream().getVideoTracks();
 			session.canvasCtx.filter = "none";
 			session.canvasCtx.globalCompositeOperation = "copy";
 			session.canvasCtx.fillStyle = "black";
 			session.canvasCtx.fillRect(0, 0, session.canvas.width, session.canvas.height);
 			session.canvasCtx.globalCompositeOperation = "source-over";
-			var canvasTracks = session.canvas.captureStream().getVideoTracks();
 			if (canvasTracks && canvasTracks[0]) {
 				canvasTracks[0].vdoEffectsCanvas = session.canvas;
 				return canvasTracks[0];
@@ -13713,9 +13713,9 @@ function applyEffects(track) {
 			blankCanvas.width = session.canvas.width;
 			blankCanvas.height = session.canvas.height;
 			var blankContext = blankCanvas.getContext("2d");
+			var blankTrack = blankCanvas.captureStream().getVideoTracks()[0];
 			blankContext.fillStyle = "black";
 			blankContext.fillRect(0, 0, blankCanvas.width, blankCanvas.height);
-			var blankTrack = blankCanvas.captureStream().getVideoTracks()[0];
 			if (blankTrack) {
 				blankTrack.vdoEffectsCanvas = blankCanvas;
 				return blankTrack;
@@ -13862,7 +13862,8 @@ function applyEffects(track) {
 		} else {
 			if (TFLITELOADFAILED) return getSafeEffectsCanvasTrack();
 			TFLiteWorker();
-			if (TFLITELOADFAILED) return getSafeEffectsCanvasTrack();
+			// The fallback paints this canvas once it has a segmented frame.
+			if (session.videoMuted || session.effect == "3" || TFLITELOADFAILED) return getSafeEffectsCanvasTrack();
 		}
 	} else if (session.effect == "6") {
 		setupCanvas();
@@ -14414,6 +14415,10 @@ function initEffectsImage() {
 var LaunchTFWorkerCallback = false;
 function isSegmentationEffectActive() {
 	return session.effect == "3" || session.effect == "4" || session.effect == "5" || session.effect == "16";
+}
+
+function keepSegmentationOnMute() {
+	return isSegmentationEffectActive() && !(session.avatar && session.avatar.ready);
 }
 
 function stopOwnedSegmentationOscillator(state) {
@@ -42882,14 +42887,11 @@ async function grabVideo(quality = 0, eleName = "previewWebcam", selector = "sel
 					max: 30
 				};
 			}
-		} else if (
-			videoSelect.options[videoSelect.selectedIndex] &&
-			(videoSelect.options[videoSelect.selectedIndex].text.toLowerCase().includes("ndi video") ||
-			videoSelect.options[videoSelect.selectedIndex].text.toLowerCase().startsWith("ndi "))
-		) {
-
-			// NDI does not like "EXACT"
-			constraints.video.deviceId = videoSelect.value; // NDI is fucked up
+		} else if (videoSelect.options[videoSelect.selectedIndex] && videoSelect.options[videoSelect.selectedIndex].text.includes("NDI Video")) {
+			// Legacy "NDI Video" cameras can fail to open with an exact device ID.
+			// Do not use the broader NDI name check from mirroring here. With a preferred ID,
+			// Chrome can open output 1 when the user selects "NDI Webcam Video 2".
+			constraints.video.deviceId = videoSelect.value;
 		} else {
 			constraints.video.deviceId = {
 				exact: videoSelect.value
@@ -43509,7 +43511,7 @@ function updateRenderOutpipe() {
 	if (session.streamSrc) {
 		var tracks = session.streamSrc.getVideoTracks();
 
-		if (!tracks.length || session.videoMuted) {
+		if (!tracks.length || (session.videoMuted && !keepSegmentationOnMute())) {
 			tracks = setAvatarImage(tracks);
 			if (tracks.length) {
 				if (tracks.length && !session.cleanOutput && !session.cleanish) {
@@ -43535,6 +43537,10 @@ function updateRenderOutpipe() {
 				getById("mutevideobutton").classList.add("hidden");
 			}
 		} else if (tracks.length) {
+			if (session.avatar && session.avatar.timer) {
+				clearInterval(session.avatar.timer);
+				session.avatar.timer = null;
+			}
 			applyMirror(session.mirrorExclude || session.screenShareState);
 			tracks.forEach(function (track) {
 				track = applyEffects(track); // updates with the correct track session.streamSrc
@@ -52266,6 +52272,29 @@ function drawAudioCompressorHistory(canvas, levels, now) {
 	ctx.stroke();
 }
 
+function addDirectorConstraintOptions(input, values, current) {
+	var hasBoolean = false;
+	for (var i = 0; i < values.length; i++) {
+		var value = values[i];
+		var label = value;
+		if (typeof value === "boolean") {
+			label = value ? "On" : "Off";
+			hasBoolean = true;
+		}
+		var option = new Option(label, value);
+		input.add(option);
+		if (current != null && (value == current || option.value === String(current))) {
+			option.selected = true;
+		}
+	}
+	if (current == null && hasBoolean) {
+		var unknown = new Option("Unknown", "", false, true);
+		unknown.disabled = true;
+		miniTranslate(unknown, "unknown", "Unknown");
+		input.add(unknown, 0);
+	}
+}
+
 function updateDirectorsAudio(dataN, UUID) {
 	var compressorModal = document.getElementById("audioCompressorModal");
 	if (compressorModal && compressorModal.dataset.UUID === UUID) {
@@ -52893,37 +52922,10 @@ function updateDirectorsAudio(dataN, UUID) {
 					label.innerText = capitalizeFirstLetter(i).replace(/([a-z])([A-Z])/g, "$1 $2") + ":";
 					label.style = "display:inline-block; padding:0;";
 					var input = document.createElement("select");
-					var c = document.createElement("option");
-
 					if (data.audioConstraints[i].length > 1) {
-						for (var opts in data.audioConstraints[i]) {
-							log(opts);
-							if (data.audioConstraints[i][opts] === false) {
-								var opt = new Option("Off", data.audioConstraints[i][opts]);
-							} else if (data.audioConstraints[i][opts] === true) {
-								var opt = new Option("On", data.audioConstraints[i][opts]);
-							} else {
-								var opt = new Option(data.audioConstraints[i][opts], data.audioConstraints[i][opts]);
-							}
-							input.options.add(opt);
-							if (i in data.currentAudioConstraints) {
-								if (data.audioConstraints[i][opts] == data.currentAudioConstraints[i]) {
-									opt.selected = "true";
-								}
-							}
-						}
-					} else if (i.toLowerCase() == "torch") {
-						var opt = new Option("Off", false);
-						input.options.add(opt);
-						opt = new Option("On", true);
-						input.options.add(opt);
-						try {
-							if (i in data.currentAudioConstraints) {
-								if (data.audioConstraints[i]["torch"] == true) {
-									opt.selected = "true";
-								}
-							}
-						} catch (e) { }
+						addDirectorConstraintOptions(input, data.audioConstraints[i], data.currentAudioConstraints && data.currentAudioConstraints[i]);
+					} else if (i.toLowerCase() === "torch") {
+						addDirectorConstraintOptions(input, [false, true], data.currentAudioConstraints && data.currentAudioConstraints[i]);
 					} else {
 						continue;
 					}
@@ -52956,18 +52958,7 @@ function updateDirectorsAudio(dataN, UUID) {
 					label.dataset.keyname = i;
 					label.dataset.track = n;
 					var input = document.createElement("select");
-					var c = document.createElement("option");
-
-					var opt = new Option("Off", false);
-					input.options.add(opt);
-					opt = new Option("On", true);
-					input.options.add(opt);
-
-					try {
-						if (data.audioConstraints[i] === true) {
-							opt.selected = "true";
-						}
-					} catch (e) { }
+					addDirectorConstraintOptions(input, [false, true], data.currentAudioConstraints && data.currentAudioConstraints[i]);
 
 					input.dataset.deviceId = data.deviceId;
 					input.id = "constraints_" + i + "_" + n + "_" + UUID;
@@ -53155,6 +53146,7 @@ function appendDirectorVideoEffectControls(container, effects, UUID) {
 
 function updateDirectorsVideo(data, UUID) {
 	var videoEle = document.createElement("div");
+	var modeSelects = [];
 	if (data.trackLabel) {
 		var label = document.createElement("label");
 		label.innerText = data.trackLabel;
@@ -53169,12 +53161,9 @@ function updateDirectorsVideo(data, UUID) {
 			log(i);
 			log(data.cameraConstraints[i]);
 
-			if (i === "focusMode") {
-				continue; // I'll handle this with FocusDistance instead
-			} else if (i === "whiteBalanceMode") {
-				continue; // I'll handle this elsewhere
-			} else if (i === "exposureMode") {
-				continue; // I'll handle this elsewhere
+			const isCameraMode = i === "focusMode" || i === "whiteBalanceMode" || i === "exposureMode";
+			if (isCameraMode && !Array.isArray(data.cameraConstraints[i])) {
+				continue;
 			}
 
 			if (typeof data.cameraConstraints[i] === "object" && data.cameraConstraints[i] !== null && "max" in data.cameraConstraints[i] && "min" in data.cameraConstraints[i]) {
@@ -53422,37 +53411,10 @@ function updateDirectorsVideo(data, UUID) {
 				label.dataset.keyname = i;
 				label.dataset.UUID = UUID;
 				var input = document.createElement("select");
-				var c = document.createElement("option");
-
 				if (data.cameraConstraints[i].length > 1) {
-					for (var opts in data.cameraConstraints[i]) {
-						log(opts);
-						if (data.cameraConstraints[i][opts] === false) {
-							var opt = new Option("Off", data.cameraConstraints[i][opts]);
-						} else if (data.cameraConstraints[i][opts] === true) {
-							var opt = new Option("On", data.cameraConstraints[i][opts]);
-						} else {
-							var opt = new Option(data.cameraConstraints[i][opts], data.cameraConstraints[i][opts]);
-						}
-						input.options.add(opt);
-						if (i in data.currentCameraConstraints) {
-							if (data.cameraConstraints[i][opts] == data.currentCameraConstraints[i]) {
-								opt.selected = "true";
-							}
-						}
-					}
-				} else if (i.toLowerCase() == "torch") {
-					var opt = new Option("Off", false);
-					input.options.add(opt);
-					opt = new Option("On", true);
-					input.options.add(opt);
-					try {
-						if (i in data.currentCameraConstraints) {
-							if (data.cameraConstraints[i]["torch"] == true) {
-								opt.selected = "true";
-							}
-						}
-					} catch (e) { }
+					addDirectorConstraintOptions(input, data.cameraConstraints[i], data.currentCameraConstraints && data.currentCameraConstraints[i]);
+				} else if (i.toLowerCase() === "torch") {
+					addDirectorConstraintOptions(input, [false, true], data.currentCameraConstraints && data.currentCameraConstraints[i]);
 				} else {
 					continue;
 				}
@@ -53468,16 +53430,16 @@ function updateDirectorsVideo(data, UUID) {
 					this.dataset.chosen = this.value;
 					//getById("label_"+e.target.dataset.keyname+ "_" + e.target.dataset.UUID).innerText =e.target.dataset.keyname+": "+e.target.value;
 					//updateVideoConstraints(e.target.dataset.keyname, e.target.value);
-					if (CtrlPressed) {
-						requestVideoHack(e.target.dataset.keyname, e.target.value, e.target.dataset.UUID, true);
-					} else {
-						requestVideoHack(e.target.dataset.keyname, e.target.value, e.target.dataset.UUID, false);
-					}
+					requestVideoHack(e.target.dataset.keyname, e.target.value, e.target.dataset.UUID, isCameraMode || !!CtrlPressed);
 					log(e.target.dataset.keyname, e.target.value);
 				};
-				videoEle.appendChild(div);
 				div.appendChild(label);
 				div.appendChild(input);
+				if (isCameraMode) {
+					modeSelects.push(input);
+				} else {
+					videoEle.appendChild(div);
+				}
 			} else if (typeof data.cameraConstraints[i] === "boolean") {
 				var div = document.createElement("div");
 				var label = document.createElement("label");
@@ -53489,18 +53451,7 @@ function updateDirectorsVideo(data, UUID) {
 				label.dataset.keyname = i;
 				label.dataset.UUID = UUID;
 				var input = document.createElement("select");
-				var c = document.createElement("option");
-
-				var opt = new Option("Off", false);
-				input.options.add(opt);
-				opt = new Option("On", true);
-				input.options.add(opt);
-
-				try {
-					if (data.audioConstraints[i] === true) {
-						opt.selected = "true";
-					}
-				} catch (e) { }
+				addDirectorConstraintOptions(input, [false, true], data.currentCameraConstraints && data.currentCameraConstraints[i]);
 
 				input.id = "constraints_" + i + "_" + UUID;
 				input.className = "constraintCameraInput";
@@ -53526,6 +53477,12 @@ function updateDirectorsVideo(data, UUID) {
 			}
 		} catch (e) {
 			errorlog(e);
+		}
+	}
+	// Show a standalone mode only when its slider didn't supply an Auto checkbox.
+	for (var modeSelect of modeSelects) {
+		if (!videoEle.querySelector('input[type="checkbox"][data-keyname="' + modeSelect.dataset.keyname + '"]')) {
+			videoEle.appendChild(modeSelect.parentNode);
 		}
 	}
 	appendDirectorVideoEffectControls(videoEle, data.videoEffects, UUID);
@@ -63247,14 +63204,17 @@ async function recordLocalVideo(action = null, configureRecording = false, remot
 			recorder.segmentDone = Promise.resolve(recorder.captureDone).then(function () {
 				return recorder.dataQueue;
 			}).then(async function () {
-				// Begin the next capture before a large Blob/download is finalized.
-				// The old writer is retained here; subsequent data goes to the new one.
-				if (nextSegment && !recorder.closing) {
-					await recorder.setupWriter();
-					if (!recorder.closing) recorder.startCapture();
+				try {
+					// Begin the next capture before a large Blob/download is finalized.
+					if (nextSegment && !recorder.closing) {
+						await recorder.setupWriter();
+						if (!recorder.closing) recorder.startCapture();
+					}
+				} finally {
+					// Finalize the completed segment even if the next one fails to start.
+					await writer.close();
+					await pipe;
 				}
-				await writer.close();
-				await pipe;
 			});
 			return recorder.segmentDone;
 		};
@@ -67535,7 +67495,7 @@ function recordLongpipeRecoverableError(event) {
 function clearLongpipeMonitoring(pipeline) {
 	if (!pipeline) return;
 	if (pipeline.vdoStartupTimer) {
-		clearTimeout(pipeline.vdoStartupTimer);
+		clearInterval(pipeline.vdoStartupTimer);
 		pipeline.vdoStartupTimer = false;
 	}
 	if (pipeline.vdoHealthTimer) {
@@ -67640,11 +67600,22 @@ function armLongpipePipeline(pipeline) {
 	try {
 		outputTrack.addEventListener("ended", pipeline.vdoTrackEndedHandler);
 	} catch (e) {}
-	pipeline.vdoStartupTimer = setTimeout(function () {
-		if (session.longpipe === pipeline && !pipeline.readyForPublish) {
+	// Count only intervals where the source could deliver its first frame.
+	var startupRemaining = LONGPIPE_STARTUP_TIMEOUT_MS;
+	var wasFlowing = longpipeSourceCanFlow();
+	pipeline.vdoStartupTimer = setInterval(function () {
+		if (session.longpipe !== pipeline || pipeline.readyForPublish) return;
+		var flowing = longpipeSourceCanFlow();
+		if (flowing && wasFlowing) {
+			startupRemaining -= LONGPIPE_HEALTH_INTERVAL_MS;
+		} else {
+			startupRemaining = LONGPIPE_STARTUP_TIMEOUT_MS;
+		}
+		wasFlowing = flowing;
+		if (startupRemaining <= 0) {
 			disableLongpipe(createLongpipeError("LongPipe startup timed out", "command-timeout", "worker"));
 		}
-	}, LONGPIPE_STARTUP_TIMEOUT_MS);
+	}, LONGPIPE_HEALTH_INTERVAL_MS);
 	if (!pipeline.ready || typeof pipeline.ready.then !== "function") {
 		throw createLongpipeError("LongPipe did not provide a readiness promise", "bootstrap-failed", "worker");
 	}
@@ -67653,7 +67624,7 @@ function armLongpipePipeline(pipeline) {
 	Promise.resolve(pipeline.ready).then(function () {
 		if (session.longpipe !== pipeline) return;
 		if (pipeline.vdoStartupTimer) {
-			clearTimeout(pipeline.vdoStartupTimer);
+			clearInterval(pipeline.vdoStartupTimer);
 			pipeline.vdoStartupTimer = false;
 		}
 		pipeline.readyForPublish = true;
@@ -67807,7 +67778,7 @@ function clearLongpipeRecordingBridge() {
 
 function startLongpipeRecordingBridge() {
 	var preview = session.videoElement;
-	if (!preview || !preview.recording || !preview.srcObject || session.videoMuted || session.longpipe) return false;
+	if (!preview || !preview.recording || !preview.srcObject || session.longpipe) return false;
 	var recordedTrack = preview.srcObject.getVideoTracks()[0];
 	var sourceTrack = session.streamSrc && session.streamSrc.getVideoTracks()[0];
 	var canvas = recordedTrack && (recordedTrack.canvas || recordedTrack.vdoEffectsCanvas);
@@ -67880,7 +67851,7 @@ async function loadLongpipe() {
 			return;
 		}
 		updateLongpipeStats("loaded");
-		if (longpipeHandlesEffect(session.effect) && !session.videoMuted && !startLongpipeRecordingBridge()) {
+		if (longpipeHandlesEffect(session.effect) && (!session.videoMuted || keepSegmentationOnMute()) && !startLongpipeRecordingBridge()) {
 			updateRenderOutpipe();
 		}
 		return EffectsPipeline;
@@ -70766,8 +70737,12 @@ async function whipOutScreen() {
 
 function whipClient() {
 	// publish to whip.vdo.ninja with obs, to use.  experimental
-	if (!session.whipView) {
-		return;
+	var relayKey = session.whipView;
+	var localStreamID = relayKey;
+	if (!isValidStreamID(relayKey)) {
+		// Hyphens are allowed in relay keys. Keep a separate ID for this viewer.
+		if (typeof relayKey !== "string" || relayKey.indexOf("-") === -1 || /[^A-Za-z0-9_:-]/.test(relayKey)) return;
+		localStreamID = session.generateStreamID(16);
 	}
 	warnlog("WHIP Client started");
 
@@ -70888,7 +70863,7 @@ function whipClient() {
 			failedCount = 0;
 			try {
 				var settings = {};
-				socket.send(JSON.stringify({ join: session.whipView }));
+				socket.send(JSON.stringify({ join: relayKey }));
 			} catch (e) {
 				connecting = setTimeout(function () {
 					connect();
@@ -70900,6 +70875,8 @@ function whipClient() {
 			if (event.data) {
 				var data = JSON.parse(event.data);
 
+				if (!data || data.streamID !== relayKey) return;
+				data.streamID = localStreamID;
 				if (!validateIncomingStreamIDs(data)) return;
 				if ("sdp" in data) {
 					// Build a trickle callback if the OBS publisher supports reverse trickle ICE.
@@ -70907,10 +70884,9 @@ function whipClient() {
 					// cutting the POST round-trip from ~2s down to ~50ms.
 					var sendTrickle = null;
 					if (data.tricklePatchSupported) {
-						var trickleStreamID = data.streamID;
 						sendTrickle = function(candidate) {
 							if (candidate === null) {
-								try { socket.send(JSON.stringify({ type: "end-of-candidates", streamID: trickleStreamID })); } catch(e) {}
+								try { socket.send(JSON.stringify({ type: "end-of-candidates", streamID: relayKey })); } catch(e) {}
 							} else {
 								try {
 									socket.send(JSON.stringify({
@@ -70921,7 +70897,7 @@ function whipClient() {
 											sdpMLineIndex: candidate.sdpMLineIndex,
 											usernameFragment: candidate.usernameFragment
 										},
-										streamID: trickleStreamID
+										streamID: relayKey
 									}));
 								} catch(e) {}
 							}

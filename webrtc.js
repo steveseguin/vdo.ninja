@@ -9338,12 +9338,12 @@ WebRTC.Media = (function () {
 							if (micSelect) { updateRemoteMicrophoneSelect(micSelect, msg.microphoneDevices, UUID, msg.activeMicrophones, true); }
 						}
 					}
-					if ("mediaDevices" in msg) {
+					if (Array.isArray(msg.mediaDevices)) {
 						gotDevicesRemote(msg.mediaDevices, UUID, msg.activeMicrophones);
 						if (isIFrame && session.iframeMediaDeviceRequests && session.iframeMediaDeviceRequests[UUID]) {
 							try {
 								var iframeDeviceRequest = session.iframeMediaDeviceRequests[UUID];
-								iframeDeviceRequest.devices = msg.mediaDevices || [];
+								iframeDeviceRequest.devices = msg.mediaDevices;
 								if (iframeDeviceRequest.settleTimer) {
 									clearTimeout(iframeDeviceRequest.settleTimer);
 								}

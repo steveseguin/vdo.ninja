@@ -8737,6 +8737,9 @@ async function main() {
 					ret = publishScreen();
 				} else if (e.data.function === "targetGuest") {
 					ret = targetGuest(e.data.target, e.data.action, e.data.value, ("value2" in e.data) ? e.data.value2 : null);
+					if (e.data.action === "getCameraOperatorSettings" || e.data.action === "setCameraConstraint") {
+						var cameraOperatorResult = ret;
+					}
 				} else if (e.data.function === "getGuestMediaDevices") {
 					var guestTarget = resolveIframeGuestTarget(e.data);
 					if (!guestTarget) {
@@ -10225,7 +10228,8 @@ async function main() {
 		if ("action" in e.data && e.data.action != "null") {
 			///////////////  reuse the Companion API
 			try {
-				var resp = await processMessage(e.data); // reuse the companion API
+				// Return the pending camera request without sending it a second time.
+				var resp = cameraOperatorResult ? await cameraOperatorResult : await processMessage(e.data);
 				if (resp !== null) {
 					if (typeof e.data.cib !== "undefined") {
 						if (resp && typeof resp === "object" && !Array.isArray(resp)) {
