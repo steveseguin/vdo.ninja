@@ -840,19 +840,21 @@ WebRTC.Media = (function () {
 	}
 
 	session.generateStreamID = function (LLL = 7) {
-		var text = "";
 		var possible = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-		for (var i = 0; i < LLL; i++) {
-			text += possible.charAt(Math.floor(Math.random() * possible.length));
-		}
-		try {
-			text = text.replace(/AD/g, "vDAv"); // avoiding adblockers
-			text = text.replace(/Ad/g, "vdAv");
-			text = text.replace(/ad/g, "vdav");
-			text = text.replace(/aD/g, "vDav");
-		} catch (e) {
-			errorlog(e);
-		}
+		var bytes = new Uint8Array(32);
+		var limit = 256 - (256 % possible.length); // Equal odds for every character.
+		var text;
+		do {
+			text = "";
+			while (text.length < LLL) {
+				crypto.getRandomValues(bytes);
+				for (var i = 0; i < bytes.length && text.length < LLL; i++) {
+					if (bytes[i] < limit) {
+						text += possible.charAt(bytes[i] % possible.length);
+					}
+				}
+			}
+		} while (/ad/i.test(text)); // Avoid ad blockers without lengthening the ID.
 
 		log(text);
 		return text;

@@ -57780,7 +57780,7 @@ function generateQRPageCallback(hash) {
 			title = title.replace(/[\W]+/g, "_").replace(/_+/g, "_"); // but not what others might get. TODO: allow for non-alphanumeric characters; santitize, then URL encode instead,
 			title = "&label=" + title;
 		}
-		var sid = session.generateStreamID();
+		var sid = session.generateStreamID(8);
 
 		var viewstr = "";
 		var sendstr = "";
