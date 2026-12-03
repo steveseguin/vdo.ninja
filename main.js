@@ -408,7 +408,8 @@ async function main() {
 		// checking if manual lanuage override enabled
 		try {
 			log("Lang Template: " + ln_template);
-			changeLg(ln_template).then(function () {
+			// Podcast Studio waits on this request before it builds its interface.
+			session.languageRequest = changeLg(ln_template).then(function () {
 				if (altLabelOverride) {
 					applyAltLabelOverride(altLabelOverride);
 				}
@@ -4359,6 +4360,11 @@ async function main() {
 		session.minimumRoomBitrate = parseInt(session.minimumRoomBitrate) || false;
 	}
 
+	// &weightedroombitrate gives larger camera tiles a larger share of this guest's existing video budget.
+	if (urlParams.has("weightedroombitrate")) {
+		session.weightedRoomBitrate = !["0", "false", "off", "no"].includes(urlParams.get("weightedroombitrate").toLowerCase());
+	}
+
 	if (urlParams.has("remote") || urlParams.has("rem")) {
 		log("remote ENABLED");
 		session.remote = urlParams.get("remote") || urlParams.get("rem") || true;
@@ -4840,6 +4846,7 @@ async function main() {
 		if (session.audioDevice === null) {
 			session.audioDevice = "1";
 		} else if (session.audioDevice) {
+			if (session.audioDevice.includes(",")) { session.audioDeviceList = session.audioDevice; }
 			session.audioDevice = normalizeDeviceLabel(session.audioDevice);
 		}
 
@@ -4860,7 +4867,7 @@ async function main() {
 		} else if (session.audioDevice == "ndi") {
 			session.audioDevice = ["line_newtek_ndi_audio"];
 		} else {
-			session.audioDevice = session.audioDevice.split(",");
+			session.audioDevice = [session.audioDevice];
 		}
 
 		getById("headphonesDiv").classList.add("hidden");
@@ -8730,6 +8737,9 @@ async function main() {
 					ret = publishScreen();
 				} else if (e.data.function === "targetGuest") {
 					ret = targetGuest(e.data.target, e.data.action, e.data.value, ("value2" in e.data) ? e.data.value2 : null);
+					if (e.data.action === "getCameraOperatorSettings" || e.data.action === "setCameraConstraint") {
+						var cameraOperatorResult = ret;
+					}
 				} else if (e.data.function === "getGuestMediaDevices") {
 					var guestTarget = resolveIframeGuestTarget(e.data);
 					if (!guestTarget) {
@@ -10218,7 +10228,8 @@ async function main() {
 		if ("action" in e.data && e.data.action != "null") {
 			///////////////  reuse the Companion API
 			try {
-				var resp = await processMessage(e.data); // reuse the companion API
+				// Return the pending camera request without sending it a second time.
+				var resp = cameraOperatorResult ? await cameraOperatorResult : await processMessage(e.data);
 				if (resp !== null) {
 					if (typeof e.data.cib !== "undefined") {
 						if (resp && typeof resp === "object" && !Array.isArray(resp)) {
