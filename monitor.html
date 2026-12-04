@@ -314,12 +314,13 @@
 				var previousResolution;
 
 				eventer(messageEvent, function (e) {
+					if (e.origin !== location.origin) return;
 					if ("remoteStats" in e.data) {
 						var out = "";
 						console.log(e.data);
 						
 						for (var UUID in e.data.remoteStats) {
-							
+							UUID = String(UUID).replace(/[^a-zA-Z0-9_]/g, "_");
 							if (e.data.remoteStats[UUID].quality_limitation_reason){
 								if (quality_reason[UUID] != e.data.remoteStats[UUID].quality_limitation_reason) {
 									quality_reason[UUID] = e.data.remoteStats[UUID].quality_limitation_reason;
