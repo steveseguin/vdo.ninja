@@ -668,7 +668,7 @@
 		changedDelay();
 	});
 	el("copy-all").addEventListener("click", function () {
-		var text = cameras.map(function (camera) { return camera.name + "\n" + camera.output.value; }).join("\n\n");
+		var text = cameras.map(function (camera) { return camera.output.value; }).join("\n");
 		copy(text, el("copy-links"), el("copy-all"));
 	});
 	el("connect-mic").addEventListener("click", connectMic);
