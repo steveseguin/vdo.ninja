@@ -148,6 +148,7 @@
   * [How to share webcam from inside OBS](guides/share-webcam-from-inside-obs.md)
   * [How to publish to Facebook Live](guides/publish-to-facebook-live.md)
   * [Serverless connections](guides/serverless-connections.md)
+  * [Run VDO.Ninja on TrueNAS SCALE](guides/run-vdo-ninja-on-truenas.md)
   * [How to embed VDO.Ninja into a site with iFrames](guides/iframe-api-documentation.md)
     * [Detecting User Joins / Disconnects](guides/iframe-api-documentation/detecting-user-joins-disconnects.md)
     * [Create custom drawing app](guides/iframe-api-documentation/create-custom-drawing-app.md)

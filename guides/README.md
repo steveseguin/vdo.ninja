@@ -91,6 +91,7 @@ Choose the task you want to complete. New to VDO.Ninja? Start with [a phone came
 
 ## Controls, automation, and other guides
 
+* [Run VDO.Ninja on TrueNAS SCALE](run-vdo-ninja-on-truenas.md)
 * [cheat-sheets.md](cheat-sheets.md "mention")
 * [hotkey-support](hotkey-support/ "mention")
 * [midi-api-and-webhid-support.md](midi-api-and-webhid-support.md "mention")
