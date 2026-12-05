@@ -206,7 +206,9 @@ var miscTranslations = {
 	"confirm-reload-user": "Are you sure you wish to reload this user's browser?",
 	"webrtc-is-blocked": "⚠ This browser has either blocked WebRTC or does not support it.\n\nThis site will not work without it.\n\nDisable any browser extensions or privacy settings that may be blocking WebRTC, or try a different browser.",
 	"not-clean-session": "Video effects or canvas rendering failed.\n\nCheck to ensure any remotely hosted images are cross-origin allowed.",
-	"ios-no-screen-share": "Sorry, but your iOS browser does not support screen-sharing.\n\nPlease see <a href='https://docs.vdo.ninja/guides/screen-share-your-iphone-ipad' target='_blank'>this guide</a> for an alternative method to do so.",
+	"ios-no-screen-share": "Sorry, but your iOS browser does not support screen-sharing.\n\nPlease see <a href='https://docs.vdo.ninja/guides/screen-share-your-iphone-ipad#other-options' target='_blank'>this guide</a> for an alternative method to do so.",
+	"ios-screen-share-options": "This browser can't share your screen.\n\nUse the <a href='https://apps.apple.com/app/id1607609685' target='_blank' rel='noopener'>VDO.Ninja app</a>. You can also use Safari on iOS or iPadOS 27 or later.",
+	"android-no-screen-share": "This browser can't share your screen.\n\nUse the <a href='https://play.google.com/store/apps/details?id=flutter.vdo.ninja' target='_blank' rel='noopener'>VDO.Ninja app</a>.",
 	"mobile-no-screen-share": "Sorry, your mobile browser does not support screen-sharing.\n\nThe <a href='https://docs.vdo.ninja/getting-started/native-mobile-app-versions' target='_blank'>The native apps</a> do offer basic support for it though.",
 	"no-screen-share-supported": "Sorry, your browser does not support screen-sharing.\n\nPlease use the desktop versions of Firefox or Chrome instead.",
 	"no-screen-share-supported-firefox": "Sorry, your browser does not support screen-sharing.\n\nYour Firefox settings may be configured to block it or you've accessed the site insecurely.",
@@ -22064,15 +22066,23 @@ function directorSendMessage(ele) {
 	}
 }
 
+function getPrimaryScreenTrack() {
+	var tracks = session.streamSrc && session.streamSrc.getVideoTracks();
+	if (tracks && tracks.length === 1) {
+		var track = tracks[0];
+		if (track.readyState === "live" && track.getSettings && track.getSettings().displaySurface) {
+			return track;
+		}
+	}
+	return false;
+}
+
 function toggleAutoVideoMute() {
-	// for iOS devices, that tab out.
-	// document.visibilityState
 	if (!session.videoMuted && session.permaid !== false) {
-		var msg = {};
-		msg.videoMuted = document.visibilityState === "hidden" || false;
-		//try {
-		session.sendMessage(msg);
-		//} catch(e){errorlog(e);}
+		// iOS suspends the camera in the background, but can keep sharing the screen.
+		if (!getPrimaryScreenTrack()) {
+			session.sendMessage({ videoMuted: document.visibilityState === "hidden" });
+		}
 		pokeIframeAPI("video-mute-state", document.visibilityState);
 	}
 }
@@ -28671,6 +28681,15 @@ session.publishIFrame = function (iframeURL) {
 	return container;
 } // publishWhepSrc */
 
+function getIOSScreenShareOutput(stream) {
+	var screenTrack = getPrimaryScreenTrack();
+	if (screenTrack && stream.getVideoTracks().length === 1) {
+		// Audio recovery stops the tracks in streamSrcClone. Publish the original screen video.
+		return new MediaStream([screenTrack].concat(stream.getAudioTracks()));
+	}
+	return stream;
+}
+
 function disabledWebAudioPathway() {
 	log("Executing disabledWebAudioPathway.");
 	// if (session.disableWebAudio) { then run this instead; or if webaudio nodes fail.}
@@ -28734,6 +28753,9 @@ function disabledWebAudioPathway() {
 	}
 	if (iOS || iPad || session.streamSrcClone) {
 		session.streamSrcClone = newStream; // Store the newly created/cloned stream
+	}
+	if ((iOS || iPad) && session.streamSrc && typeof session.streamSrc.clone === "function" && !window.obsstudio) {
+		return getIOSScreenShareOutput(newStream);
 	}
 	return newStream;
 }
@@ -28884,6 +28906,9 @@ function outboundAudioPipeline(sourceStream = false) {
 				streamSrc = session.streamSrc.clone();
 			}
 			session.streamSrcClone = streamSrc;
+			if (!sourceStream && !window.obsstudio) {
+				streamSrc = getIOSScreenShareOutput(streamSrc);
+			}
 		} else {
 			log("iOS: Creating new stream as backup");
 			session.streamSrcClone = createOptimizedStream(session.streamSrc, true);
@@ -41414,20 +41439,26 @@ if (navigator.userAgent.toLowerCase().indexOf(" electron/") > -1) {
 	}
 }
 
+function warnScreenShareUnsupported(desktopMessage = false) {
+	setTimeout(function () {
+		if (iOS || iPad) {
+			// The native app requires iOS 15. Older devices can share through a computer.
+			var message = SafariVersion && SafariVersion < 15 ? "ios-no-screen-share" : "ios-screen-share-options";
+			warnUser(getTranslation(message), false, false);
+		} else if (Android) {
+			warnUser(getTranslation("android-no-screen-share"), false, false);
+		} else if (session.mobile) {
+			warnUser(getTranslation("mobile-no-screen-share"), false, false);
+		} else {
+			warnUser(getTranslation(desktopMessage || "no-screen-share-supported"), false, !desktopMessage);
+		}
+	}, 1);
+}
+
 async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 	if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
 		if (!session.cleanOutput) {
-			setTimeout(function () {
-				if (iOS || iPad) {
-					warnUser(getTranslation("ios-no-screen-share"), false, false);
-				} else if (session.mobile) {
-					warnUser(getTranslation("mobile-no-screen-share"), false, false);
-				} else if (Firefox && !session.mobile) {
-					warnUser(getTranslation("no-screen-share-supported-firefox"), false, false);
-				} else {
-					warnUser(getTranslation("no-screen-share-supported"), false, false);
-				}
-			}, 1);
+			warnScreenShareUnsupported(Firefox ? "no-screen-share-supported-firefox" : "no-screen-share-supported");
 		}
 		return false;
 	}
@@ -46168,16 +46199,8 @@ async function publishScreen2(constraints, audioList = [], audio = true, overrid
 	// webcam stream is used to generated an SDP
 	log("SCREEN SHARE SETUP - publishScreen2");
 
-	if (!navigator.mediaDevices.getDisplayMedia) {
-		setTimeout(function () {
-			if (iOS || iPad) {
-				warnUser("Sorry, but your iOS browser does not support screen-sharing.\n\nPlease see <a href='https://docs.vdo.ninja/guides/screen-share-your-iphone-ipad' target='_blank'>this guide</a> for an alternative method to do so.", false, false);
-			} else if (session.mobile) {
-				warnUser("Sorry, your browser does not support screen-sharing.\n\nThe <a href='https://docs.vdo.ninja/getting-started/native-mobile-app-versions#android-download-link' target='_blank'>Android native app</a> should support it though.", false, false);
-			} else {
-				warnUser("Sorry, your browser does not support screen-sharing.\n\nPlease use the desktop versions of Firefox or Chrome instead.");
-			}
-		}, 1);
+	if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+		warnScreenShareUnsupported();
 		return false;
 	}
 	if (navigator.userAgent.toLowerCase().indexOf(" electron/") > -1) {
@@ -77088,6 +77111,12 @@ async function createSecondStream() {
 	////////////////////////////  &sstype=3 ?
 	if (session.screenShareState == false) {
 		// adding a screen
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+			if (!session.cleanOutput) {
+				warnScreenShareUnsupported();
+			}
+			return false;
+		}
 
 		var video = {};
 

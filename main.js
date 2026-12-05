@@ -10556,7 +10556,9 @@ async function main() {
 				visAudioTimeout = setTimeout(function () {
 					resetupAudioOut();
 					activatedPreview = false;
-					grabAudio("#audioSource3");
+					// Reopen microphones without stopping audio captured with the screen.
+					var screenAudio = screenShareAudioTrack && getPrimaryScreenTrack() ? screenShareAudioTrack.id : null;
+					grabAudio("#audioSource3", screenAudio);
 				}, 500);
 			}
 		}
