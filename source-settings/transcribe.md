@@ -4,7 +4,15 @@ description: Enables transcription and closed captioning
 
 # \&transcribe
 
-Sender-Side Option! ([`&push`](push.md))
+Add `&transcribe` to each speaker's guest or [publish link](push.md) to caption their microphone. Add `&cc` to the link where you want to see the [live captions](../advanced-settings/settings-parameters/and-closedcaptions.md).
+
+## Save a room transcript
+
+1. Add `&transcribe&label=Alice` to each speaker's link before they join. Replace `Alice` with their name. Include the director if they speak.
+2. Choose one guest who receives the other speakers' feeds. Add `&cc&sessionlog&sessionlogtranscript` to that guest's room link and keep the tab open for the whole session.
+3. At the end, click **Hang Up** in that tab and wait for the CSV download before closing it.
+
+The tab collects captions during the call and writes the file when you hang up. Open it in a text editor or spreadsheet. To read just the dialogue, filter the `type` column to `transcript`. Each row gives the elapsed time, the speaker's name (`source`), and their finalized words (`content`). Time starts at the first logged event.
 
 ## Aliases
 
@@ -24,27 +32,11 @@ Example: `&transcribe=de-DE`
 
 ## Details
 
-The transcription service uses default browser/system mic as a source and cannot be muted.
+Transcription uses the browser's default microphone. If it picks up the wrong audio, check the browser's microphone setting. Muting your microphone in VDO.Ninja pauses your transcription. Unmuting resumes it.
 
-Generally needs to be used in conjunction with [`&closedcaptions`](../advanced-settings/settings-parameters/and-closedcaptions.md).
-
-{% hint style="warning" %}
-* The transcription audio source will be the default microphone of the browser, which often is the same as the system's default input source.
-* It is not necessary the microphone that has been selected in VDO.Ninja. Please double check this if the transcription isn't working.
-* The mute button of VDO.Ninja will not work with this feature; at the moment anyways.
-* Only one transcription service can run at a time.
-* Chrome or other browsers will prevent the user from running multiple transcription services at a time. Since the transcription services of most browsers requires the Internet.
-{% endhint %}
-
-You will normally need Internet access for this to work and be willing to tolerate the occasional hiccup that the browser's transcription service may cause. Service may stop for seconds at a time as a result.
-
-Certain Android devices may not require internet for the transcription to work.
+Your browser may use an online speech recognition service. If captions do not appear, open the speaker's link in desktop Chrome, allow microphone access, and close any other tab using speech recognition.
 
 {% embed url="https://www.youtube.com/embed/3eo85WAXeuk" %}
-
-{% hint style="danger" %}
-Does not work in Safari!
-{% endhint %}
 
 ## Related
 

@@ -384,6 +384,7 @@ ffmpeg -i recording.webm -c:a copy output.wav
 
 ## Related Documentation
 
+* [Save a room transcript](../source-settings/transcribe.md) alongside your audio or video recording.
 * [Recording Parameters Reference](../advanced-settings/recording-parameters/README.md)
 * [Options to Record Streams](options-to-record-streams.md) — overview of all recording methods (OBS, headless, Raspberry.Ninja, etc.)
 * [`&chunked` mode](../newly-added-parameters/and-chunked.md)

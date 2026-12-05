@@ -13,13 +13,13 @@ Viewer-Side Option! ([`&view`](../view-parameters/view.md), [`&scene`](../view-p
 
 ## Details
 
-This command will display the incoming transcribed text-data as an overlay. You will need to use this on the VIEW link, while also using the [`&transcribe`](../../source-settings/transcribe.md) command on the PUSH link.
+Add `&cc` to the room, viewer, or scene link where you want to display captions. Each speaker needs [`&transcribe`](../../source-settings/transcribe.md) on their own link.
+
+To download the captions with speaker names and timestamps, see [Save a room transcript](../../source-settings/transcribe.md).
 
 See video for a walk-thru:
 
 {% embed url="https://www.youtube.com/embed/3eo85WAXeuk" %}
-
-Overlay text data is pulled from the source with [`&transcribe`](../../source-settings/transcribe.md) added.
 
 [`&fontsize={percent}`](../view-parameters/fontsize.md) can be used to adjust the overlay font-size. 100% is default;
 
