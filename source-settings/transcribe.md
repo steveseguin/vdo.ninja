@@ -8,11 +8,13 @@ Add `&transcribe` to each speaker's guest or [publish link](push.md) to caption 
 
 ## Save a room transcript
 
-1. Add `&transcribe&label=Alice` to each speaker's link before they join. Replace `Alice` with their name. Include the director if they speak.
-2. Choose one guest who receives the other speakers' feeds. Add `&cc&sessionlog&sessionlogtranscript` to that guest's room link and keep the tab open for the whole session.
-3. At the end, click **Hang Up** in that tab and wait for the CSV download before closing it.
+1. Add `&transcribe&label=Alice` to each speaker's link, replacing `Alice` with their name. Include the director if they speak.
+2. Add `&sessionlogtranscript` to the main director's link. Add `&cc` as well if you want captions on screen.
+3. After the first caption, click **Save Transcript** in the director's room. Click it again any time for an updated CSV. Each row contains the speaker's name, their words, and the elapsed time since the first caption.
 
-The tab collects captions during the call and writes the file when you hang up. Open it in a text editor or spreadsheet. To read just the dialogue, filter the `type` column to `transcript`. Each row gives the elapsed time, the speaker's name (`source`), and their finalized words (`content`). Time starts at the first logged event.
+Refreshing the director tab continues the same transcript when the room, password, and salt match. A signed-in director can reopen a finished meeting in a fresh tab in the same browser and download its transcript. The first new caption starts a separate transcript in that tab. Saved captions expire 48 hours after the last caption. If browser storage is blocked, download before refreshing or leaving.
+
+For a clean director view, use a guest to save the captions. Add `&cc&sessionlog&sessionlogtranscript` to the link of a guest who receives all the speakers. Keep that tab open and click **Hang Up** at the end. In the downloaded session log, filter the `type` column to `transcript` to read just the dialogue.
 
 ## Aliases
 
@@ -33,6 +35,8 @@ Example: `&transcribe=de-DE`
 ## Details
 
 Transcription uses the browser's default microphone. If it picks up the wrong audio, check the browser's microphone setting. Muting your microphone in VDO.Ninja pauses your transcription. Unmuting resumes it.
+
+If you embed a speaker's page in an iframe, the parent receives a `transcription-text` message for each finalized caption. The `value` field contains the words.
 
 Your browser may use an online speech recognition service. If captions do not appear, open the speaker's link in desktop Chrome, allow microphone access, and close any other tab using speech recognition.
 

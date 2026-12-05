@@ -15,7 +15,7 @@ Viewer-Side Option! ([`&view`](../view-parameters/view.md), [`&scene`](../view-p
 
 Add `&cc` to the room, viewer, or scene link where you want to display captions. Each speaker needs [`&transcribe`](../../source-settings/transcribe.md) on their own link.
 
-To download the captions with speaker names and timestamps, see [Save a room transcript](../../source-settings/transcribe.md).
+To download the captions with speaker names and timestamps, see [Save a room transcript](../../source-settings/transcribe.md#save-a-room-transcript).
 
 See video for a walk-thru:
 
