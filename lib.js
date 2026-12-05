@@ -23018,6 +23018,13 @@ session.hangup = function (reload = false, estop = false, preserveStreamTakeover
 	} catch (e) { }
 
 	try {
+		if (beforeScreenShare) {
+			beforeScreenShare.stop();
+			beforeScreenShare = null;
+		}
+		if (screenShareAudioTrack) {
+			removePrimaryScreenAudio();
+		}
 		if (session.canvasSource && session.canvasSource.srcObject) {
 			session.canvasSource.srcObject.getTracks().forEach(function (track) {
 				session.canvasSource.srcObject.removeTrack(track);
@@ -36156,7 +36163,7 @@ function gotDevices2(deviceInfos, microphones) {
 			activatedPreview = false;
 			grabVideo(session.quality, "videosource", "select#videoSource3");
 
-			if (!getById("audioSource3").querySelectorAll("input[data-type='screen']").length) {
+			if (!session.screenStream && !hasPrimaryScreenShare()) {
 				if (session.screenShareState) {
 					session.screenShareState = false;
 					pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
@@ -40385,6 +40392,43 @@ function notifyOfScreenShare() {
 
 var beforeScreenShare = null; // video
 var screenShareAudioTrack = null;
+function hasPrimaryScreenShare() {
+	if (!session.streamSrc) {
+		return false;
+	}
+	var video = session.streamSrc.getVideoTracks()[0];
+	return !!((video && video.vdoScreenShare) || (screenShareAudioTrack && session.streamSrc.getTrackById(screenShareAudioTrack.id)));
+}
+
+function removePrimaryScreenAudio() {
+	var track = screenShareAudioTrack;
+	screenShareAudioTrack = null;
+	track.removeEventListener("ended", primaryScreenAudioEnded);
+	if (session.streamSrc) {
+		session.streamSrc.removeTrack(track);
+	}
+	if (session.streamSrcClone) {
+		session.streamSrcClone.removeTrack(track);
+	}
+	if (session.videoElement && session.videoElement.srcObject) {
+		session.videoElement.srcObject.removeTrack(track);
+	}
+	track.stop();
+}
+
+function primaryScreenAudioEnded() {
+	if (this !== screenShareAudioTrack || !session.streamSrc || !session.streamSrc.getTrackById(this.id)) {
+		return;
+	}
+	var video = session.streamSrc.getVideoTracks()[0];
+	if (video && video.vdoScreenShare) {
+		removePrimaryScreenAudio();
+		senderAudioUpdate();
+	} else {
+		stopPrimaryScreenShare();
+	}
+}
+
 async function toggleScreenShare(reload = false) {
 	/// &sstype=1
 
@@ -40418,7 +40462,7 @@ async function toggleScreenShare(reload = false) {
 		});
 		return;
 	}
-	if (session.screenShareState == false) {
+	if (!session.screenShareState || (session.screenStream && !hasPrimaryScreenShare())) {
 		// adding a screen
 		await grabScreen(quality, true, true).then(res => {
 			if (res != false) {
@@ -40444,110 +40488,59 @@ async function toggleScreenShare(reload = false) {
 			}
 		});
 	} else {
-		// removing a screen  . session.screenShareState already true true  /////////////////////////////////
+		stopPrimaryScreenShare();
+	}
+}
 
-		session.screenShareState = false;
-		pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
-		notifyOfScreenShare();
-
-		if (!session.streamSrc) {
-			checkBasicStreamsExist();
-		}
-
-		if (screenShareAudioTrack) {
-			if (session.videoElement && session.videoElement.srcObject) {
-				session.videoElement.srcObject.getAudioTracks().forEach(function (track) {
-					// previous video track; saving it. Must remove the track at some point.
-					if (screenShareAudioTrack.id == track.id) {
-						// since there are more than one audio track, lets see if we can remove JUST the audio track for the screen share.
-						log("remove ss track");
-						session.videoElement.srcObject.removeTrack(track);
+function stopPrimaryScreenShare(restoreCamera = true) {
+	var video = session.streamSrc && session.streamSrc.getVideoTracks()[0];
+	// A native video-ended event can also disconnect the existing microphone mix.
+	var nativeVideoEnd = video && video.vdoScreenShare && video.readyState === "ended";
+	var updateAudio = screenShareAudioTrack || (nativeVideoEnd && session.streamSrc.getAudioTracks().length);
+	if (screenShareAudioTrack) {
+		removePrimaryScreenAudio();
+	}
+	// A camera selected in Settings may already have replaced the screen video.
+	if (video && video.vdoScreenShare) {
+		video.onended = null;
+		session.streamSrc.removeTrack(video);
+		video.stop();
+		var outputs = [session.streamSrcClone, session.videoElement && session.videoElement.srcObject];
+		outputs.forEach(function (stream) {
+			if (stream && stream !== session.streamSrc) {
+				stream.getVideoTracks().forEach(function (track) {
+					stream.removeTrack(track);
+					if (track !== beforeScreenShare) {
 						track.stop();
 					}
 				});
 			}
-
-			if (session.streamSrcClone) {
-				//
-				session.streamSrcClone.getAudioTracks().forEach(function (track) {
-					if (screenShareAudioTrack.id == track.id) {
-						// since there are more than one audio track, lets see if we can remove JUST the audio track for the screen share.
-						log("remove ss track clone");
-						session.streamSrcClone.removeTrack(track);
-						track.stop();
-					}
-				});
+		});
+		if (beforeScreenShare) {
+			if (restoreCamera) {
+				session.streamSrc.addTrack(beforeScreenShare);
+			} else {
+				beforeScreenShare.stop();
 			}
-			if (session.streamSrc) {
-				session.streamSrc.getAudioTracks().forEach(function (track) {
-					// previous video track; saving it. Must remove the track at some point.
-					if (screenShareAudioTrack.id == track.id) {
-						// since there are more than one audio track, lets see if we can remove JUST the audio track for the screen share.
-						log("remove ss track audio");
-						session.streamSrc.removeTrack(track);
-						track.stop();
-					}
-				});
-			}
-
-			session.videoElement.srcObject = outboundAudioPipeline(); // updateREnderOoutput is just for video if videoElement is already activated.
-			screenShareAudioTrack = null;
-			senderAudioUpdate();
+			beforeScreenShare = null;
 		}
-
-		var addedAlready = false;
-		if (session.streamSrc) {
-			session.streamSrc.getVideoTracks().forEach(function (track) {
-				if (beforeScreenShare && track.id == beforeScreenShare.id) {
-					addedAlready = true;
-				} else {
-					log("remove ss track 44");
-					session.streamSrc.removeTrack(track);
-					track.onended = null;
-					track.stop();
-				}
-			});
-		}
-
-		if (session.streamSrcClone) {
-			session.streamSrcClone.getVideoTracks().forEach(function (track) {
-				if (beforeScreenShare && track.id == beforeScreenShare.id) {
-					//
-				} else {
-					log("remove ss track 45");
-					session.streamSrcClone.removeTrack(track);
-					track.stop();
-				}
-			});
-		}
-
-		if (session.videoElement && session.videoElement.srcObject) {
-			session.videoElement.srcObject.getVideoTracks().forEach(function (track) {
-				if (beforeScreenShare && track.id == beforeScreenShare.id) {
-					addedAlready = true;
-				} else {
-					log("remove ss track 46");
-					session.videoElement.srcObject.removeTrack(track);
-					track.stop();
-				}
-			});
-		}
-
+	}
+	session.screenShareState = !!session.screenStream;
+	pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
+	notifyOfScreenShare();
+	if (!session.screenStream) {
 		getById("screensharebutton").classList.remove("green");
 		getById("screensharebutton").setAttribute("aria-pressed", "false");
-
-		if (beforeScreenShare) {
-			if (addedAlready == false) {
-				session.streamSrc.addTrack(beforeScreenShare); // add back in the video track we had before we started screen sharing.  It should be NULL if we changed the video track else where (such as via the settings). #TODO:
-			}
-		}
-
-		beforeScreenShare = null;
-		updateRenderOutpipe(); // this syncs the video
-
-		toggleSettings(true); // forceShow
-		updateMixer();
 	}
+
+	if (updateAudio) {
+		senderAudioUpdate();
+	}
+	if (restoreCamera) {
+		updateRenderOutpipe();
+		toggleSettings(true);
+	}
+	updateMixer();
 }
 
 var ipcRenderer = false;
@@ -41626,10 +41619,14 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 	var wasDisabled = true;
 	var previousVideo = (session.streamSrc && session.streamSrc.getVideoTracks()[0]) || null;
 	var replacingScreen = previousVideo && previousVideo.vdoScreenShare;
+	var previousScreenAudio = screenShareAudioTrack;
 
 	function sourceChanged() {
 		var currentVideo = (session.streamSrc && session.streamSrc.getVideoTracks()[0]) || null;
-		return currentVideo !== previousVideo || (replacingScreen && previousVideo.readyState === "ended");
+		if (!session.pcs || session.taintedSession === true) {
+			return true; // Hung up while the picker was open.
+		}
+		return currentVideo !== previousVideo || screenShareAudioTrack !== previousScreenAudio || (replacingScreen && previousVideo.readyState === "ended");
 	}
 
 	return navigator.mediaDevices
@@ -41668,7 +41665,6 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 				return false;
 			}
 
-			var previousScreenAudio = replacingScreen && screenShareAudioTrack;
 			if (!previousVideo) {
 				beforeScreenShare = null;
 			}
@@ -41686,9 +41682,7 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 						log("stopping video track");
 					});
 					if (previousScreenAudio) {
-						session.streamSrc.removeTrack(previousScreenAudio);
-						previousScreenAudio.stop();
-						screenShareAudioTrack = null;
+						removePrimaryScreenAudio();
 					}
 					if (session.streamSrcClone) {
 						session.streamSrcClone.getVideoTracks().forEach(function (track) {
@@ -41720,84 +41714,7 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 					if (!session.streamSrc || !session.streamSrc.getTrackById(this.id)) {
 						return;
 					}
-					// if screen share stops,
-					warnlog(e);
-
-					if (session.streamSrc) {
-						session.streamSrc.getVideoTracks().forEach(function (track) {
-							session.streamSrc.removeTrack(track);
-							track.stop();
-							log("stopping video track 3");
-							if (beforeScreenShare && beforeScreenShare.id == track.id) {
-								beforeScreenShare.stop();
-								beforeScreenShare = null;
-							}
-						});
-					}
-
-					if (session.streamSrcClone) {
-						session.streamSrcClone.getVideoTracks().forEach(function (track) {
-							session.streamSrcClone.removeTrack(track);
-							log("remove ss track clone 14");
-							track.stop();
-						});
-					}
-
-					if (session.videoElement && session.videoElement.srcObject) {
-						session.videoElement.srcObject.getVideoTracks().forEach(function (track) {
-							session.videoElement.srcObject.removeTrack(track);
-							track.stop();
-							log("stopping video track 4");
-						});
-					} else {
-						//session.videoElement.srcObject = createMediaStream();
-						session.videoElement.srcObject = outboundAudioPipeline();
-					}
-
-					if (screenShareAudioTrack) {
-						if (session.streamSrc) {
-							session.streamSrc.getAudioTracks().forEach(function (track) {
-								// previous video track; saving it. Must remove the track at some point.
-								if (screenShareAudioTrack.id == track.id) {
-									// since there are more than one audio track, lets see if we can remove JUST the audio track for the screen share.
-									session.streamSrc.removeTrack(track);
-									track.stop();
-								}
-							});
-						}
-						if (session.streamSrcClone) {
-							session.streamSrcClone.getAudioTracks().forEach(function (track) {
-								// previous video track; saving it. Must remove the track at some point.
-								if (screenShareAudioTrack.id == track.id) {
-									// since there are more than one audio track, lets see if we can remove JUST the audio track for the screen share.
-									session.streamSrcClone.removeTrack(track);
-									log("remove ss track 21");
-									track.stop();
-								}
-							});
-						}
-						screenShareAudioTrack = null;
-						senderAudioUpdate();
-					}
-
-					session.screenShareState = false;
-					pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
-					notifyOfScreenShare();
-
-					getById("screensharebutton").classList.remove("green");
-					getById("screensharebutton").setAttribute("aria-pressed", "false");
-
-					if (videoOnEnd == true) {
-						if (beforeScreenShare) {
-							session.streamSrc.addTrack(beforeScreenShare); // updateRenderOutpipe
-							beforeScreenShare = null;
-						}
-						updateRenderOutpipe();
-						toggleSettings(true); // forceshow
-					} else {
-						//session.refreshScale(); // since updateREnderOutput already has htis.
-					}
-					updateMixer();
+					stopPrimaryScreenShare(videoOnEnd);
 				};
 			} catch (e) {
 				log("No Video selected; screensharing?");
@@ -41807,7 +41724,7 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 				addScreenDevices(track);
 				session.streamSrc.addTrack(track, stream); // Lets not add the audio to this preview; echo can be annoying
 			});
-			if (replacingScreen && (previousScreenAudio || stream.getAudioTracks().length)) {
+			if (previousScreenAudio || (replacingScreen && stream.getAudioTracks().length)) {
 				session.videoElement.srcObject = outboundAudioPipeline();
 			}
 			updateRenderOutpipe();
@@ -41820,6 +41737,9 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 
 			if (previousScreenAudio || stream.getAudioTracks().length) {
 				screenShareAudioTrack = stream.getAudioTracks()[0] || null;
+				if (screenShareAudioTrack) {
+					screenShareAudioTrack.addEventListener("ended", primaryScreenAudioEnded);
+				}
 				senderAudioUpdate();
 			}
 
@@ -42694,6 +42614,10 @@ async function grabVideo(quality = 0, eleName = "previewWebcam", selector = "sel
 
 	activatedPreview = true;
 	log("Grabbing video: " + quality);
+	if (beforeScreenShare) {
+		beforeScreenShare.stop();
+		beforeScreenShare = null;
+	}
 	if (grabVideoTimer) {
 		clearTimeout(grabVideoTimer);
 	}
@@ -46395,7 +46319,7 @@ async function publishScreen2(constraints, audioList = [], audio = true, overrid
 				screenVideo.vdoScreenShare = true;
 				screenVideo.onended = function () {
 					if (session.streamSrc && session.streamSrc.getTrackById(this.id)) {
-						toggleScreenShare();
+						stopPrimaryScreenShare();
 					}
 				};
 			} catch (e) {
@@ -46458,6 +46382,7 @@ async function publishScreen2(constraints, audioList = [], audio = true, overrid
 
 			if (stream.getAudioTracks().length) {
 				screenShareAudioTrack = stream.getAudioTracks()[0];
+				screenShareAudioTrack.addEventListener("ended", primaryScreenAudioEnded);
 			}
 
 			log("adding tracks");
@@ -77148,7 +77073,7 @@ var screenshareTracks = {};
 var firsttime = true;
 async function createSecondStream() {
 	////////////////////////////  &sstype=3 ?
-	if (session.screenShareState == false) {
+	if (!session.screenStream) {
 		// adding a screen
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
 			if (!session.cleanOutput) {
@@ -77377,6 +77302,10 @@ async function createSecondStream() {
 					errorlog(e);
 				}
 
+				if (session.screenStream || !session.pcs || session.taintedSession === true) {
+					stream.getTracks().forEach(function (track) { track.stop(); });
+					return;
+				}
 				session.screenShareState = true;
 				session.screenStream = stream;
 				if (session.whipPublishScreen && session.whipOutputScreen) {
@@ -77389,7 +77318,9 @@ async function createSecondStream() {
 				//}
 				try {
 					stream.getVideoTracks()[0].onended = function () {
-						stopSecondScreenshare();
+						if (session.screenStream === stream) {
+							stopSecondScreenshare();
+						}
 					};
 				} catch (e) {
 					log("No Video selected; screensharing?");
@@ -77676,7 +77607,7 @@ function stopSecondScreenshare() {
 	}
 
 	session.screenStream = false;
-	session.screenShareState = false;
+	session.screenShareState = hasPrimaryScreenShare();
 	pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
 
 	if (session.whipOutScreen) {
