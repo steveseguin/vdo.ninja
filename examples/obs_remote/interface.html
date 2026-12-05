@@ -291,6 +291,24 @@
 		});
 	}
 	
+	function showOBSValue(group, name, value){
+		var row = document.getElementById(group + "-" + name);
+		if (!row){
+			return;
+		}
+		var span = document.createElement("span");
+		if (value === true){
+			span.style.color = "#CFC";
+		} else if (value === false){
+			span.style.color = "#FCC";
+		} else {
+			span.style.color = "#DDD";
+		}
+		span.textContent = String(value);
+		row.textContent = name + " : ";
+		row.appendChild(span);
+	}
+
 	function processIncoming(data){
 		if ("scenes" in data){
 			scenesData = data.scenes;
@@ -305,33 +323,16 @@
 			var data = JSON.parse(data.rawData);
 			console.log(data);
 			if ("stats" in data){
-				var i = "stats";
-				for (var j in data[i]){
-					if (document.getElementById("stat-"+j)){
-					
-						if (typeof data[i][j] == "number"){
-							data[i][j] = parseInt(data[i][j]*100)/100.0;
-						}
-						if (data[i][j]===true){
-							document.getElementById("stat-"+j).innerHTML = j+ " : <font color='#CFC'>" + data[i][j]+"</font>";
-						} else if (data[i][j] === false){
-							document.getElementById("stat-"+j).innerHTML = j+ " : <font color='#FCC'>" + data[i][j]+"</font>";
-						} else {
-							document.getElementById("stat-"+j).innerHTML = j+ " : <font color='#DDD'>" + data[i][j]+"</font>";
-						}
+				for (var j in data.stats){
+					var value = data.stats[j];
+					if (typeof value == "number"){
+						value = parseInt(value * 100) / 100.0;
 					}
+					showOBSValue("stat", j, value);
 				}
 			} else if ("baseHeight" in data){
 				for (var i in data){
-					if (document.getElementById("setting-"+i)){
-						if (data[i]===true){
-							document.getElementById("setting-"+i).innerHTML = i+ " : <font color='#CFC'>" + data[i]+"</font>";
-						} else if (data[i] === false){
-							document.getElementById("setting-"+i).innerHTML = i+ " : <font color='#FCC'>" + data[i]+"</font>";
-						} else {
-							document.getElementById("setting-"+i).innerHTML = i+ " : <font color='#DDD'>" + data[i]+"</font>";
-						}
-					}
+					showOBSValue("setting", i, data[i]);
 				}
 			} else if ("sources" in data){
 				if ("name" in data){

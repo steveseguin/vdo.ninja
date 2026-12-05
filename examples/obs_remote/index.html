@@ -151,8 +151,17 @@
 		var scenesData = {};
 		scenesData.scenes = [];
 
+		function logMessage(message, color){
+			var entry = document.createElement(color ? "p" : "div");
+			entry.textContent = String(message);
+			if (color){
+				entry.style.color = color;
+			}
+			document.getElementById("info").prepend(entry);
+		}
+
 		function sendToOBS(action, data={}){
-			document.getElementById("info").innerHTML = action + "<br />"+document.getElementById("info").innerHTML;
+			logMessage(action);
 			obs.sendCallback(action, data, sendCallback)
 		}
 		
@@ -368,7 +377,7 @@
 					labelBold.appendChild(labelFont);
 					clientAnchor.appendChild(labelBold);
 					clientAnchor.appendChild(document.createTextNode(" " + clientLink));
-				document.getElementById("info").innerHTML = "<br /><p style='color:#bdffbd;'>Connection to OBS websockets opened.</p>" + document.getElementById("info").innerHTML;
+				logMessage("Connection to OBS websockets opened.", "#bdffbd");
 				try {
 					obs._socket.onmessage2 = obs._socket.onmessage; // hijacking the obs-websocket.js framework
 					obs._socket.onmessage = function(data){
@@ -387,9 +396,9 @@
 				
 			}).catch(err => { // Promise convention dicates you have a catch on every chain.
 				console.log(err);
-				document.getElementById("info").innerHTML = "<br />Error trying to connect. Is SSL enabled on your domain?" + document.getElementById("info").innerHTML;
+				logMessage("Error trying to connect. Is SSL enabled on your domain?");
 				if ("error" in err){
-					document.getElementById("info").innerHTML = "<br />"+err.error + document.getElementById("info").innerHTML;
+					logMessage(err.error);
 				}
 			});
 		};
@@ -403,19 +412,19 @@
 		});
 		obs.on('ConnectionOpened', (data) => function(){
 			document.getElementById("setup").style.display = "none";
-			document.getElementById("info").innerHTML = "<br /><p style='color:#bdffbd;'>Connection to OBS websockets opened.</p>" + document.getElementById("info").innerHTML;
+			logMessage("Connection to OBS websockets opened.", "#bdffbd");
 		});
 		obs.on('ConnectionClosed', (data) => function(){
 			document.getElementById("setup").style.display = "unset";
-			document.getElementById("info").innerHTML = "<br />Connection to OBS websockets closed" + document.getElementById("info").innerHTML;
+			logMessage("Connection to OBS websockets closed");
 		});
 		obs.on('AuthenticationSuccess', (data) => function(){
 			document.getElementById("setup").style.display = "none";
-			document.getElementById("info").innerHTML = "<br />OBS websockets authenticated" + document.getElementById("info").innerHTML;
+			logMessage("OBS websockets authenticated");
 		});
 		obs.on('AuthenticationFailure', (data) => function(){
 			document.getElementById("setup").style.display = "unset";
-			document.getElementById("info").innerHTML = "<br />Authentication to OBS websockets failed" + document.getElementById("info").innerHTML;
+			logMessage("Authentication to OBS websockets failed");
 		});
 		obs.on('ScenesChanged', (data) => function(){
 			scenesData = data;
@@ -423,10 +432,10 @@
 		});
 		// You must add this handler to avoid uncaught exceptions.
 		obs.on('error', err => {
-			document.getElementById("info").innerHTML = "<br />OBS websockets error" + document.getElementById("info").innerHTML;
+			logMessage("OBS websockets error");
 			console.error('socket error:', err);
 			if ("error" in err){
-				document.getElementById("info").innerHTML = "<br />"+err.error + document.getElementById("info").innerHTML;
+				logMessage(err.error);
 			}
 		});
 			
