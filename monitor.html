@@ -314,6 +314,7 @@
 				var previousResolution;
 
 				eventer(messageEvent, function (e) {
+					if (!e.source || e.source !== iframe.contentWindow) return;
 					if ("remoteStats" in e.data) {
 						var out = "";
 						console.log(e.data);
