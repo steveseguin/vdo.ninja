@@ -23191,7 +23191,7 @@ function hangup2() {
 	getById("mutevideobutton").classList.add("hidden");
 
 	getById("screensharebutton").classList.remove("green");
-	getById("screensharebutton").ariaPressed = "false";
+	getById("screensharebutton").setAttribute("aria-pressed", "false");
 
 	if (!session.showDirector) {
 		getById("miniPerformer").innerHTML = '<button id="press2talk" onmousedown="event.preventDefault(); event.stopPropagation();" class="float" onclick="press2talk(true);" title="You can also enable the director`s Video Output afterwards by clicking the Setting`s button"><i class="las la-headset"></i><span data-translate="push-to-talk-enable"> enable director`s microphone or video<br />(only guests can see this feed)</span></button>';
@@ -27173,6 +27173,10 @@ async function publishScreen() {
 			if (session.screensharebutton === true) {
 				getById("controlButtons").classList.remove("hidden");
 				getById("screensharebutton").className = "float";
+				if (session.screenShareState && (!session.screenshareType || session.screenshareType === 1)) {
+					getById("screensharebutton").classList.add("green");
+					getById("screensharebutton").setAttribute("aria-pressed", "true");
+				}
 			}
 
 			if (session.hangupbutton === true) {
@@ -36160,7 +36164,7 @@ function gotDevices2(deviceInfos, microphones) {
 					//session.refreshScale();
 				}
 				getById("screensharebutton").classList.remove("green");
-				getById("screensharebutton").ariaPressed = "false";
+				getById("screensharebutton").setAttribute("aria-pressed", "false");
 			}
 		};
 
@@ -40406,7 +40410,7 @@ async function toggleScreenShare(reload = false) {
 				notifyOfScreenShare();
 
 				getById("screensharebutton").classList.add("green");
-				getById("screensharebutton").ariaPressed = "true";
+				getById("screensharebutton").setAttribute("aria-pressed", "true");
 				enumerateDevices()
 					.then(gotDevices2)
 					.then(function () { });
@@ -40425,7 +40429,7 @@ async function toggleScreenShare(reload = false) {
 				//session.refreshScale();
 
 				getById("screensharebutton").classList.add("green");
-				getById("screensharebutton").ariaPressed = "true";
+				getById("screensharebutton").setAttribute("aria-pressed", "true");
 				enumerateDevices()
 					.then(gotDevices2)
 					.then(function () { });
@@ -40530,7 +40534,7 @@ async function toggleScreenShare(reload = false) {
 		}
 
 		getById("screensharebutton").classList.remove("green");
-		getById("screensharebutton").ariaPressed = "false";
+		getById("screensharebutton").setAttribute("aria-pressed", "false");
 
 		if (beforeScreenShare) {
 			if (addedAlready == false) {
@@ -41781,7 +41785,7 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 					notifyOfScreenShare();
 
 					getById("screensharebutton").classList.remove("green");
-					getById("screensharebutton").ariaPressed = "false";
+					getById("screensharebutton").setAttribute("aria-pressed", "false");
 
 					if (videoOnEnd == true) {
 						if (beforeScreenShare) {
@@ -77522,7 +77526,7 @@ async function createSecondStream() {
 				session.screenShareElement.srcObject = session.screenStream;
 
 				getById("screensharebutton").classList.add("green");
-				getById("screensharebutton").ariaPressed = "true";
+				getById("screensharebutton").setAttribute("aria-pressed", "true");
 				getById("screensharebutton").title = getTranslation("stop-screen-sharing");
 
 				getById("screenshare2button").classList.add("green");
@@ -77691,7 +77695,7 @@ function stopSecondScreenshare() {
 	}
 
 	getById("screensharebutton").classList.remove("green");
-	getById("screensharebutton").ariaPressed = "false";
+	getById("screensharebutton").setAttribute("aria-pressed", "false");
 	getById("screensharebutton").title = getTranslation("share-a-screen");
 
 	getById("screenshare2button").classList.remove("green");
