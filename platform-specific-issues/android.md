@@ -62,7 +62,7 @@ If the camera you need is missing, see [camera lens selection](../common-errors-
 
 ### Screen sharing
 
-Choose **SCREEN** in the native app and approve Android's capture prompt. On supported Android 14+ devices, choose one app or the entire screen.
+Chrome on Android doesn't offer a screen picker. Open the [VDO.Ninja Android app](https://play.google.com/store/apps/details?id=flutter.vdo.ninja), choose **SCREEN**, and approve Android's capture prompt. On supported Android 14+ devices, choose one app or the entire screen.
 
 To send app sound, enable **Capture System Audio** before starting. This needs Android 10+ and an app that allows audio capture. Check both picture and sound on the receiving device. Protected content may appear blank or silent.
 

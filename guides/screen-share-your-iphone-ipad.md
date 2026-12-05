@@ -1,12 +1,21 @@
 ---
-description: How to screen share an iPhone or iPad to OBS and VDO.Ninja using the native app, QuickTime on macOS, or related mobile workflows.
+description: Share your iPhone or iPad screen with OBS or a VDO.Ninja room using Safari, the native app, or QuickTime on a Mac.
 ---
 
 # How to screen share your iPhone or iPad to OBS with VDO.Ninja
 
-If you want to screen share an iPhone or iPad into OBS or VDO.Ninja, there are a few practical paths. The simplest modern option is the native VDO.Ninja mobile app. Another reliable option is to connect the device to a Mac and capture it through QuickTime, then share that window into VDO.Ninja.
+## Share from Safari
 
-Safari on iOS cannot share another app's screen. To share Notes, a game, or another app, use the native VDO.Ninja app or mirror the device to a computer.
+If your iPhone or iPad runs iOS or iPadOS 27 or later, you can share its entire screen from Safari.
+
+1. In Safari, open [VDO.Ninja screen sharing](https://vdo.ninja/?screenshare). If you're joining a room, open your guest invite instead and tap **Screenshare with Room**.
+2. Tap **Select Screen to Share**, then **Share Entire Screen** in Apple's prompt. Wait for the countdown to finish.
+3. For OBS, copy the viewer link into a **Browser Source**. If you're in a room, the director can copy your screen's solo link.
+4. Leave the Safari tab open and switch to the game or app you want to show. Anything that appears on the shared screen can be visible to viewers. To finish, tap Apple's sharing indicator and choose **Stop**.
+
+If a game looks black to viewers, switch to Notes. If Notes is visible, the game may restrict capture. If Notes is also black, return to Safari and start the share again, choosing **Share Entire Screen**. If the picture turns sideways when you rotate the device, hold it in one orientation and use **Transform** in OBS to rotate the Browser Source.
+
+On older software, update to iOS or iPadOS 27 or later if your device supports it. The [native VDO.Ninja app](https://apps.apple.com/us/app/vdo-ninja/id1607609685) works on iOS and iPadOS 15 or later and has separate controls for app audio and microphone narration. If your device can't install it, try [QuickTime or AirPlay](#other-options).
 
 ## Share with the native iOS app
 
@@ -87,7 +96,7 @@ Several choices exist, although popular ones are [Loopback](https://rogueamoeba.
 
 ![](<../.gitbook/assets/image (124).png>)
 
-6. We can now start streaming to VDO.Ninja by visiting the site and clicking Share Screen. Using Chrome or another Chromium-based browser is required, such as the Electron Capture app. Safari will not work here because it cannot select a window for this workflow.
+6. On the Mac, open [VDO.Ninja screen sharing](https://vdo.ninja/?screenshare) in Chrome and click **Select Screen to Share**.
 
 .![](<../.gitbook/assets/image (120) (1) (1).png>)![](<../.gitbook/assets/image (131) (1).png>)
 

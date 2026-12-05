@@ -1,7 +1,5 @@
 ---
-description: >-
-  Defines how webcam and screenshare of a guest in a room interacts which each
-  other
+description: Choose how a guest shares a screen alongside or in place of their camera
 ---
 
 # \&screensharetype
@@ -14,21 +12,21 @@ Sender-Side Option! ([`&push`](../source-settings/push.md))
 
 ## Options
 
-Example: `&screensharetype=3`
+For example, add `&screensharetype=1` to the guest's link to replace their camera when sharing.
 
-<table><thead><tr><th width="196">Value</th><th>Description</th></tr></thead><tbody><tr><td><code>1</code></td><td>Replaces the webcam screen with the screen share</td></tr><tr><td><code>2</code></td><td>Creates a totally new connection for the screen share</td></tr><tr><td><code>3</code> (default)</td><td>Reuses the existing connection, adding a second video track</td></tr></tbody></table>
+| Value | What viewers receive |
+| --- | --- |
+| `1` | The screen replaces the camera on the same feed. This is the default when sharing from a standalone camera link. |
+| `2` | The screen uses a separate publishing connection with its own stream ID. |
+| `3` | The screen is a second feed on the existing connection. This is the default when a camera guest shares a screen in a room. The guest's own screen preview is hidden. |
 
 ## Details
 
-This parameter can be used to specify which type of screen sharing logic is used.
+When a screen replaces the camera, stopping the share returns to the camera. If you chose a different camera or **Disable Video** in Settings, that choice stays in effect. If you started with only a screen, stopping leaves video off. To end shared tab audio, stop the share. A separate microphone keeps its mute setting.
 
-* `screensharetype=1` replaces the webcam screen with the screen share
-* `screensharetype=2` creates a totally new connection for the screen share
-* `screensharetype=3` reuses the existing connection, adding a second video track; also doesn't show the local screen share window
+When a room guest shares a second feed (`3`), they can change or disable their camera while the screen stays live. Stop the screen using the active screen-share button.
 
-The default `&screensharetype` for screen-sharing is `3` when in a room.
-
-As a viewer or scene link, to specify only loading the `&screensharetype=3` screen share, you can now use `&view=xxxx:s`, where `:s` is appended to the end of the stream ID. This tells the system to ignore the webcam/mic feed, and just send over the screen share. You can do `&view=xxxx,xxxx:s` to target both webcam and screen share though. I may change this syntax over time, but for now it works. The solo-links in the director's room has this `:s` applied already where needed.
+To bring only that second feed into OBS, copy the screen's solo link from the director's room. In a custom viewer link, use `&view=STREAMID:s` for the screen alone or `&view=STREAMID,STREAMID:s` for both feeds. Replace `STREAMID` with the guest's stream ID. On a room link, add `&solo` to go straight to the feed. See the [view-only screen-sharing guide](../guides/view-only-screen-sharing.md).
 
 {% hint style="info" %}
 If using `&screensharetype=3` the parameter [`&screenshareid`](../source-settings/screenshareid.md) doesn't do anything.

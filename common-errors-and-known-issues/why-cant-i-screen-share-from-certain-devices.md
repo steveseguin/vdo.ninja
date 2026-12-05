@@ -4,26 +4,8 @@ description: Troubleshooting guide for Can't screen-share from certain devices i
 
 # Can't screen-share from certain devices
 
-The Screen sharing feature is highly dependent on the operating system of the device whose screen you are trying to capture.
+The device sending the screen determines which sources you can share.
 
-* Chrome browser used on a PC is most compatible, fully supporting screen sharing with audio.
-* Firefox on PC supports screen sharing, but it cannot screen share with audio.
-* Safari on iOS does not support screen sharing via the browser.
-* Android does not support screen sharing via the browser.
-
-The native mobile apps for both [iOS and Android](../steves-helper-apps/native-mobile-app-versions.md) support screen sharing:
-
-* **iOS:** select **SCREEN**, start **VDO.Ninja Screen Recorder** in Apple's broadcast picker, then open the app you want to share. Background broadcasting is supported. Current versions can capture ReplayKit app audio and microphone narration, with separate mute controls. If sharing stops, lower **iOS Screen Share Quality** and restart the broadcast.
-* **Android:** approve the screen-capture prompt. Android 14+ can offer a single app or the entire screen. **Capture System Audio** requires Android 10+ and an app that permits audio capture.
-
-Protected content may block video or audio on either platform. A browser camera link cannot substitute for native capture of another mobile app. See the [native-app guide](../steves-helper-apps/native-mobile-app.md#screen-sharing) for quality, audio, and camera-overlay controls.
-
-There's other tricks as well to get screen sharing working on mobile, such as using QuickTime via USB.
-
-{% content-ref url="../steves-helper-apps/native-mobile-app-versions.md" %}
-[native-mobile-app-versions.md](../steves-helper-apps/native-mobile-app-versions.md)
-{% endcontent-ref %}
-
-{% content-ref url="../guides/screen-share-your-iphone-ipad.md" %}
-[screen-share-your-iphone-ipad.md](../guides/screen-share-your-iphone-ipad.md)
-{% endcontent-ref %}
+* **iPhone or iPad.** On version 27 or later, open your link in Safari, start a screen share, and choose **Share Entire Screen** before switching apps. On older versions, use the native VDO.Ninja app or mirror to a computer. See the [iPhone and iPad walkthrough](../guides/screen-share-your-iphone-ipad.md).
+* **Android.** Choose **SCREEN** in the native app. On supported Android 14+ devices you can share a single app or the entire screen. To include app audio, enable **Capture System Audio**. This requires Android 10 or later and an app that permits capture. See the [Android screen-sharing steps](../platform-specific-issues/android.md#screen-sharing).
+* **Desktop.** Select a tab, window, or display offered by your browser. For audio from a Chrome or Edge tab, select that tab and enable its audio in the picker. See [how to capture an application's audio](cant-capture-an-applications-audio-when-screen-sharing.md).

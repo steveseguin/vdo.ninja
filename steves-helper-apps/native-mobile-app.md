@@ -35,7 +35,7 @@ Keep the complete viewer link, including any password or server settings. For Zo
 * **Reusing the same camera link:** choose your own **Stream ID** before starting. Copy the resulting viewer link from the app.
 * **A fixed camera within a room:** fill in both the stream ID and room name.
 
-Native iPhone/iPad screen sharing uses the app-generated viewer link and does not join rooms. Follow the [screen-sharing steps](#screen-sharing) for that mode.
+When sharing an iPhone or iPad screen with the native app, use the [app-generated viewer link](#screen-sharing). To share directly into a room on iOS or iPadOS 27 or later, open the guest invite in Safari and follow the [Safari screen-sharing steps](../guides/screen-share-your-iphone-ipad.md#share-from-safari).
 
 ### See the director's return video on the phone
 
@@ -79,7 +79,7 @@ Screen sharing can include app audio and microphone narration. For narration, en
 
 For a face-camera inset, enable **Camera overlay** and choose the front or rear camera. It uses a movable system Picture in Picture window that must stay visible. It generally needs iOS 18 or later on iPhone; if it is unavailable, sharing continues without it.
 
-If text is soft, try **Maximum**. If the broadcast freezes or stops, lower the quality and restart. See the [quality modes and limits](../guides/improving-quality-of-the-native-app.md#ios-screen-share-quality). Safari on iOS cannot share another app's screen.
+If text is soft, try **Maximum**. If the broadcast freezes or stops, lower the quality and restart. See the [quality modes and limits](../guides/improving-quality-of-the-native-app.md#ios-screen-share-quality).
 
 #### Android
 

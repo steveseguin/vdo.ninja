@@ -1,5 +1,5 @@
 ---
-description: Disables camera-sharing as an option
+description: Opens screen-sharing setup on a publisher link
 ---
 
 # \&screenshare
@@ -12,7 +12,10 @@ Sender-Side Option! ([`&push`](push.md))
 
 ## Details
 
-`&screenshare` will allow the guest to screen share by being directly asked to share a screen or window instead of being taken to the camera/screenshare selection screen.\
+Add `&screenshare` to a publisher link to open screen-sharing setup directly. The guest clicks **Select Screen to Share** and approves the browser's capture prompt. Try the [screen-sharing link](https://vdo.ninja/?screenshare).
+
+Starting with iOS 27 and iPadOS 27, the guest can switch to another app while Safari shares the screen. See the [iPhone and iPad walkthrough](../guides/screen-share-your-iphone-ipad.md#share-from-safari).
+
 ![](<../.gitbook/assets/image (1) (1) (1) (2) (1).png>)
 
 Starting with [v19](../releases/v19/) of VDO.Ninja, there is also the [`&screenshare2`](../newly-added-parameters/and-screenshare2.md) option; a minor UI variant that requires an additional button press, but more clearly preps the guest to the fact they will be sharing their screen.

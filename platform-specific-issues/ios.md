@@ -53,9 +53,11 @@ iOS does not work with the volume visualizer meter; it causes clicking noises wh
 
 ### Limited and capability-dependent browser controls
 
-Zoom, focus, exposure, torch, external-camera, and screen-capture controls vary by iOS/iPadOS release and device. VDO.Ninja exposes camera controls only when the active video track reports the corresponding capability; their absence is not necessarily a VDO.Ninja error. Browser screen capture remains more limited than desktop capture, so test the native app when Safari cannot provide a required control.
+Zoom, focus, exposure, torch, and external-camera controls vary by iOS/iPadOS release and device. VDO.Ninja exposes camera controls only when the active video track reports the corresponding capability.
 
-The native iOS app overcomes many of these browser limitations — see below.
+### Screen sharing
+
+Starting with iOS 27 and iPadOS 27, Safari can share other apps with OBS or a VDO.Ninja room. Choose **Share Entire Screen** before switching apps. On older versions, use the native app or mirror the device to a computer. See [how to share your iPhone or iPad screen](../guides/screen-share-your-iphone-ipad.md).
 
 ### Native app option
 
@@ -75,7 +77,7 @@ The VDO.Ninja native iOS app has grown significantly in features and is recommen
 * Optional **RTMP/SRT output** from single-camera sources, with separate encoder settings
 * Remote-audio monitoring, Social Stream Ninja chat/TTS, and an optional stream-health overlay
 
-To share Notes or another app, start **VDO.Ninja Screen Recorder** in Apple's broadcast picker, then switch apps. Safari on iOS cannot provide this workflow. Use **iOS Screen Share Quality → Maximum** for more detail, or lower the mode and restart if the broadcast becomes unstable. App audio and protected-content capture remain subject to ReplayKit restrictions.
+To share Notes or another app, start **VDO.Ninja Screen Recorder** in Apple's broadcast picker, then switch apps. Use **iOS Screen Share Quality → Maximum** for more detail, or lower the mode and restart if the broadcast becomes unstable. App audio and protected-content capture remain subject to ReplayKit restrictions.
 
 Native iOS screen sharing uses its generated viewer link or WHIP destination; its direct publisher does not join rooms. RTMP/SRT external output is for single-camera sources, not screen sharing, microphone-only mode, or dual-camera mixing. USB camera input is not exposed by the iOS app; external USB audio is a separate capability.
 

@@ -4,7 +4,9 @@ description: Some games may need settings tweaked to be captured properly with t
 
 # Can't screen capture certain games
 
-If you're struggling to capture a game with VDO.Ninja using the browser, a list of options are below.
+On a phone or tablet, start a screen share before opening the game. Follow the [iPhone and iPad walkthrough](../guides/screen-share-your-iphone-ipad.md) or the [Android instructions](../platform-specific-issues/android.md#screen-sharing). If only the game appears black, it may restrict capture.
+
+On a desktop PC, try the following.
 
 * On Windows, try the [Game Capture app](../steves-helper-apps/game-capture.md). It captures a selected game or app window and publishes it directly to VDO.Ninja, with window-specific audio capture and hardware-accelerated encoding.
 * Disable Fullscreen Optimizations: Right-click the game's .exe file, go to Properties > Compatibility, and check "Disable fullscreen optimizations"

@@ -39,7 +39,7 @@ These are encoder limits, not guaranteed results. The screen's aspect ratio is p
 
 For Notes, documents, and small text, try **Maximum**. If sharing freezes or stops, choose **Quality** or **Balanced** and restart the broadcast. A viewer request such as `&videobitrate=20000` cannot turn a 720p preset into a 1080p share.
 
-Broadcasting continues while you switch to Notes or another app. Safari on iOS cannot screen-share another app. See the [iPhone/iPad walkthrough](screen-share-your-iphone-ipad.md).
+Broadcasting continues while you switch to Notes or another app. For browser screen sharing, follow the [Safari walkthrough](screen-share-your-iphone-ipad.md#share-from-safari).
 
 ## Android capture quality
 

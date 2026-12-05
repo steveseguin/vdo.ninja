@@ -28,9 +28,9 @@ VDO.Ninja can send live video and audio from a browser, phone, tablet, or comput
 ## Quick start
 
 1. **Open VDO.Ninja:** Visit [https://vdo.ninja/](https://vdo.ninja/) in Chrome, Edge, Firefox, or Safari.
-2. **Choose your source:** Select "Add your Camera to OBS" to use a webcam or phone camera, or "Share your Screen" to stream a desktop or application window.
-3. **Grant permissions:** Allow camera and microphone access when prompted.
-4. **Start streaming:** Click "Start" and copy the provided VIEW link.
+2. Choose **Add your Camera to OBS** for a camera or **Remote Screenshare into OBS** for a screen.
+3. For a camera, allow camera and microphone access and click **Start**. For a screen, click **Select Screen to Share** and approve the browser's sharing prompt.
+4. Once your source is live, copy the **VIEW** link.
 5. **Share or capture:**
    * **Direct sharing:** Send the VIEW link to anyone who should watch the stream.
    * **OBS integration:** Add the VIEW link as a Browser Source in OBS Studio.
@@ -39,7 +39,7 @@ VDO.Ninja can send live video and audio from a browser, phone, tablet, or comput
 
 * **Smartphone as webcam:** Turn a phone into a wireless camera for OBS or browser-based meetings.
 * **Remote guests:** Bring in interview guests, podcast guests, or co-hosts.
-* **Screen sharing:** Share a desktop, game, browser tab, or application window.
+* Share a desktop, game, browser tab, or [iPhone or iPad screen](../guides/screen-share-your-iphone-ipad.md).
 * **High-quality audio:** Stream music, podcasts, or voice feeds with low latency.
 * **Production capture:** Pull remote video feeds straight into a live production workflow.
 

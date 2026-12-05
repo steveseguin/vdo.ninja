@@ -18,21 +18,12 @@ If using the Electron Capture app, please consider loading that app with Elevate
 
 If on macOS, please be sure to give your browser system-level access in macOS to access your screen.
 
-Chrome will let you share tabs, windows, and the entire screen, although audio capture is only available via Virtual Audio device (ie: Loopback) or tab-capture.
-
-Safari has very limited options; it lets you capture the entire screen, and that is mostly it.
+Choose a tab, window, or display from the browser's screen picker. For sound from a Chrome tab, select the tab and enable its audio in the picker.
 
 ### iOS
 
-If on iOS, there isn't an option available to screen share from within the browser or native iOS app, but you can wirelessly airplay your screen to a computer, and then window capture that output.
-
-Better than Airplay though, if you can connect your iPhone to a mac via USB, QuickTime supports USB-connected access to an iPhone's camera. This does not require any downloads and offers a high-quality stream. Using a virtual audio device, you can even capture IOS audio with this method.
-
-Please refer to this guide for more details:\
-[https://docs.vdo.ninja/guides/screen-share-your-iphone-ipad](https://docs.vdo.ninja/guides/screen-share-your-iphone-ipad)
+On an iPhone or iPad running version 27 or later, open the screen-share link or room invite in Safari and choose **Share Entire Screen**. If your device uses older software, use the native app or mirror the device to a computer. See the [iPhone and iPad walkthrough](../guides/screen-share-your-iphone-ipad.md).
 
 ### Android
 
-For Android users, downloading the VDO.Ninja APK file will let you screen share on Android, however you can't screen share via the browser on Android.
-
-The Android app is available here: [https://docs.vdo.ninja/steves-helper-apps/native-mobile-app-versions](https://docs.vdo.ninja/steves-helper-apps/native-mobile-app-versions)
+To share an Android app or your entire display, choose **SCREEN** in the [VDO.Ninja Android app](../platform-specific-issues/android.md#screen-sharing).

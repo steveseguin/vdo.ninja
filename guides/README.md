@@ -14,7 +14,7 @@ Choose the task you want to complete. New to VDO.Ninja? Start with [a phone came
 * [View-only screen sharing on an iPad or computer](view-only-screen-sharing.md)
 * [stream-apple-vision-pro-and-iphone-to-tiktok-with-obs.md](stream-apple-vision-pro-and-iphone-to-tiktok-with-obs.md "mention")
 * [how-to-mirror-a-video-while-full-screen-for-ipads-and-teleprompters.md](how-to-mirror-a-video-while-full-screen-for-ipads-and-teleprompters.md "mention")
-* [screen-share-your-iphone-ipad.md](screen-share-your-iphone-ipad.md "mention")
+* [Share an iPhone or iPad screen with OBS or a room](screen-share-your-iphone-ipad.md)
 * [how-to-get-iphones-to-output-1080p-videos.md](how-to-get-iphones-to-output-1080p-videos.md "mention")
 * [connecting-smartphone-to-computer-via-usb.md](connecting-smartphone-to-computer-via-usb.md "mention")
 * [connect-a-gopro-to-vdo.ninja.md](connect-a-gopro-to-vdo.ninja.md "mention")
