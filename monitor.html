@@ -366,24 +366,22 @@
 							if ("streamID" in e.data) {
 								streamID = e.data.streamID;
 							}
-							if (document.getElementById(UUID)){
-								if ("label" in e.data.remoteStats[UUID].info){
-									if (e.data.remoteStats[UUID].info.label){
-										if (!document.getElementById("label_"+UUID)){
-											document.getElementById(UUID).innerHTML = "<h1 class='small' id='label_"+UUID+"'></h1>" + document.getElementById(UUID).innerHTML;
-										}
-										document.getElementById("label_"+UUID).innerText = e.data.remoteStats[UUID].info.label + ", - a remote viewer of stream ID: "+streamID;
-									} else if (streamID){
-										if (!document.getElementById("label_"+UUID)){
-											document.getElementById(UUID).innerHTML = "<h1 class='small' id='label_"+UUID+"'></h1>" + document.getElementById(UUID).innerHTML;
-										}
-										document.getElementById("label_"+UUID).innerText = "Stats for a remote viewer of stream ID: "+streamID;
-									} else {
-										if (!document.getElementById("label_"+UUID)){
-											document.getElementById(UUID).innerHTML = "<h1 class='small' id='label_"+UUID+"'></h1>" + document.getElementById(UUID).innerHTML;
-										}
-										document.getElementById("label_"+UUID).innerText = "";
-									}
+							var container = document.getElementById(UUID);
+							var info = e.data.remoteStats[UUID].info;
+							if (container && info && "label" in info){
+								var heading = container.querySelector("h1.small");
+								if (!heading){
+									heading = document.createElement("h1");
+									heading.className = "small";
+									heading.id = "label_" + UUID;
+									container.prepend(heading);
+								}
+								if (info.label){
+									heading.innerText = info.label + ", - a remote viewer of stream ID: "+streamID;
+								} else if (streamID){
+									heading.innerText = "Stats for a remote viewer of stream ID: "+streamID;
+								} else {
+									heading.innerText = "";
 								}
 							}
 							
@@ -526,7 +524,7 @@
 					stat.data = 0;
 				}
 
-				var text = (canvas.previousElementSibling.innerHTML = stat.data);
+				canvas.previousElementSibling.textContent = stat.data;
 
 				var height = context.canvas.height;
 				var width = context.canvas.width;
