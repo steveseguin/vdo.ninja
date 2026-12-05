@@ -516,7 +516,8 @@ body.whitetheme {
 	background-color: #ffffff !important;
 }
 
-.whitetheme .directorBlock button:hover {
+.whitetheme .directorBlock button:hover,
+.whitetheme #saveTranscriptButton:hover {
 	background-color: #3b3b3b;
 }
 
@@ -4966,7 +4967,8 @@ label {
 .directorBlock:nth-child(4) {
 	background-color: var(--red-accent);
 }
-.directorBlock button {
+.directorBlock button,
+#saveTranscriptButton {
 	margin: 10px;
 	box-shadow: unset;
 	border:0;
@@ -4976,6 +4978,16 @@ label {
 	background-color: #2a2a2a;
 	color:white;
 	max-width:25%;
+}
+#saveTranscriptButton {
+	margin: 0 10px;
+	max-width: 100%;
+}
+@media (max-width: 800px) {
+	#saveTranscriptButton:not(.hidden) + #help_directors_room {
+		float: none !important;
+		display: block;
+	}
 }
 .directorBlock button i {
 	margin-right: 5px;
@@ -8082,6 +8094,8 @@ body.darktheme ul#roomnotes {
 	content: "\f086"; }
 .la-caret-right:before {
 	content: "\f0da"; }
+.la-download:before {
+	content: "\f019"; }
 .la-copy:before {
 	content: "\f0c5"; }
 .la-tools:before {

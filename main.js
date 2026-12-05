@@ -3084,6 +3084,13 @@ async function main() {
 		session.sessionLog = true;
 	}
 
+	try {
+		var transcriptCleanup = localStorage.getItem("vdoTranscriptCleanup");
+		if (transcriptCleanup && Number(transcriptCleanup) <= Date.now()) {
+			loadScript("./transcript-recovery.js?v=1").then(function () { return pruneDirectorTranscripts(); }).catch(warnlog);
+		}
+	} catch (e) { }
+
 	if (urlParams.has("sessionlogtranscript") || urlParams.has("slogtranscript") || urlParams.has("slogt")) {
 		session.sessionLogTranscript = true;
 	}

@@ -5495,7 +5495,7 @@ This command will display the incoming transcribed text-data as an overlay. You 
 
 See video for a walk-thru:
 
-Overlay text data is pulled from the source with [`&transcribe`](../../source-settings/transcribe.md) added.
+To download captions with speaker names and timestamps, see [Save a room transcript](https://docs.vdo.ninja/advanced-settings/settings-parameters/transcribe#save-a-room-transcript).
 
 [`&fontsize={percent}`](../view-parameters/fontsize.md) can be used to adjust the overlay font-size. 100% is default;
 
@@ -21207,7 +21207,17 @@ description: Enables transcription and closed captioning
 
 # &transcribe
 
-Sender-Side Option! ([`&push`](push.md))
+Add `&transcribe` to each speaker's guest or [publish link](https://docs.vdo.ninja/advanced-settings/setup-parameters/push) to caption their microphone. Add `&cc` to the link where you want to see the [live captions](https://docs.vdo.ninja/advanced-settings/settings-parameters/and-closedcaptions).
+
+## Save a room transcript
+
+1. Add `&transcribe&label=Alice` to each speaker's link, replacing `Alice` with their name. Include the director if they speak.
+2. Add `&sessionlogtranscript` to the main director's link. Add `&cc` as well if you want captions on screen.
+3. After the first caption, click **Save Transcript** in the director's room. Click it again any time for an updated CSV. Each row contains the speaker's name, their words, and the elapsed time since the first caption.
+
+Refreshing the director tab continues the same transcript when the room, password, and salt match. A signed-in director can reopen a finished meeting in a fresh tab in the same browser and download its transcript. The first new caption starts a separate transcript in that tab. Saved captions expire 48 hours after the last caption. If browser storage is blocked, download before refreshing or leaving.
+
+For a clean director view, use a guest to save the captions. Add `&cc&sessionlog&sessionlogtranscript` to the link of a guest who receives all the speakers. Keep that tab open and click **Hang Up** at the end. In the downloaded session log, filter the `type` column to `transcript` to read just the dialogue.
 
 ## Aliases
 
@@ -21227,21 +21237,11 @@ Example: `&transcribe=de-DE`
 
 ## Details
 
-The transcription service uses default browser/system mic as a source and cannot be muted.
+Transcription uses the browser's default microphone. If it picks up the wrong audio, check the browser's microphone setting. Muting your microphone in VDO.Ninja pauses your transcription. Unmuting resumes it.
 
-Generally needs to be used in conjunction with [`&closedcaptions`](../advanced-settings/settings-parameters/and-closedcaptions.md).
+If you embed a speaker's page in an iframe, the parent receives a `transcription-text` message for each finalized caption. The `value` field contains the words.
 
-* The transcription audio source will be the default microphone of the browser, which often is the same as the system's default input source.
-* It is not necessary the microphone that has been selected in VDO.Ninja. Please double check this if the transcription isn't working.
-* The mute button of VDO.Ninja will not work with this feature; at the moment anyways.
-* Only one transcription service can run at a time.
-* Chrome or other browsers will prevent the user from running multiple transcription services at a time. Since the transcription services of most browsers requires the Internet.
-
-You will normally need Internet access for this to work and be willing to tolerate the occasional hiccup that the browser's transcription service may cause. Service may stop for seconds at a time as a result.
-
-Certain Android devices may not require internet for the transcription to work.
-
-Does not work in Safari!
+Your browser may use an online speech recognition service. If captions do not appear, open the speaker's link in desktop Chrome, allow microphone access, and close any other tab using speech recognition.
 
 ## Related
 

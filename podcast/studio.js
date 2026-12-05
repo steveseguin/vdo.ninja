@@ -6536,13 +6536,9 @@ class PodcastStudioApp {
       {
         title: 'Live Captions',
         content: `
-          <p>VDO.Ninja supports real-time speech-to-text captions:</p>
-          <ul>
-            <li><strong>Enable captions</strong> — Add <code>&transcribe</code> to a guest's URL to enable browser-based speech recognition</li>
-            <li><strong>Display captions</strong> — Use <code>&showcc</code> on the viewer/scene URL to display incoming captions</li>
-            <li><strong>Overlay in OBS</strong> — Captions can be displayed as a text overlay in your stream</li>
-          </ul>
-          <p>Captions are processed locally in the browser using the Web Speech API — no third-party services required.</p>
+          <p>Add <code>&amp;transcribe</code> to each speaker's guest link. To display their captions in OBS, add <code>&amp;cc</code> to the scene link.</p>
+          <p>Your browser may send audio to an online speech recognition service.</p>
+          <p><a href="https://docs.vdo.ninja/advanced-settings/settings-parameters/transcribe#save-a-room-transcript" target="_blank" rel="noopener">Save a room transcript with speaker names and timestamps (CSV)</a></p>
         `,
       },
       {

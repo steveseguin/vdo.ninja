@@ -5725,6 +5725,9 @@ function removeStorage(cname) {
 }
 
 function clearStorage() {
+	if (localStorage.getItem("vdoTranscriptCleanup")) {
+		try { indexedDB.deleteDatabase("vdo-room-transcripts"); } catch (e) { }
+	}
 	localStorage.clear();
 	//clearCacheForCurrentSite(); // cache as well.
 	if (!session.cleanOutput) {
@@ -22905,6 +22908,7 @@ if (typeof window !== "undefined") {
 }
 
 session.hangup = function (reload = false, estop = false, preserveStreamTakeover = false) {
+	if (directorTranscript && !reload && !preserveStreamTakeover) closeDirectorTranscript(directorTranscript);
 	if (session.stopWhipRetries) session.stopWhipRetries();
 	if (session.iframeEle && session.iframeEle.stopWhep) session.iframeEle.stopWhep();
 	session.qosClosing = true; // Suppress reporting an intentional signaling close.
@@ -50500,6 +50504,7 @@ function setupClosedCaptions() {
 			if (Final_transcript.length > 0) {
 				log("FINAL:" + Final_transcript);
 				try {
+					if (session.sessionLogTranscript && session.director) appendDirectorTranscript(session.label || "Me", Final_transcript);
 					if (session.sessionLog && session.sessionLogTranscript) {
 						pushSessionLogEntry("transcript", session.label || "Me", Final_transcript);
 					}
@@ -50511,7 +50516,7 @@ function setupClosedCaptions() {
 					TranscriptionCounter += 1;
 					Final_transcript = "";
 					Interim_transcript = "";
-					pokeIframeAPI("transcription-text", Final_transcript);
+					pokeIframeAPI("transcription-text", data.transcript);
 				} catch (e) {
 					errorlog(e);
 				}
@@ -59734,7 +59739,6 @@ function getColorFromName(str, colorseed = false, totalcolors = false) {
 }
 
 function updateClosedCaptions(msg, label, UUID) {
-
 	if (!session.rpcs[UUID].color && session.ccColored) {
 		session.rpcs[UUID].color = getColorFromName(UUID);
 	}
@@ -62100,6 +62104,91 @@ var sessionLogData = [];
 var sessionLogStartTime = 0;
 var sessionLogDownloaded = false;
 
+var directorTranscript = null;
+var transcriptRetention = 48 * 60 * 60 * 1000;
+
+function directorTranscriptScope() {
+	if (!session.sessionLogTranscript || session.taintedSession === true || !session.roomid || !session.director || session.directorState !== true || (session.directorUUID && session.directorUUID !== session.UUID)) {
+		return false;
+	}
+	return JSON.stringify([session.realRoomId || session.roomid, session.password, session.salt, session.mainDirectorPassword || session.token || "", session.wss, (session.authUser && session.authUser.userId) || session.authToken || ""]);
+}
+
+function showDirectorTranscriptButton() {
+	var state = directorTranscript;
+	var show = state && state.scope === directorTranscriptScope() && !session.cleanOutput && !session.cleanDirector && !session.cleanViewer &&
+		state.updated > Date.now() - transcriptRetention && (state.lines.length || state.saved.length);
+	getById("saveTranscriptButton").classList.toggle("hidden", !show);
+}
+
+function setTranscriptExpiry(state) {
+	clearTimeout(state.timer);
+	if (state.updated) {
+		state.timer = setTimeout(function () {
+			if (directorTranscript === state) {
+				syncDirectorTranscript();
+			}
+		}, Math.max(0, state.updated + transcriptRetention - Date.now()));
+	}
+}
+
+function closeDirectorTranscript(state) {
+	directorTranscript = null;
+	clearTimeout(state.timer);
+	if (state.pagehide) window.removeEventListener("pagehide", state.pagehide);
+	try { sessionStorage.removeItem("vdoTranscriptRun"); } catch (e) { }
+	if (state.db) finishTranscriptRecovery(state);
+	if (state.release) state.release();
+	showDirectorTranscriptButton();
+}
+
+function syncDirectorTranscript() {
+	var scope = directorTranscriptScope();
+	var state = directorTranscript;
+	if (state && (state.scope !== scope || (state.updated && Date.now() - state.updated >= transcriptRetention))) {
+		closeDirectorTranscript(state);
+		state = null;
+	}
+	if (scope && !state) {
+		state = { scope: scope, saved: [], lines: [], started: 0, updated: 0 };
+		directorTranscript = state;
+		state.ready = loadScript("./transcript-recovery.js?v=1").then(function () {
+			if (directorTranscript === state) return restoreDirectorTranscript(state);
+		}).catch(warnlog);
+	}
+	showDirectorTranscriptButton();
+	return state;
+}
+
+function appendDirectorTranscript(source, content) {
+	var state = syncDirectorTranscript();
+	if (!state || !content) return;
+	var now = Date.now();
+	if (state.preview) {
+		state.saved = [];
+		state.started = 0;
+		state.preview = false;
+	}
+	if (!state.started) state.started = now;
+	var entry = { at: now, source: source, content: content };
+	state.updated = now;
+	state.lines.push(entry);
+	if (state.db) storeTranscriptLines(state, [entry], state.saved.length + state.lines.length - 1);
+	setTranscriptExpiry(state);
+	showDirectorTranscriptButton();
+}
+
+async function saveDirectorTranscript() {
+	var state = syncDirectorTranscript();
+	if (!state || session.cleanDirector || session.cleanViewer || session.cleanOutput) return;
+	await state.ready;
+	if (directorTranscript !== state || state.scope !== directorTranscriptScope() || state.updated <= Date.now() - transcriptRetention) return;
+	var rows = state.saved.concat(state.lines).map(function (entry) {
+		return { type: "transcript", time: (entry.at - state.started) / 1000, source: entry.source, content: entry.content };
+	});
+	if (rows.length) downloadSessionRows(rows, "vdo-ninja-transcript-");
+}
+
 function pushSessionLogEntry(type, source, content) {
 	if (!session.sessionLog) { return; }
 	if (!sessionLogStartTime) {
@@ -62167,10 +62256,13 @@ function downloadSessionLog() {
 	if (!sessionLogData.length) { return; }
 	if (sessionLogDownloaded) { return; }
 	sessionLogDownloaded = true;
+	downloadSessionRows(sessionLogData, "vdo-ninja-session-log-");
+}
 
+function downloadSessionRows(rows, prefix) {
 	var csv = "index,time_seconds,timecode,type,source,content\n";
-	for (var i = 0; i < sessionLogData.length; i++) {
-		var entry = sessionLogData[i];
+	for (var i = 0; i < rows.length; i++) {
+		var entry = rows[i];
 		var timecode = formatSessionLogTimecode(entry.time);
 		var content = (entry.content || "").replace(/"/g, '""');
 		var source = (entry.source || "").replace(/"/g, '""');
@@ -62178,7 +62270,7 @@ function downloadSessionLog() {
 	}
 
 	var timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-	var filename = "vdo-ninja-session-log-" + (session.roomid || session.streamID || "local") + "-" + timestamp + ".csv";
+	var filename = prefix + (session.roomid || session.streamID || "local") + "-" + timestamp + ".csv";
 
 	try {
 		var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });

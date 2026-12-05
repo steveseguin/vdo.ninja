@@ -141,6 +141,7 @@ Read [URL parameter basics](https://docs.vdo.ninja/getting-started/the-power-of-
 - [Recording options](https://docs.vdo.ninja/guides/options-to-record-streams.md): Local, remote, and backup recording approaches.
 - [Recording consistency](https://docs.vdo.ninja/guides/recording-video-with-consistent-results.md): Network, buffering, and recording-method tradeoffs.
 - [Recording formats](https://docs.vdo.ninja/guides/recording-format-options-and-settings.md): Codecs, containers, and browser compatibility.
+- [Save a room transcript with speaker names and timestamps (CSV)](https://docs.vdo.ninja/advanced-settings/settings-parameters/transcribe.md#save-a-room-transcript)
 - [Cloud Sync](https://docs.vdo.ninja/guides/cloud-sync-google-drive-and-dropbox.md): Google Drive and Dropbox recording uploads.
 - [Recording parameters](https://docs.vdo.ninja/advanced-settings/recording-parameters.md): Recording-related URL controls.
 - [Game Capture and Spout2](https://docs.vdo.ninja/guides/using-game-capture-with-vdo.ninja.md): Windows gameplay, app audio, avatars, and transparent-video workflows.

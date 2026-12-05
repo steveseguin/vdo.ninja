@@ -7416,6 +7416,7 @@ WebRTC.Media = (function () {
 
 	session.newMainDirectorSetup = function () {
 		log("session.newMainDirectorSetup");
+		if (session.sessionLogTranscript && session.director) syncDirectorTranscript();
 		if (session.directorUUID in session.pcs) {
 			if (session.pcs[session.directorUUID].stats && session.pcs[session.directorUUID].stats.info) {
 				session.pcs[session.directorUUID].stats.info.director = true;
@@ -8155,6 +8156,7 @@ WebRTC.Media = (function () {
 					//	msg1.request = "claim";
 					//	session.sendMsg(msg1);
 					//}
+					if (session.director && session.sessionLogTranscript) syncDirectorTranscript();
 					session.alreadyJoinedMembers = msg.list;
 					session.listPromise.resolve(msg.list); // used for rooms  -- this is being de-salted on its own
 					// Only a successful room listing starts data-only publishing; denied joins also resolve listPromise.
@@ -8483,6 +8485,7 @@ WebRTC.Media = (function () {
 									}
 								}
 								session.directorState = false;
+								if (session.sessionLogTranscript && session.director) syncDirectorTranscript();
 								pokeAPI("director", false);
 								pokeIframeAPI("director", false);
 								try {
@@ -8892,6 +8895,7 @@ WebRTC.Media = (function () {
 					}
 					if (msg.rejected === "requestCoDirector") {
 						session.directorState = false;
+						if (session.sessionLogTranscript && session.director) syncDirectorTranscript();
 						if (!session.cleanOutput) {
 							warnUser(getTranslation("director-denied"));
 							//getById("head4").innerHTML = getTranslation("not-the-director");
@@ -9295,6 +9299,9 @@ WebRTC.Media = (function () {
 
 				if ("transcript" in msg) {
 					log(msg);
+					if (session.sessionLogTranscript && session.director && msg.isFinal && typeof msg.transcript === "string") {
+						appendDirectorTranscript(session.rpcs[UUID].label || "Unknown", msg.transcript);
+					}
 					if (session.closedCaptions) {
 						updateClosedCaptions(msg, session.rpcs[UUID].label, UUID);
 					}
