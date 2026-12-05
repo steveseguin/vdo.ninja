@@ -175,6 +175,7 @@
 			var encoder = "";
 			var Round_Trip_Time_ms = "";
 			var recordResults = false;
+			var stopPreviousSpeedtest = null;
 			var speedtestPublisherParams = [
 				"quality", "width", "w", "height", "h", "aspectratio", "ar",
 				"frameRate", "fr", "fps", "maxframerate", "mfr", "mfps",
@@ -315,6 +316,10 @@
 			function loadIframe(zone="") {
 				// this is pretty important if you want to avoid camera permission popup problems. YOu need to load the iFRAME after  you load the parent body. A quick solution is like: <body onload=>loadIframe();"> !!!
 
+				if (stopPreviousSpeedtest) {
+					stopPreviousSpeedtest();
+					stopPreviousSpeedtest = null;
+				}
 				document.getElementById("container").innerHTML = "";
 
 				var streamID = "";
@@ -333,14 +338,14 @@
 				remoteLinkContainer.innerHTML = "<a style='color:#CCC' target='_blank'>Remote Monitoring Link</a><br />";
 				remoteLinkContainer.querySelector("a").href = "./monitor?sid=" + streamID;
 
-				var iframe = document.createElement("iframe");
+				var publisherFrame = document.createElement("iframe");
 				var iframeContainer = document.createElement("span");
 
-				iframe.allow="autoplay;camera;microphone;display-capture;screen-wake-lock;";
-				iframe.allowtransparency="true";
-				iframe.allowfullscreen ="true";
+				publisherFrame.allow="autoplay;camera;microphone;display-capture;screen-wake-lock;";
+				publisherFrame.allowtransparency="true";
+				publisherFrame.allowfullscreen ="true";
 
-				//iframe.allow = "autoplay";
+				//publisherFrame.allow = "autoplay";
 				var srcString =	"./?push=" + streamID + "&cleanish&privacy";
 				srcString = appendSpeedtestParams(srcString, speedtestPublisherParams);
 				srcString += "&"+testType+"&audiodevice=0&fullscreen&transparent&darkmode&remote&speedtest="+zone;
@@ -350,7 +355,7 @@
 				});
 
 				// we are changing some text on page load, just to demonstrate what's possible.
-				iframe.onload = function (e) {
+				publisherFrame.onload = function (e) {
 					e.target.contentWindow.postMessage(
 						{
 							function: "changeHTML",
@@ -360,9 +365,9 @@
 						"*"
 					);
 				};
-				iframe.src = srcString;
+				publisherFrame.src = srcString;
 
-				iframeContainer.appendChild(iframe);
+				iframeContainer.appendChild(publisherFrame);
 
 				var title = document.createElement("h3");
 				title.innerText = "Local video feed";
@@ -374,18 +379,10 @@
 				document.getElementById("container").appendChild(feeds);
 				document.getElementById("feeds").appendChild(iframeContainer);
 
-				setInterval(function (iframe1) {
-					try {
-						iframe1.contentWindow.postMessage({ getStats: true }, "*");
-					} catch(e){
-						clearInterval(this);
-					}
-				}, 1000, iframe);
-
-				var iframe = document.createElement("iframe");
+				var viewerFrame = document.createElement("iframe");
 				var iframeContainer = document.createElement("span");
 
-				iframe.allow = "autoplay";
+				viewerFrame.allow = "autoplay";
 				// I've removed &privacy from the view link, and left it just on the push link. This hopefully solves compatibility issues
 				var srcString = "./?view=" + streamID + "&cleanish&noaudio&scale=0&speedtest="+zone; // No TURN servers set on the reciever. Don't want to query for TURN servers needlessly.
 				srcString = appendSpeedtestParams(srcString, speedtestViewerParams);
@@ -402,9 +399,9 @@
 					recordResults = true;
 				}
 
-				iframe.src = srcString;
+				viewerFrame.src = srcString;
 
-				iframeContainer.appendChild(iframe);
+				iframeContainer.appendChild(viewerFrame);
 
 				var title = document.createElement("h3");
 				title.innerText = "Server video feed";
@@ -422,7 +419,7 @@
 				button.innerHTML = "Low Bitrate";
 				button.className = "grey";
 				button.onclick = function () {
-					iframe.contentWindow.postMessage({ bitrate: 30 }, "*");
+					viewerFrame.contentWindow.postMessage({ bitrate: 30 }, "*");
 					bitrate.target = 30;
 				};
 				buttonContainer.appendChild(button);
@@ -431,7 +428,7 @@
 				button.innerHTML = "High Bitrate";
 				button.className = "grey";
 				button.onclick = function () {
-					iframe.contentWindow.postMessage({ bitrate: 6000 }, "*");
+					viewerFrame.contentWindow.postMessage({ bitrate: 6000 }, "*");
 					bitrate.target = 6000;
 				};
 				buttonContainer.appendChild(button);
@@ -440,7 +437,7 @@
 				button.innerHTML = "Default Bitrate";
 				button.className = "grey active";
 				button.onclick = function () {
-					iframe.contentWindow.postMessage({ bitrate: -1 }, "*");
+					viewerFrame.contentWindow.postMessage({ bitrate: -1 }, "*");
 					bitrate.target = 3000;
 				};
 				buttonContainer.appendChild(button);
@@ -450,28 +447,24 @@
 				button.className = "red";
 				button.style.display = "none";
 				button.onclick = function () {
-					iframe.contentWindow.postMessage({ close: true }, "*");
+					viewerFrame.contentWindow.postMessage({ close: true }, "*");
 				};
 				buttonContainer.appendChild(button);
 
 				document.getElementById("container").appendChild(buttonContainer);
 
-				setInterval(function (iframe1) {
-					try {
-						iframe1.contentWindow.postMessage({ getStats: true }, "*");
-					} catch(e){
-						clearInterval(this);
-					}
-				}, 1000, iframe);
+				var statsTimer = setInterval(function () {
+					if (publisherFrame.contentWindow) publisherFrame.contentWindow.postMessage({ getStats: true }, "*");
+					if (viewerFrame.contentWindow) viewerFrame.contentWindow.postMessage({ getStats: true }, "*");
+				}, 1000);
 
-				var eventMethod = window.addEventListener
-					? "addEventListener"
-					: "attachEvent";
-				var eventer = window[eventMethod];
-				var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 				var previousResolution;
 
-				eventer(messageEvent, function (e) {
+				function handleSpeedtestMessage(e) {
+					if (e.origin !== window.location.origin || !e.source) return;
+					if (e.source !== publisherFrame.contentWindow && e.source !== viewerFrame.contentWindow) return;
+					if (!e.data || typeof e.data !== "object") return;
+
 					if ("action" in e.data) {
 					
 					
@@ -590,7 +583,22 @@
 							request.send(JSON.stringify(e.data.stats));
 						}
 					}
-				});
+				}
+
+				if (window.addEventListener) {
+					window.addEventListener("message", handleSpeedtestMessage);
+				} else {
+					window.attachEvent("onmessage", handleSpeedtestMessage);
+				}
+
+				stopPreviousSpeedtest = function () {
+					clearInterval(statsTimer);
+					if (window.removeEventListener) {
+						window.removeEventListener("message", handleSpeedtestMessage);
+					} else {
+						window.detachEvent("onmessage", handleSpeedtestMessage);
+					}
+				};
 			}
 
 			
