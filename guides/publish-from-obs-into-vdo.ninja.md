@@ -4,7 +4,9 @@ description: Send an OBS scene into VDO.Ninja with Virtual Camera for video and 
 
 # Publish from OBS into VDO.Ninja
 
-Use **OBS Virtual Camera** for the picture and a **virtual audio cable** for sound. You can keep streaming or recording in OBS while sharing this feed.
+To send your OBS program and audio directly into a room, follow [Publish your OBS scene with the Ninja OBS Plugin](using-ninja-obs-plugin-with-vdo.ninja.md#publish-your-obs-scene).
+
+To join from a browser, use **OBS Virtual Camera** for the picture and a **virtual audio cable** for sound. You can keep streaming or recording in OBS while sharing this feed.
 
 You need [OBS Studio](https://obsproject.com/download), a browser such as Chrome, and [VB-CABLE](https://vb-audio.com/Cable/) if you want OBS audio. The audio screenshots below use Windows; see [macOS audio options](../platform-specific-issues/macos.md#capturing-audio) for Mac.
 

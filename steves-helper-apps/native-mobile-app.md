@@ -37,6 +37,16 @@ Keep the complete viewer link, including any password or server settings. For Zo
 
 Native iPhone/iPad screen sharing uses the app-generated viewer link and does not join rooms. Follow the [screen-sharing steps](#screen-sharing) for that mode.
 
+### See the director's return video on the phone
+
+Have the director start sharing their camera or program feed. Open the guest invite on the phone with `&broadcast` added, for example `https://vdo.ninja/?room=YOUR_ROOM&broadcast`. Keep any password in the invite. Choose **Web version** if the app asks, then join with your camera. You can send your camera and watch the director at the same time. To see a specific published stream instead, use [`&broadcast=STREAM_ID`](../advanced-settings/view-parameters/broadcast.md).
+
+### Adjust the phone camera from the director's room
+
+In the native app, select a camera, enter the director's room name and password, and start the stream. In the director's browser, open **Advanced Video Settings** on that guest's tile. The controls depend on the active camera. For example, a supported zoom control lets the director tighten the shot while watching the preview. Android's **Remote camera access** can stay **Off** when only the room director needs access.
+
+For a guest using **Web version** for return video, also add `&ptz` to their invite if the director needs zoom. The guest should allow camera control if their browser asks. See [director camera controls](../guides/ptz-remote-control.md#director-control-rooms).
+
 ## Capture modes
 
 | Mode | Use it for |
@@ -149,9 +159,9 @@ Enable **Local Recording** to save a copy on the device, as a backup or to share
 
 ### Talkback
 
-**Remote Audio Stream** plays a VDO.Ninja audio stream on the phone while it publishes, for producer talkback, IFB-style monitoring, program audio, or a cue feed. Enable it, enter the producer's audio-only stream ID if needed, and use headphones. Turn on echo cancellation if you use the phone speaker. Keep talkback out of the program feed unless viewers should hear it.
+To hear the director while publishing from the native app, open **Advanced Settings > Incoming Audio**. Under **Listen to**, choose **One stream** and enter the director's publishing stream ID in **Remote Stream ID**. To hear all the room participants, enter the room name and choose **Everyone in room**. Use headphones for talkback.
 
-<figure><img src="../.gitbook/assets/vdo-native-app/phone-health-camera-remote.png" alt="Native app settings showing Stream Health Overlay, Professional Camera Controls, and Remote Audio Stream" width="360"><figcaption><p>Remote Audio Stream can bring a separate VDO.Ninja audio feed into the native app while the app is publishing.</p></figcaption></figure>
+<figure><img src="../.gitbook/assets/vdo-native-app/phone-health-camera-remote.png" alt="Older app layout showing the Remote Audio Stream setting" width="360"><figcaption><p>On older versions, enable Remote Audio Stream and enter the stream ID you want to hear.</p></figcaption></figure>
 
 ## Social Stream Ninja
 
