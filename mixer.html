@@ -4299,11 +4299,17 @@
 		}
 		
 		iframe.onload = function(){
+			var director = iframe.contentWindow;
+			var control = document.getElementById(mixerRemote ? "mixerRemoteStatus" : "openCoMixer");
+			director.miniTranslate(control, mixerRemote ? "mixer-wait-for-main" : "open-co-mixer");
+			if (director.session && director.session.languageRequest){
+				director.session.languageRequest.then(function(){
+					director.miniTranslate(control);
+				});
+			}
 			if (mixerRemote){
-				iframe.contentWindow.miniTranslate(document.getElementById("mixerRemoteStatus"), "mixer-wait-for-main");
 				return;
 			}
-			iframe.contentWindow.miniTranslate(document.getElementById("openCoMixer"), "open-co-mixer");
 			if (remoteSyncOBS){
 				iframe.contentWindow.postMessage({ layouts: savedSession.layouts , obsSceneTriggers: savedSession.obsScenes}, "*"); 
 			} else {

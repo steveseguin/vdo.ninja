@@ -678,40 +678,46 @@
 				return;
 			}
 
-			peerTable.innerHTML = peers.map(function (peer) {
-				var labelBits = [];
-				if (peer.label) {
-					labelBits.push(peer.label);
-				}
-				if (peer.streamID) {
-					labelBits.push(peer.streamID);
-				}
-				var impairmentText = "<span class=\"muted\">none</span>";
-				if (peer.impairment) {
-					impairmentText = "seen=" + peer.impairment.seen +
-						"<br>delayed=" + peer.impairment.delayed +
-						"<br>dropped=" + peer.impairment.dropped;
-				}
-				return [
-					"<tr>",
-					"<td><code>" + peer.uuid + "</code></td>",
-					"<td>" + (labelBits.length ? labelBits.join("<br>") : "<span class=\"muted\">n/a</span>") + "</td>",
-					"<td>" + formatValue(peer.rpcBuffer) + "</td>",
-					"<td>" + formatValue(peer.effectiveBuffer) + "</td>",
-					"<td>" + formatValue(peer.bufferLevel) + "</td>",
-					"<td>" + (peer.rebuffering === null ? "n/a" : (peer.rebuffering ? "<span class=\"bad\">true</span>" : "<span class=\"good\">false</span>")) + "</td>",
-					"<td>" + impairmentText + "</td>",
-					"</tr>"
-				].join("");
-			}).join("");
-
 			var current = uuidSelect.value;
-			uuidSelect.innerHTML = peers.map(function (peer) {
-				return '<option value="' + peer.uuid + '">' + peer.uuid + (peer.label ? " (" + peer.label + ")" : "") + "</option>";
-			}).join("");
-			if (current && peers.some(function (peer) { return peer.uuid === current; })) {
-				uuidSelect.value = current;
-			}
+			var decodedLabel = document.createElement("textarea");
+			peerTable.textContent = "";
+			uuidSelect.textContent = "";
+			peers.forEach(function (peer) {
+				decodedLabel.innerHTML = peer.label || "";
+				var label = decodedLabel.value;
+				var row = peerTable.insertRow();
+				var code = document.createElement("code");
+				code.textContent = peer.uuid;
+				row.insertCell().appendChild(code);
+
+				var labelCell = row.insertCell();
+				labelCell.textContent = label;
+				if (peer.streamID) {
+					if (label) {
+						labelCell.appendChild(document.createElement("br"));
+					}
+					labelCell.append(peer.streamID);
+				} else if (!label) {
+					labelCell.innerHTML = '<span class="muted">n/a</span>';
+				}
+
+				row.insertCell().textContent = formatValue(peer.rpcBuffer);
+				row.insertCell().textContent = formatValue(peer.effectiveBuffer);
+				row.insertCell().textContent = formatValue(peer.bufferLevel);
+				row.insertCell().innerHTML = peer.rebuffering === null ? "n/a" : (peer.rebuffering ? '<span class="bad">true</span>' : '<span class="good">false</span>');
+				var impairmentCell = row.insertCell();
+				if (peer.impairment) {
+					impairmentCell.innerText = "seen=" + peer.impairment.seen + "\ndelayed=" + peer.impairment.delayed + "\ndropped=" + peer.impairment.dropped;
+				} else {
+					impairmentCell.innerHTML = '<span class="muted">none</span>';
+				}
+
+				var option = document.createElement("option");
+				option.value = peer.uuid;
+				option.textContent = peer.uuid + (label ? " (" + label + ")" : "");
+				option.selected = peer.uuid === current;
+				uuidSelect.appendChild(option);
+			});
 		}
 
 		function updateCodeSnippet() {
@@ -724,7 +730,7 @@
 				'iframe.contentWindow.postMessage({ setBufferDelay: ' + delay + ' }, "*");',
 				"",
 				"// Retarget one active peer",
-				'iframe.contentWindow.postMessage({ setBufferDelay: ' + delay + ', UUID: "' + uuid + '" }, "*");',
+				'iframe.contentWindow.postMessage({ setBufferDelay: ' + delay + ', UUID: ' + JSON.stringify(uuid) + ' }, "*");',
 				"",
 				"// Retarget all active peers",
 				'iframe.contentWindow.postMessage({ setBufferDelay: ' + delay + ', UUID: "*" }, "*");'

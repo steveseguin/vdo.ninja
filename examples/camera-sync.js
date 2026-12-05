@@ -247,10 +247,18 @@
 		try {
 			if (location.protocol === "file:") { throw new Error("Serve this page over HTTPS or localhost so the iframe API can identify its origin."); }
 			var lines = el("links").value.split(/\r?\n/).filter(function (line) { return line.trim(); });
-			if (lines.length < 2 || lines.length > 8) { throw new Error("Add between two and eight individual camera view links."); }
+			var links = [];
+			for (var i = 0; i < lines.length; i++) {
+				// Copy all view links puts a numbered camera heading before each URL.
+				if (/^Camera [1-8]$/.test(lines[i].trim()) && i + 1 < lines.length) {
+					i++;
+				}
+				links.push(lines[i]);
+			}
+			if (links.length < 2 || links.length > 8) { throw new Error("Add between two and eight individual camera view links."); }
 			var urls = [];
 			var seen = {};
-			lines.forEach(function (line) {
+			links.forEach(function (line) {
 				var url;
 				try { url = new URL(line.trim()); } catch (err) { throw new Error("“" + line.trim().slice(0, 60) + "” is not a complete link. Paste the full view link, starting with https://."); }
 				var id = url.searchParams.get("streamid") || url.searchParams.get("view") || url.searchParams.get("v") || url.searchParams.get("V") || url.searchParams.get("pull");

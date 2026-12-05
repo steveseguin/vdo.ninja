@@ -64,13 +64,13 @@
 		for (var i=0;i<listOfStreamIDs.length;i++){
 		
 			var button = document.createElement("a");
-			button.innerHTML = "Invite "+listOfStreamIDs[i];
+			button.textContent = "Invite "+listOfStreamIDs[i];
 			button.target = "_blank";
 			button.href = "../?room=teststeve123&password=1234&broadcast&transparent&autostart&nmb&nvb&gain=0&webcam&l=stevetest&push="+listOfStreamIDs[i];
 			iframeContainer.appendChild(button);
 			
 			var button = document.createElement("button");
-			button.innerHTML = "TOGGLE "+listOfStreamIDs[i];
+			button.textContent = "TOGGLE "+listOfStreamIDs[i];
 			button.dataset.sid = listOfStreamIDs[i];
 			button.onclick = function(){
 				  iframe.contentWindow.postMessage({
@@ -113,9 +113,13 @@
 			
 			if ("streamIDs" in e.data){
 				var outputWindow = document.createElement("div");
-				outputWindow.innerHTML = "streamID list:<br />";
+				outputWindow.textContent = "streamID list:";
+				var decodedLabel = document.createElement("textarea");
 				for (var key in e.data.streamIDs) {
-					outputWindow.innerHTML += "streamID: " +  key + ", label:"+e.data.streamIDs[key] + "\n";          
+					decodedLabel.innerHTML = String(e.data.streamIDs[key]);
+					var line = document.createElement("div");
+					line.textContent = "streamID: " + key + ", label:" + decodedLabel.value;
+					outputWindow.appendChild(line);
 				}
 				outputWindow.style.border="1px dotted black";
 				iframeContainer.appendChild(outputWindow);

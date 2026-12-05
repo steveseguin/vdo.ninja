@@ -673,7 +673,7 @@
 			delayReadout.textContent = delayMs + " ms";
 			delaySubreadout.textContent = barsDelayed.toFixed(2) + " bars, " + Math.round(frames) + " frames at " + fps + " fps";
 
-			var selectedStream = streamSelect.value ? '"' + streamSelect.value + '"' : '"streamID123"';
+			var selectedStream = JSON.stringify(streamSelect.value || "streamID123");
 			codeSnippet.textContent = [
 				"const delayMs = " + delayMs + ";",
 				"",
@@ -692,6 +692,7 @@
 		function getRemoteStreams() {
 			var streams = [];
 			var detailedState = stateCache.detailedState || {};
+			var decodedLabel = document.createElement("textarea");
 			for (var streamID in detailedState) {
 				if (!Object.prototype.hasOwnProperty.call(detailedState, streamID)) {
 					continue;
@@ -700,6 +701,8 @@
 				if (!item || item.localStream) {
 					continue;
 				}
+				decodedLabel.innerHTML = item.label || "";
+				item.displayLabel = decodedLabel.value;
 				streams.push(item);
 			}
 			streams.sort(function (a, b) {
@@ -722,7 +725,7 @@
 			streams.forEach(function (item) {
 				var option = document.createElement("option");
 				option.value = item.streamID;
-				option.textContent = (item.label ? item.label + " " : "") + "(" + item.streamID + ")";
+				option.textContent = (item.displayLabel ? item.displayLabel + " " : "") + "(" + item.streamID + ")";
 				if (item.streamID === previous) {
 					option.selected = true;
 				}
@@ -741,22 +744,24 @@
 			}
 
 			var inbound = (stateCache.stats && stateCache.stats.inbound) || {};
-			var rows = streams.map(function (item) {
+			streamTable.textContent = "";
+			streams.forEach(function (item) {
 				var stats = inbound[item.streamID] || {};
 				var chunkStats = stats.chunked_mode_video || {};
 				var requested = item.chunkedBufferOverride !== false ? item.chunkedBufferOverride : item.chunkedBufferDefault;
-				var status = chunkStats.rebuffering ? '<span class="bad">rebuffering</span>' : '<span class="good">steady</span>';
-				return [
-					"<tr>",
-					"<td><strong>" + (item.label || "Unnamed") + "</strong><br><span class=\"muted\">" + item.streamID + "</span></td>",
-					"<td>" + formatMs(requested) + "</td>",
-					"<td>" + formatMs(chunkStats.buffer_buffer) + "</td>",
-					"<td>" + formatMs(chunkStats.buffer_level) + "</td>",
-					"<td>" + status + "</td>",
-					"</tr>"
-				].join("");
+				var row = streamTable.insertRow();
+				var streamCell = row.insertCell();
+				var name = document.createElement("strong");
+				name.textContent = item.displayLabel || "Unnamed";
+				var id = document.createElement("span");
+				id.className = "muted";
+				id.textContent = item.streamID;
+				streamCell.append(name, document.createElement("br"), id);
+				row.insertCell().textContent = formatMs(requested);
+				row.insertCell().textContent = formatMs(chunkStats.buffer_buffer);
+				row.insertCell().textContent = formatMs(chunkStats.buffer_level);
+				row.insertCell().innerHTML = chunkStats.rebuffering ? '<span class="bad">rebuffering</span>' : '<span class="good">steady</span>';
 			});
-			streamTable.innerHTML = rows.join("");
 		}
 
 		function renderSelectedStatus(streams) {
@@ -789,7 +794,7 @@
 			var chunkMessage = renderChunkEvent(selected.streamID);
 
 			var statusParts = [];
-			statusParts.push("Selected stream: " + (selected.label || selected.streamID));
+			statusParts.push("Selected stream: " + (selected.displayLabel || selected.streamID));
 			statusParts.push("Requested default: " + formatMs(selected.chunkedBufferDefault));
 			statusParts.push("Requested override: " + (selected.chunkedBufferOverride === false ? "none" : formatMs(selected.chunkedBufferOverride)));
 			statusParts.push("Target now: " + formatMs(chunkStats.buffer_buffer));

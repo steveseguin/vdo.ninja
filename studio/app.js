@@ -2458,9 +2458,12 @@ function bindEvents() {
 		directorButton.disabled = false;
 		directorButton.setAttribute("aria-pressed", "false");
 		stage.dataset.directorOpen = "false";
-		if (typeof directorFrame.contentWindow.miniTranslate === "function") {
-			directorFrame.contentWindow.miniTranslate(directorButton);
-			directorFrame.contentWindow.miniTranslate(directorReturn.parentElement);
+		const director = directorFrame.contentWindow;
+		if (typeof director.miniTranslate === "function") {
+			Promise.resolve(director.session && director.session.languageRequest).then(() => {
+				director.miniTranslate(directorButton);
+				director.miniTranslate(directorReturn.parentElement);
+			});
 		}
 		setStatus("Connected", "live");
 		framePost({ previewMode: true, layout: buildLayoutPayload(getActiveScene()), target: "*" });
