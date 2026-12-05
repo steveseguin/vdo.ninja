@@ -40545,6 +40545,8 @@ function stopPrimaryScreenShare(restoreCamera = true) {
 
 var ipcRenderer = false;
 var ElectronDesktopCapture = false;
+var isElectronCaptureApp = false;
+var electronHostDisplayMedia = null;
 var electronAppAudioInstance = null;
 var electronAppAudioSupportChecked = false;
 var electronAppAudioSupported = false;
@@ -41072,12 +41074,28 @@ async function createElectronDesktopAudioStream() {
 
 if (navigator.userAgent.toLowerCase().indexOf(" electron/") > -1) {
 	// this enables Screen Capture in Electron
+	isElectronCaptureApp = / (?:elecap|VDON\.Electron\.Capture\.App)\//i.test(navigator.userAgent) ||
+		!!(window.electronApi && typeof window.electronApi.exposeDoSomethingInWebApp === "function" && typeof window.electronApi.updateVersion === "function");
+	if (!isElectronCaptureApp && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
+		electronHostDisplayMedia = navigator.mediaDevices.getDisplayMedia;
+	}
 	try {
 		if (!ipcRenderer) {
 			ipcRenderer = require("electron").ipcRenderer;
 		}
+		if (!ipcRenderer || typeof ipcRenderer.sendSync !== "function") {
+			throw new Error("Electron capture IPC is unavailable");
+		}
 
-		window.navigator.mediaDevices.getDisplayMedia = (constraints = false) => {
+		window.navigator.mediaDevices.getDisplayMedia = async constraints => {
+			if (electronHostDisplayMedia) {
+				try {
+					return await electronHostDisplayMedia.call(navigator.mediaDevices, constraints);
+				} catch (err) {
+					// Older wrappers may only implement the getSources IPC picker.
+					if (err.name !== "NotSupportedError") throw err;
+				}
+			}
 			return new Promise(async (resolve, reject) => {
 				try {
 					if (session.autostart) {
@@ -41432,7 +41450,7 @@ if (navigator.userAgent.toLowerCase().indexOf(" electron/") > -1) {
 		};
 		ElectronDesktopCapture = true;
 	} catch (e) {
-		warnlog("Couldn't load electron's screen capture. Elevate the app's permission to allow it (right-click?)");
+		if (isElectronCaptureApp) warnlog("Couldn't load electron's screen capture. Elevate the app's permission to allow it (right-click?)");
 	}
 }
 
@@ -41452,6 +41470,11 @@ function warnScreenShareUnsupported(desktopMessage = false) {
 	}, 1);
 }
 
+function electronScreenShareCancelled(err) {
+	// Electron Capture's Cancel button rejects with null. A host picker can return AbortError.
+	return (ElectronDesktopCapture && err === null) || (electronHostDisplayMedia && err && err.name === "AbortError");
+}
+
 async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 	if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
 		if (!session.cleanOutput) {
@@ -41460,13 +41483,11 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 		return false;
 	}
 
-	if (navigator.userAgent.toLowerCase().indexOf(" electron/") > -1) {
-		if (!ElectronDesktopCapture) {
-			if (!session.cleanOutput) {
-				warnUser("Enable Elevated Privileges to allow screen-sharing. (right click this window to see that option)");
-			}
-			return false;
+	if (isElectronCaptureApp && !ElectronDesktopCapture) {
+		if (!session.cleanOutput) {
+			warnUser("Enable Elevated Privileges to allow screen-sharing. (right click this window to see that option)");
 		}
+		return false;
 	}
 
 	var video = {};
@@ -41751,6 +41772,7 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 			return true;
 		})
 		.catch(async function (err) {
+			if (electronScreenShareCancelled(err)) return false;
 			errorlog(err);
 			errorlog(err.name);
 			if (err.name == "NotAllowedError" || err.name == "PermissionDeniedError") {
@@ -46162,13 +46184,11 @@ async function publishScreen2(constraints, audioList = [], audio = true, overrid
 		warnScreenShareUnsupported();
 		return false;
 	}
-	if (navigator.userAgent.toLowerCase().indexOf(" electron/") > -1) {
-		if (!ElectronDesktopCapture) {
-			if (!(session.cleanOutput && session.cleanish == false)) {
-				warnUser("Enable Elevated Privileges to allow screen-sharing. (right click this window to see that option)");
-			}
-			return false;
+	if (isElectronCaptureApp && !ElectronDesktopCapture) {
+		if (!(session.cleanOutput && session.cleanish == false)) {
+			warnUser("Enable Elevated Privileges to allow screen-sharing. (right click this window to see that option)");
 		}
+		return false;
 	}
 
 	var streams = [];
@@ -46676,15 +46696,24 @@ async function publishScreen2(constraints, audioList = [], audio = true, overrid
 			return true;
 		})
 		.catch(function (err) {
-			errorlog(err);
-			errorlog(err.name);
-			if (err.name == "NotAllowedError" || err.name == "PermissionDeniedError") {
+			var cancelled = electronScreenShareCancelled(err);
+			if (!cancelled) {
+				errorlog(err);
+				errorlog(err.name);
+			}
+			if ((cancelled || electronHostDisplayMedia) && streams) {
+				// Release microphones opened for this attempt before cancelling or retrying.
+				streams.forEach(function (mic) {
+					mic.getTracks().forEach(function (track) { track.stop(); });
+				});
+			}
+			if (cancelled || err.name == "NotAllowedError" || err.name == "PermissionDeniedError") {
 				// User Stopped it.  (is this next part needed??)
 				session.screenShareState = false;
 				pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
 				notifyOfScreenShare();
 
-				if (macOS) {
+				if (macOS && !cancelled) {
 					warnUser(getTranslation("screen-permissions-denied"), false, false);
 				}
 				return false;
@@ -77265,13 +77294,11 @@ async function createSecondStream() {
 			constraints.video = true;
 		}
 
-		if (navigator.userAgent.toLowerCase().indexOf(" electron/") > -1) {
-			if (!ElectronDesktopCapture) {
-				if (!session.cleanOutput) {
-					warnUser("Enable Elevated Privileges to allow screen-sharing. (right click this window to see that option)");
-				}
-				return false;
+		if (isElectronCaptureApp && !ElectronDesktopCapture) {
+			if (!session.cleanOutput) {
+				warnUser("Enable Elevated Privileges to allow screen-sharing. (right click this window to see that option)");
 			}
+			return false;
 		}
 
 		log("sstype3 screen share");
