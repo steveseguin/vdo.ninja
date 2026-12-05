@@ -27,7 +27,7 @@ For a transparent Game Capture feed, follow the [native receiver setup](using-ga
 3. Select **Go Live**. This uses OBS's main streaming output.
 4. Open the matching VDO.Ninja viewer link on another device and check picture and sound.
 
-For the full publishing setup, see [Publish from OBS into VDO.Ninja](publish-from-obs-into-vdo.ninja.md).
+If OBS already publishes to MediaMTX and you want to keep that feed, open **Share Website** in the director's room, choose **WHEP video**, and paste the HTTPS playback URL for your stream, such as `https://media.example.com/cam1/whep`. See [sharing a WHEP feed with guests](../source-settings/and-website.md).
 
 ## When to use it
 
