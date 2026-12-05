@@ -46,6 +46,7 @@
     "director-video-muted-you": "De regisseur heeft je camera tijdelijk uitgeschakeld.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Transcriptie opslaan",
     "hide-the-links": " LINKS (GASTUITNODIGINGEN &amp; SCÈNES)",
     "click-here-for-help": "Klik hier voor een snel overzicht en hulp",
     "welcome-to-control-room": "\n<b>Welkom. Dit is de regiekamer voor de groepschat.</b><br><br>\nJe kunt een groepschat hosten met een kamer. Deel de blauwe link om gasten uit te nodigen die automatisch deelnemen.\n<br><br>\nEen groepskamer kan normaal 6 tot 20 gasten aan, afhankelijk van diverse factoren, waaronder CPU en bandbreedte van alle gasten in de kamer\n",

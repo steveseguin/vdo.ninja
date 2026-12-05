@@ -46,6 +46,7 @@
     "director-video-muted-you": "ディレクターがあなたのカメラを一時的に無効化しました。",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "文字起こしを保存",
     "hide-the-links": " リンク (ゲストの招待＆シーン)",
     "click-here-for-help": "簡単な概要とヘルプはこちらをクリック",
     "welcome-to-control-room": "ようこそ。ここはグループミーティングの制御ルームです。このルームは様々な用途にご利用いただけます:<br><br>\t<li>ルームを使用して友人とのグループミーティングを主催できます。青いリンクを共有して招待したゲストは、自動的にチャットに参加できます。</li>\t<li>グループルームは、CPUやルーム内の全ゲストの利用可能な帯域幅などさまざまな要因に応じて、約4～30人のゲストを処理できます。</li>\t<li>映像が読み込まれると下に単独ビューのリンクが表示されます。これはOBSブラウザソースで使用できます。</li>\t<li>緑色のリンクにある自動ミキシンググループシーンを使用すると、OBSで複数の映像を自動的に配置できます。</li>\t<li>この制御ルームを使用して、分離した映像や音声配信を録画できますが、これはまだ実験的な機能です。</li>\t<li>ディレクターのルームの映像は、帯域幅/CPUを節約するため意図的に品質を低くしています。</li>\t<li>ルーム内のゲストは、帯域幅/CPUを節約するため、お互いの映像を非常に制限された品質で視聴します。</li>\t<li>OBSはゲストの映像を高品質で表示します。デフォルトの映像ビットレートは2500kbpsです。</li>\t<br>\tゲストが参加すると、その映像が下に表示されます。ゲストの映像配信を単独シーンとしてOBSに取り込んだり、グループシーンに追加したりできます。\t<br>グループシーンに追加された映像は自動的にミックスされます。自動ミキサーにゲストを表示させるには手動で追加する必要がある点にご注意ください。ゲストは自動では追加されません。<br><br>iPhoneやiPadなどのAppleモバイルデバイスは、映像グループミーティングを完全にはサポートしていません。これはハードウェアの制約です。<br><br>\t詳細なオプションとパラメータについては、<a href=\"https://github.com/steveseguin/vdo.ninja/wiki/Guides-and-How-to's#urlparameters\">Wikiを参照してください。</a>",

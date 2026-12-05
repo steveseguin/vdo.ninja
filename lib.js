@@ -11099,7 +11099,7 @@ async function changeLg(lang, rtl = false, save = false) {
 		// XHR's timeout covers headers and the complete body, including on older iOS.
 		data = await new Promise(function (resolve, reject) {
 			var request = new XMLHttpRequest();
-			request.open("GET", "./translations/" + lang + ".json", true);
+			request.open("GET", "./translations/" + lang + ".json?v=1", true);
 			request.timeout = 2000;
 			request.onload = function () {
 				try {
@@ -41620,6 +41620,13 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 	}
 
 	var wasDisabled = true;
+	var previousVideo = (session.streamSrc && session.streamSrc.getVideoTracks()[0]) || null;
+	var replacingScreen = previousVideo && previousVideo.vdoScreenShare;
+
+	function sourceChanged() {
+		var currentVideo = (session.streamSrc && session.streamSrc.getVideoTracks()[0]) || null;
+		return currentVideo !== previousVideo || (replacingScreen && previousVideo.readyState === "ended");
+	}
 
 	return navigator.mediaDevices
 		.getDisplayMedia(constraints)
@@ -41648,15 +41655,37 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 				errorlog(e);
 			}
 
+			// The user may have stopped sharing while the replacement picker was open.
+			var screenVideo = stream.getVideoTracks()[0];
+			if (sourceChanged() || (replacingScreen && (!screenVideo || screenVideo.readyState === "ended"))) {
+				stream.getTracks().forEach(function (track) {
+					track.stop();
+				});
+				return false;
+			}
+
+			var previousScreenAudio = replacingScreen && screenShareAudioTrack;
+			if (!previousVideo) {
+				beforeScreenShare = null;
+			}
 			try {
 				if (session.streamSrc) {
 					session.streamSrc.getVideoTracks().forEach(function (track) {
-						//track.stop();
-						beforeScreenShare = track;
+						if (track.vdoScreenShare) {
+							track.onended = null;
+							track.stop();
+						} else {
+							beforeScreenShare = track;
+						}
 						session.streamSrc.removeTrack(track);
 						wasDisabled = false; //
 						log("stopping video track");
 					});
+					if (previousScreenAudio) {
+						session.streamSrc.removeTrack(previousScreenAudio);
+						previousScreenAudio.stop();
+						screenShareAudioTrack = null;
+					}
 					if (session.streamSrcClone) {
 						session.streamSrcClone.getVideoTracks().forEach(function (track) {
 							log("remove ss track clone 11");
@@ -41682,7 +41711,11 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 			}
 
 			try {
-				stream.getVideoTracks()[0].onended = function (e) {
+				screenVideo.vdoScreenShare = true;
+				screenVideo.onended = function (e) {
+					if (!session.streamSrc || !session.streamSrc.getTrackById(this.id)) {
+						return;
+					}
 					// if screen share stops,
 					warnlog(e);
 
@@ -41770,6 +41803,9 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 				addScreenDevices(track);
 				session.streamSrc.addTrack(track, stream); // Lets not add the audio to this preview; echo can be annoying
 			});
+			if (replacingScreen && (previousScreenAudio || stream.getAudioTracks().length)) {
+				session.videoElement.srcObject = outboundAudioPipeline();
+			}
 			updateRenderOutpipe();
 
 			if (wasDisabled && stream.getVideoTracks().length && !session.videoMuted) {
@@ -41778,8 +41814,8 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 				session.sendMessage(msg);
 			}
 
-			if (stream.getAudioTracks().length) {
-				screenShareAudioTrack = stream.getAudioTracks()[0];
+			if (previousScreenAudio || stream.getAudioTracks().length) {
+				screenShareAudioTrack = stream.getAudioTracks()[0] || null;
 				senderAudioUpdate();
 			}
 
@@ -41790,7 +41826,7 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 
 			return true;
 		})
-		.catch(function (err) {
+		.catch(async function (err) {
 			errorlog(err);
 			errorlog(err.name);
 			if (err.name == "NotAllowedError" || err.name == "PermissionDeniedError") {
@@ -41800,19 +41836,14 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 				}
 			} else {
 				if (audio == true) {
-					if (err.name == "NotReadableError") {
-						if (!session.cleanOutput) {
-							warnUser(getTranslation("change-audio-output-device"), false, false);
-						}
-						setTimeout(function () {
-							grabScreen(quality, false);
-						}, 1);
-						return false;
-					} else {
-						setTimeout(function () {
-							grabScreen(quality, false);
-						}, 1);
+					if (err.name == "NotReadableError" && !session.cleanOutput) {
+						warnUser(getTranslation("change-audio-output-device"), false, false);
 					}
+					await new Promise(resolve => setTimeout(resolve, 1));
+					if (sourceChanged()) {
+						return false;
+					}
+					return grabScreen(quality, false, videoOnEnd);
 				}
 				if (!session.cleanOutput) {
 					setTimeout(
@@ -46356,8 +46387,12 @@ async function publishScreen2(constraints, audioList = [], audio = true, overrid
 			notifyOfScreenShare();
 
 			try {
-				stream.getVideoTracks()[0].onended = function () {
-					toggleScreenShare();
+				var screenVideo = stream.getVideoTracks()[0];
+				screenVideo.vdoScreenShare = true;
+				screenVideo.onended = function () {
+					if (session.streamSrc && session.streamSrc.getTrackById(this.id)) {
+						toggleScreenShare();
+					}
 				};
 			} catch (e) {
 				log("No Video selected; screensharing?");

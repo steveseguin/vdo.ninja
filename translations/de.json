@@ -46,6 +46,7 @@
     "director-video-muted-you": "Der Gastgeber hat Ihre Kamera vorübergehend deaktiviert.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Transkript speichern",
     "hide-the-links": " LINKS (Einladungslinks &amp; Szenen-Links)",
     "click-here-for-help": "Hier klicken für Überblick und Hilfe",
     "welcome-to-control-room": "\n<b>Willkommen. Dies ist der Kontrollraum des Gastgebers für den Gruppenchat.</b><br><br>\nSie können einen Gruppenchat mit Freunden in einem Raum hosten. Teilen Sie den blauen Link, um Gäste einzuladen. Die Gäste treten dem Raum automatisch bei, sobald Sie den Link aufrufen.\n<br><br>\nEin Gruppenraum kann normalerweise 6 bis 20 Gäste aufnehmen, abhängig von CPU und Bandbreite aller Gäste.\n",

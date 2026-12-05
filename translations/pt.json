@@ -46,6 +46,7 @@
     "director-video-muted-you": "O realizador desativou a sua câmara temporariamente.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Guardar transcrição",
     "hide-the-links": " LINKS (CONVITES &amp; CENAS)",
     "click-here-for-help": "Clique aqui para uma visão geral e para ajuda",
     "welcome-to-control-room": "\n<b>Bem-vindo. Esta é a sala de controlo do realizador para o chat de grupo.</b><br><br>\nPode alojar um chat de grupo com amigos usando uma sala. Partilhe o link azul para convidar convidados que se juntarão automaticamente.\n<br><br>\nUma sala de grupo suporta normalmente entre 6 e 20 convidados, dependendo de vários fatores, incluindo CPU e largura de banda de todos os convidados na sala\n",

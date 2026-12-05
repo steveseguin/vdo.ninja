@@ -46,6 +46,7 @@
     "director-video-muted-you": "디렉터가 내 카메라를 임시로 비활성화했습니다.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "대화 기록 저장",
     "hide-the-links": " 링크 (게스트 초대 및 장면)",
     "click-here-for-help": "간단한 개요 및 도움말 보기",
     "welcome-to-control-room": "\n<b>환영합니다. 그룹 채팅을 관리하는 디렉터용 컨트롤 룸입니다.</b><br><br>\n방을 만들어 지인들과 그룹 채팅을 호스팅할 수 있습니다. 파란색 링크를 공유하여 게스트를 초대하면 채팅에 자동으로 참여하게 됩니다.\n<br><br>\n그룹 방은 일반적으로 6명에서 최대 20명까지 수용 가능하며, 참여자들의 CPU 사양이나 가용 대역폭 등 여러 요인에 따라 달라질 수 있습니다.\n",

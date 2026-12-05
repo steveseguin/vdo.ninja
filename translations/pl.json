@@ -46,6 +46,7 @@
     "director-video-muted-you": "Prowadzący tymczasowo wyłączył Twoją kamerę.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Zapisz transkrypcję",
     "hide-the-links": " LINKI (ZAPROSZENIA GOŚCI I SCENY)",
     "click-here-for-help": "Kliknij tutaj, aby zobaczyć szybki przegląd i pomoc",
     "welcome-to-control-room": "\n<b>Witamy. To pokój kontrolny prowadzącego dla czatu grupowego.</b><br><br>\nMożesz prowadzić czat grupowy ze znajomymi w pokoju. Udostępnij niebieski link, aby zaprosić gości, którzy dołączą automatycznie.\n<br><br>\nPokój grupowy zwykle obsługuje od około 6 do 20 gości, w zależności od wielu czynników, w tym CPU i dostępnego pasma wszystkich gości w pokoju\n",

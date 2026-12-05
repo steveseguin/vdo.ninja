@@ -46,6 +46,7 @@
     "director-video-muted-you": "قام المخرج بتعطيل كاميرتك مؤقتًا.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "حفظ النص المفرّغ",
     "hide-the-links": " الروابط (دعوات الضيوف &amp; المشاهد)",
     "click-here-for-help": "انقر هنا للحصول على نظرة سريعة ومساعدة",
     "welcome-to-control-room": "\n<b>مرحبًا. هذه هي غرفة تحكم المخرج للدردشة الجماعية.</b><br><br>\nيمكنك استضافة دردشة جماعية مع الأصدقاء باستخدام غرفة. شارك الرابط الأزرق لدعوة ضيوف سينضمون تلقائيًا.\n<br><br>\nيمكن لغرفة جماعية استيعاب ما بين 6 إلى 20 ضيفًا عادةً، اعتمادًا على عدة عوامل تشمل قدرة المعالج وسرعة الإنترنت لدى جميع الضيوف.\n",

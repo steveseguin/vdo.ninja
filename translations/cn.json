@@ -46,6 +46,7 @@
     "director-video-muted-you": "导演已暂时禁用您的摄像头。",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "保存转写文本",
     "hide-the-links": " 隐藏链接（邀请嘉宾和场景）",
     "click-here-for-help": "单击此处获取快速概览和帮助",
     "welcome-to-control-room": "\n<b>欢迎光临。这是导演的控制室，用于群聊</b><br><br>\n您可以使用聊天室与朋友进行群聊。共享蓝色链接以邀请将自动加入聊天的嘉宾。\n<br><br>\n根据许多因素，包括 CPU 和房间内所有嘉宾的可用带宽，一个群聊房间通常可以处理大约 6 到 20 位嘉宾\n",

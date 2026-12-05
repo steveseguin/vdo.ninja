@@ -46,6 +46,7 @@
     "director-video-muted-you": "Yönetmen kameranızı geçici olarak devre dışı bıraktı.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Konuşma dökümünü kaydet",
     "hide-the-links": " BAĞLANTILAR (MİSAFİR DAVETLERİ &amp; SAHNELER)",
     "click-here-for-help": "Hızlı bir genel bakış ve yardım için buraya tıklayın",
     "welcome-to-control-room": "\n<b>Hoş geldiniz. Burası grup sohbeti için yönetmen kontrol odasıdır.</b><br><br>\nBir oda kullanarak arkadaşlarınızla grup sohbeti yapabilirsiniz. Misafirleri otomatik olarak sohbete katılmaları için mavi bağlantıyı paylaşın.\n<br><br>\nBir grup odası, CPU ve bant genişliği gibi çeşitli faktörlere bağlı olarak normalde 6 ila 20 misafir barındırabilir.\n",

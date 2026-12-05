@@ -46,6 +46,7 @@
     "director-video-muted-you": "Режисер тимчасово вимкнув вашу камеру.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Зберегти розшифровку",
     "hide-the-links": " ПОСИЛАННЯ (ЗАПРОШЕННЯ ТА СЦЕНИ)",
     "click-here-for-help": "Натисніть для огляду та допомоги",
     "welcome-to-control-room": "\n<b>Ласкаво просимо. Це контрольна кімната режисера для групового чату.</b><br><br>\nВи можете організувати груповий чат з друзями через кімнату. Поділіться синім посиланням, щоб запросити гостей, які приєднаються автоматично.\n<br><br>\nГрупова кімната зазвичай вміщує від 6 до 20 гостей, залежно від різних факторів, включаючи процесор та доступну пропускну здатність усіх гостей у кімнаті\n",

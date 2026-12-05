@@ -46,6 +46,7 @@
     "director-video-muted-you": "Režisér dočasně vypnul vaši kameru.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Uložit přepis",
     "hide-the-links": " ODKAZY (POZVÁNKY A SCÉNY)",
     "click-here-for-help": "Klikněte pro rychlý přehled a nápovědu",
     "welcome-to-control-room": "\n<b>Vítejte. Toto je režisérská místnost pro skupinový chat.</b><br><br>\nMůžete hostit skupinový chat s přáteli. Sdílejte modrý odkaz pro pozvání hostů, kteří se automaticky připojí.\n<br><br>\nSkupinová místnost zvládne obvykle 6 až 20 hostů v závislosti na CPU a šířce pásma všech účastníků.\n",

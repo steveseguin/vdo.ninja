@@ -46,6 +46,7 @@
     "director-video-muted-you": "El director ha desactivado tu cámara temporalmente.",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "Guardar transcripción",
     "hide-the-links": " ENLACES (INVITACIONES &amp; ESCENAS)",
     "click-here-for-help": "Pulsar aquí para un resumen y ayuda",
     "welcome-to-control-room": "\n<b>Bienvenido. Esta es la sala de control del director para el grupo de chat.</b><br><br>\nPuedes organizar un grupo de chat con amigos utilizando una sala. Comparte el enlace azul con los invitados para que puedan entrar directamente al chat.\n<br><br>\n<font style=\"color:red\">Limitaciones conocidas de las Salas:</font><br>\n<li>Una sala grupal puede gestionar hasta unos 30 invitados, dependiendo de varios factores, incluyendo CPU y ancho de banda disponible en todos los invitados en la sala.</li>\n\n<li>El Video aparece en baja calidad a propósito en los invitados y director; esto es para reducir los recursos de ancho de banda y CPU.</li>",

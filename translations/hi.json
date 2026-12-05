@@ -46,6 +46,7 @@
     "director-video-muted-you": "डायरेक्टर ने आपका कैमरा अस्थायी रूप से बंद कर दिया है।",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "ट्रांसक्रिप्ट सेव करें",
     "hide-the-links": " लिंक्स (गेस्ट इनवाइट्स और सीन्स)",
     "click-here-for-help": "क्विक ओवरव्यू और हेल्प के लिए यहाँ क्लिक करें",
     "welcome-to-control-room": "\n<b>स्वागत है। यह ग्रुप-चैट के लिए डायरेक्टर का कंट्रोल-रूम है।</b><br><br>\nआप रूम का उपयोग करके दोस्तों के साथ ग्रुप चैट होस्ट कर सकते हैं। गेस्ट्स को इनवाइट करने के लिए ब्लू लिंक शेयर करें, जो खुद ब खुद चैट में शामिल हो जाएंगे।\n<br><br>\nएक ग्रुप रूम सामान्य रूप से 6 से 20 गेस्ट्स को सँभाल सकता है, जो कई फैक्टर्स पर निर्भर करता है, जिसमें सभी गेस्ट्स का CPU और उपलब्ध बैंडविड्थ शामिल है।\n",

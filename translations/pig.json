@@ -35,6 +35,7 @@
     "director-video-muted-you": "e director has disabled your camera temporarily.Thay",
     "mute-the-mic": "\n<i id=\"mutetoggle\" class=\"toggleSize las la-microphone\" style=\"position: relative; top: 0.5px;\"></i>\n",
     "disable-the-camera": "\n<i id=\"mutevideotoggle\" onmousedown=\"event.preventDefault(); event.stopPropagation();\" class=\"toggleSize las la-video\"></i>\n",
+    "save-transcript": "ave TranscriptSay",
     "hide-the-links": " LINKS (GUEST INVITES &amp; SCENES)ay",
     "click-here-for-help": "ick Here for a quick overview and helpClay",
     "welcome-to-control-room": "\n<b>elcome. This is the director's control-room for the group-chat.Way</b><br><br>ou can host a group chat with friends using a room. Share the blue link to invite guests who will join the chat automatically.\n\nYay<br><br>oup room can handle normally around 6 to 20 guests, depending on numerous factors, including CPU and available bandwidth of all guests in the room\n\nA gray",
