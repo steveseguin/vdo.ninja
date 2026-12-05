@@ -1,12 +1,13 @@
 # Documentation Markdown libraries
 
-Local browser dependencies for `docs.html`, preserving the versions previously loaded from the CDN:
+Local browser dependencies for `docs.html`.
 
 | File | Upstream package | License |
 | --- | --- | --- |
 | `marked-12.0.1.umd.js` | [marked 12.0.1](https://www.npmjs.com/package/marked/v/12.0.1) | MIT; additional Markdown notice in `marked.LICENSE.md` |
 | `marked-gfm-heading-id-3.1.3.umd.js` | [marked-gfm-heading-id 3.1.3](https://www.npmjs.com/package/marked-gfm-heading-id/v/3.1.3) | MIT; bundled github-slugger is ISC |
 | `marked-base-url-1.1.3.umd.js` | [marked-base-url 1.1.3](https://www.npmjs.com/package/marked-base-url/v/1.1.3) | MIT |
+| `purify-3.5.1.min.js` | [DOMPurify 3.5.1](https://github.com/cure53/DOMPurify/releases/tag/3.5.1), npm `dist/purify.min.js` | Apache-2.0 or MPL-2.0. See `DOMPurify.LICENSE`. |
 
 The two extensions are unchanged copies of `package/lib/index.umd.js` from their npm release archives. The heading extension includes github-slugger; its notice is retained in `github-slugger.LICENSE`. All upstream copyright and license notices remain applicable.
 

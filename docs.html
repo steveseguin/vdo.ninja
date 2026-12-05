@@ -11,7 +11,7 @@
     <script async defer src="https://buttons.github.io/buttons.js"></script>
     <script src="./thirdparty/marked/marked-12.0.1.umd.js"></script>
     <script src="./thirdparty/marked/marked-gfm-heading-id-3.1.3.umd.js"></script>
-	<script src="./thirdparty/marked/marked-base-url-1.1.3.umd.js"></script>
+	<script src="./thirdparty/marked/purify-3.5.1.min.js"></script>
 	
 	
 	<meta name="sourcecode" content="https://github.com/steveseguin/vdo.ninja" />
@@ -277,15 +277,15 @@ img {
         <h1>VDO.Ninja <img class="logo" src="https://vdo.ninja/media/old_icon.png"></h1>
         <p>The Swiss Army knife of low-latency live streaming</p>
 		<div id="github-buttons">
-			<a class="github-button" href="https://github.com/steveseguin/vdo.ninja" data-size="large">
+			<a class="github-button" target="_blank" rel="noopener" href="https://github.com/steveseguin/vdo.ninja" data-size="large">
                 <svg viewBox="0 0 16 16" width="16" height="16" class="octicon octicon-mark-github" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"></path></svg>
 				<span class="d-none d-sm-inline"> View on GitHub </span>
              </a>
-			<a class="github-button" href="https://github.com/steveseguin/vdo.ninja" data-icon="octicon-star" data-size="large" data-show-count="true" aria-label="Star steveseguin/vdo.ninja on GitHub">Star</a>
-			<a class="github-button" href="https://github.com/steveseguin/vdo.ninja/fork" data-icon="octicon-repo-forked" data-size="large" data-show-count="true" aria-label="Fork steveseguin/vdo.ninja on GitHub">Fork</a>
-			<a class="github-button" href="https://github.com/steveseguin/vdo.ninja/subscription" data-icon="octicon-eye" data-size="large" data-show-count="true" aria-label="Watch steveseguin/vdo.ninja on GitHub">Watch</a>
+			<a class="github-button" target="_blank" rel="noopener" href="https://github.com/steveseguin/vdo.ninja" data-icon="octicon-star" data-size="large" data-show-count="true" aria-label="Star steveseguin/vdo.ninja on GitHub">Star</a>
+			<a class="github-button" target="_blank" rel="noopener" href="https://github.com/steveseguin/vdo.ninja/fork" data-icon="octicon-repo-forked" data-size="large" data-show-count="true" aria-label="Fork steveseguin/vdo.ninja on GitHub">Fork</a>
+			<a class="github-button" target="_blank" rel="noopener" href="https://github.com/steveseguin/vdo.ninja/subscription" data-icon="octicon-eye" data-size="large" data-show-count="true" aria-label="Watch steveseguin/vdo.ninja on GitHub">Watch</a>
 			
-			<a class="github-button" href="https://github.com/sponsors/steveseguin" data-icon="octicon-heart" data-size="large" aria-label="Sponsor @steveseguin on GitHub">Sponsor</a>
+			<a class="github-button" target="_blank" rel="noopener" href="https://github.com/sponsors/steveseguin" data-icon="octicon-heart" data-size="large" aria-label="Sponsor @steveseguin on GitHub">Sponsor</a>
 			
 		</div>
     </header>
@@ -312,28 +312,21 @@ img {
 			const contentRefPattern = /{% content-ref url="([^"]+)" %}([^{%]+){% endcontent-ref %}/g;
 			const hintRefPattern = /{% hint style="([^"]+)" %}([^{%]+){% endhint %}/g;
 
-			// Replace embeds
+			// Only supported YouTube embeds become players after the Markdown is sanitized.
 			text = text.replace(embedPattern, (match, url, description) => {
-				let src;
-				const urlObj = new URL(url);
-				const videoId = new URLSearchParams(urlObj.search).get('v');
-
-				// Check if it's a YouTube URL and use the video ID if available
-				if (urlObj.hostname.includes('youtube.com') && videoId) {
-					src = `https://www.youtube.com/embed/${videoId}`;
-					var iframeHtml = ` <iframe width="560" height="315" src="${src}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe> `;
-					description = marked.parse(description);
-				} else if (urlObj.hostname.includes('youtu.be')) {
-					src = `https://www.youtube.com/embed/${urlObj.pathname.slice(1)}`;
-					var iframeHtml = ` <iframe width="560" height="315" src="${src}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe> `;
-					description = marked.parse(description);
-				} else {
-					src = url;  // Use the full URL for other types of embeds
-					//description = marked.parse(description);
-					return ` <a class='oddembed' href="${src}">${description.trim()}</a> `;
+				let videoId;
+				try {
+					const target = new URL(url);
+					if (target.hostname === "www.youtube.com" || target.hostname === "youtube.com") {
+						videoId = target.searchParams.get("v");
+					} else if (target.hostname === "youtu.be") {
+						videoId = target.pathname.slice(1);
+					}
+				} catch (e) {}
+				if (videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+					return `<div><a class="youtube-embed" href="https://www.youtube.com/embed/${videoId}">YouTube</a><br><small><i>${marked.parse(description).trim()}</i></small></div>`;
 				}
-				
-				return `<div>${iframeHtml}<br><small><i>${description.trim()}</i></small></div>`;
+				return ` <a class="oddembed" href="${url}">${description.trim()}</a> `;
 			});
 
 			// Replace content references
@@ -349,164 +342,155 @@ img {
 			return text;
 		}
 		
-		const githubBaseURL = 'https://raw.githubusercontent.com/steveseguin/vdo.ninja/gitbook/';
-		
-		function updateURL(path) {
-			if (history.pushState) {
-				const currentHash = window.location.hash;  // Store current hash
-				const newurl = `${window.location.protocol}//${window.location.host}${window.location.pathname}?file=${encodeURIComponent(path)}${currentHash}`;
-				window.history.pushState({path: newurl}, '', newurl);
-			}
+		const githubBaseURL = "https://raw.githubusercontent.com/steveseguin/vdo.ninja/gitbook/";
+		var currentPage = "";
+
+		function normalizeGitbookPage(url) {
+			if (!url.href.startsWith(githubBaseURL) || /%(?:2f|5c|25)/i.test(url.pathname)) return false;
+			if (url.pathname.endsWith("/")) url.pathname += "README.md";
+			return /\.md$/i.test(url.pathname);
 		}
-		
-		function makeHeaderLinks() {
-			document.getElementById('markdown').querySelectorAll('h1[id], h2[id], h3[id], h4[id]').forEach(header => {
-				if (!header.parentNode.matches('a')) {  // Check if the header is not already inside a link
-					const id = header.getAttribute('id');
-					header.innerHTML = `<a href="#${id}" class="header-link">${header.innerHTML}</a>`;
+
+		function viewerLink(page) {
+			return "?file=" + encodeURIComponent(page.href.slice(githubBaseURL.length).split("#")[0]) + page.hash;
+		}
+
+		function fetchGitbookText(url) {
+			return fetch(url, { credentials: "omit", redirect: "error" }).then(function (response) {
+				if (!response.ok || response.url !== url) throw new Error("Could not load documentation: " + response.status);
+				return response.text();
+			});
+		}
+
+		function renderMarkdown(text, sourceURL) {
+			const fragment = DOMPurify.sanitize(marked.parse(text), {
+				ALLOWED_TAGS: ["a", "b", "blockquote", "br", "caption", "code", "dd", "del", "details", "div", "dl", "dt", "em", "figcaption", "figure", "h1", "h2", "h3", "h4", "h5", "h6", "hr", "i", "img", "input", "kbd", "li", "mark", "ol", "p", "pre", "s", "small", "span", "strong", "sub", "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "u", "ul"],
+				ALLOWED_ATTR: ["align", "alt", "checked", "class", "colspan", "disabled", "height", "href", "id", "rowspan", "src", "start", "title", "type", "width"],
+				ALLOW_DATA_ATTR: false,
+				RETURN_DOM_FRAGMENT: true
+			});
+			fragment.querySelectorAll("input").forEach(function (input) {
+				if (input.type === "checkbox") input.disabled = true;
+				else input.remove();
+			});
+			fragment.querySelectorAll("img[src]").forEach(function (img) {
+				try {
+					const url = new URL(img.getAttribute("src"), sourceURL);
+					if (url.protocol === "https:" || url.protocol === "http:") {
+						img.src = url.href;
+						return;
+					}
+				} catch (e) {}
+				img.removeAttribute("src");
+			});
+			fragment.querySelectorAll("a[href]").forEach(function (link) {
+				const href = link.getAttribute("href");
+				if (href.startsWith("#")) return;
+				let url;
+				try {
+					url = new URL(href, sourceURL);
+				} catch (e) {
+					link.removeAttribute("href");
+					return;
+				}
+				if (link.classList.contains("youtube-embed") && /^https:\/\/www\.youtube\.com\/embed\/[a-zA-Z0-9_-]{11}$/.test(url.href)) {
+					const frame = document.createElement("iframe");
+					frame.src = url.href;
+					frame.width = "560";
+					frame.height = "315";
+					frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+					frame.allowFullscreen = true;
+					link.replaceWith(frame);
+				} else if (normalizeGitbookPage(url)) {
+					link.setAttribute("href", viewerLink(url));
+					link.dataset.gitbookPage = "true";
+				} else if (url.protocol === "https:" || url.protocol === "http:") {
+					link.href = url.href;
+					link.target = "_blank";
+					link.rel = "noopener";
 				}
 			});
-			if (window.location.hash) {
-				document.getElementById(window.location.hash.substring(1)).scrollIntoView();
-			}
+			return fragment;
 		}
-		
-		function loadMarkdownFromURL() {
-		
-			(function(w) {
-				w.URLSearchParams = w.URLSearchParams || function(searchString) {
-					var self = this;
-					searchString = searchString.replace("??", "?");
-					self.searchString = searchString;
-					self.get = function(name) {
-						var results = new RegExp('[\?&]' + name + '=([^&#]*)').exec(self.searchString);
-						if (results == null) {
-							return null;
-						} else {
-							return decodeURI(results[1]) || 0;
-						}
-					};
-				};
 
-			})(window);
+		function makeHeaderLinks(markdown) {
+			markdown.querySelectorAll("h1[id], h2[id], h3[id], h4[id]").forEach(function (header) {
+				if (header.querySelector("a")) return;
+				const link = document.createElement("a");
+				link.className = "header-link";
+				link.setAttribute("href", "#" + encodeURIComponent(header.id));
+				while (header.firstChild) link.appendChild(header.firstChild);
+				header.appendChild(link);
+			});
+		}
 
-			var urlEdited = window.location.search.replace(/\?\?/g, "?");
-			urlEdited = urlEdited.replace(/\?/g, "&");
-			urlEdited = urlEdited.replace(/\&/, "?");
-			var urlParams = new URLSearchParams(urlEdited);
-		
-			const file = urlParams.get('file');
+		function scrollToHeading() {
+			if (!location.hash) return;
+			try {
+				const heading = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+				if (heading) heading.scrollIntoView();
+			} catch (e) {}
+		}
+
+		function loadPage() {
+			const markdown = document.getElementById("markdown");
+			const file = new URLSearchParams(location.search.replace(/^\?\?/, "?")).get("file");
+			let page = new URL("README.md", githubBaseURL);
 			if (file) {
-				const filePath = decodeURIComponent(file);
-				fetchMarkdown(githubBaseURL + filePath);
-				return true;
+				try {
+					const requested = new URL(file, githubBaseURL);
+					if (normalizeGitbookPage(requested)) page = requested;
+				} catch (e) {}
 			}
-			return false
+			page.hash = "";
+			const url = page.href;
+			if (currentPage === url) {
+				scrollToHeading();
+				return;
+			}
+			currentPage = url;
+			fetchGitbookText(url).then(function (text) {
+				if (currentPage !== url) return;
+				const content = renderMarkdown(replaceGitbookTemplates(text), url);
+				markdown.textContent = "";
+				markdown.appendChild(content);
+				makeHeaderLinks(markdown);
+				scrollToHeading();
+			}).catch(function (err) {
+				if (currentPage !== url) return;
+				currentPage = "";
+				markdown.textContent = "Could not load this documentation page.";
+				console.error(err);
+			});
 		}
 
-		function fetchMarkdown(href, e=false) {
-			if (href.endsWith('.md') || (href.startsWith(githubBaseURL) && href.endsWith("/"))) {
-				if (e){
-					document.getElementById('header').style.display = "none";
-					window.location.hash = "";
-					e.preventDefault();
+		document.addEventListener("DOMContentLoaded", function () {
+			marked.use(markedGfmHeadingId.gfmHeadingId({}));
+			const sidebar = document.getElementById("sidebar");
+			const summaryURL = githubBaseURL + "SUMMARY.md";
+			fetchGitbookText(summaryURL).then(function (text) {
+				sidebar.appendChild(renderMarkdown(text, summaryURL));
+				sidebar.querySelectorAll("li ul").forEach(function (menu) { menu.classList.add("nested"); });
+			}).catch(function (err) { console.error(err); });
+
+			document.body.addEventListener("click", function (event) {
+				const link = event.target.closest("a[data-gitbook-page]");
+				if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+				event.preventDefault();
+				const submenu = link.nextElementSibling;
+				if (sidebar.contains(link) && submenu && submenu.tagName === "UL") {
+					submenu.style.display = submenu.style.display === "block" ? "none" : "block";
 				}
-				if (!href.endsWith(".md") && href.endsWith("/")){
-					href += "README.md";
-				}
-				if (href.startsWith('http')) {
-					let x = href.split("/");
-					x.pop();
-					x = x.join("/")+"/";
-					marked.use(markedBaseUrl.baseUrl(x));
-					updateURL((href).replace(githubBaseURL, ''));
-					fetch(href) 
-						.then(response => response.text())
-						.then(text => {
-							let html = replaceGitbookTemplates(text);
-							html = marked.parse(html);
-							document.getElementById('markdown').innerHTML = html;
-							makeHeaderLinks();
-						})
-						.catch(error => console.error('Error loading the markdown file:', error));
-				} else {
-					
-					let x = href.split("/");
-					x.pop();
-					x = x.join("/")+"/";
-					marked.use(markedBaseUrl.baseUrl(githubBaseURL+x));
-					updateURL((githubBaseURL + href).replace(githubBaseURL, ''));
-					fetch(githubBaseURL + href) // Fetch the markdown file from GitHub
-						.then(response => response.text())
-						.then(text => {
-							let html = replaceGitbookTemplates(text);
-							html = marked.parse(html);
-							document.getElementById('markdown').innerHTML = html;
-							makeHeaderLinks();
-						})
-						.catch(error => console.error('Error loading the markdown file:', error));
-				}
-				
-			} else if (href.startsWith('http')) {
-				// This is an absolute URL, let the browser handle it normally
-				window.open(href, '_blank');
-				if (e){
-					e.preventDefault();
-				}
-			}
-		}
-		
-		document.addEventListener("DOMContentLoaded", function() {
-		
-			marked.use(markedGfmHeadingId.gfmHeadingId({})); // fml
-			
-		    fetch(githubBaseURL+'SUMMARY.md')
-				.then(response => response.text())
-				.then(text => {
-					const html = marked.parse(text);
-					document.getElementById('sidebar').innerHTML = html;  // Insert converted HTML to the DOM
-					
-					const subMenus = document.querySelectorAll('#sidebar li ul');
-					subMenus.forEach(menu => {
-						menu.classList.add('nested');
-					});
-					
-					const sidebarMenu = document.querySelector('#sidebar');
-					sidebarMenu.addEventListener('click', function(e) {
-						if (e.target && e.target.nodeName === "A") {
-							const nextUl = e.target.nextElementSibling;
-							if (nextUl && nextUl.tagName === 'UL') {
-								// Prevent default if there's a nested UL to toggle
-								e.preventDefault();
-								nextUl.style.display = (nextUl.style.display === 'none' || !nextUl.style.display) ? 'block' : 'none';
-							}
-						}
-					});
-					
-					document.body.addEventListener('click', function(e) {
-						if (e.target && e.target.nodeName === "A") {
-							const href = e.target.getAttribute('href');
-							fetchMarkdown(href,e);
-						}
-					});
-					
-					var saved = loadMarkdownFromURL();
-					if (!saved){
-						fetch(githubBaseURL+'README.md')
-							.then(response => response.text())
-							.then(text => {
-								let html = replaceGitbookTemplates(text);
-								html = marked.parse(html);
-								document.getElementById('markdown').innerHTML = html;
-								
-							})
-							.catch(error => console.error('Error loading the README:', error));	
-					}
-					
-				})
-				.catch(error => console.error('Error loading the SUMMARY:', error));
+				document.getElementById("header").style.display = "none";
+				if (link.href !== location.href) history.pushState(null, "", link.href);
+				loadPage();
+			});
+			window.addEventListener("popstate", function () {
+				document.getElementById("header").style.display = location.search ? "none" : "";
+				loadPage();
+			});
+			loadPage();
 		});
-	
 	</script>
 </body>
 </html>
