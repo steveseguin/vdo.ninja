@@ -24,9 +24,11 @@ VDO.Ninja changes often, and you must keep a deployment updated yourself. Embedd
 
 ## Option 1: GitHub Pages
 
-This is the quickest option and is free. Fork the repository and publish it with GitHub Pages. Steve's video guide shows the steps: https://www.youtube.com/watch?v=uYLKkX2_flY
+GitHub Pages is free for public forks. See [Steve's video guide](https://www.youtube.com/watch?v=uYLKkX2_flY) or follow these steps.
 
-The repository includes a Pages workflow (`.github/workflows/static.yml`) that deploys the `develop` branch. It publishes https://steveseguin.github.io/vdo.ninja/.
+1. Fork the repository. In your fork, open **Settings → Pages**. Under **Build and deployment**, set **Source** to **GitHub Actions**. This avoids the Jekyll `Unknown tag 'hint'` error that can occur with **Deploy from a branch**.
+2. Open **Actions** and enable workflows if prompted. Select **Deploy static content to Pages**, then **Run workflow** on `develop`. Future pushes to `develop` deploy automatically.
+3. When the workflow finishes, open **Settings → Pages → Visit site** to see your deployment.
 
 ## Option 2: NGINX on Ubuntu
 
