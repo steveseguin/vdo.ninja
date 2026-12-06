@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4069" />
+		<link rel="stylesheet" href="./main.css?ver=4074" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -87,7 +87,7 @@
 		<span itemprop="thumbnail" itemscope itemtype="http://schema.org/ImageObject">
 			<link itemprop="url" href="./media/vdoNinja_logo_full.png" />
 		</span>
-		<script type="text/javascript" crossorigin="anonymous"  src="./thirdparty/CodecsHandler.js?ver=36"></script>
+		<script type="text/javascript" crossorigin="anonymous"  src="./thirdparty/CodecsHandler.js?ver=38"></script>
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/aes.js"></script>
 		<script>
 			var startupCdnRedirecting = false;
@@ -98,7 +98,7 @@
 				}
 			}
 		</script>
-		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1000" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1002" onerror="retryStartupOnBackup()"></script>
 		<input id="zoomSlider" type="range" style="display: none;" />
 		<span id="electronDragZone" style="display:none;pointer-events: none; z-index:-10; position:absolute;top:0;left:0;width:100%;height:2%;min-height:20px;"></span>
 		<div id="header">
@@ -378,45 +378,48 @@
 						<span class="section">
 							<table style="padding-bottom:0;margin-bottom:0;">
 							 <tr>
-								<th style="text-align:right;" class="labelLarge">
+								<th style="text-align:end;" class="labelLarge">
 									<b>
 									<span data-translate="room-name">Room Name</span>: 
 									</b>
 								</th>
 								<th class="labelSmall"></th>
-								<th style="text-align:left;" >
+								<th style="text-align:start;" >
 									<div class="labelSmall">
 										<b>
 											<span data-translate="room-name">Room Name</span>: 
 										</b>
 									</div>
-									<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none"  id="videoname1" placeholder="Enter a room name here" onkeydown="checkStrengthRoom(event, 'securityLevelRoom');" onchange="checkStrengthRoom(event, 'securityLevelRoom');" onkeyup="enterPressed(event, createRoom);" maxlength="30" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
-									<button type="button" onclick="getById('videoname1').value = session.generateRandomString();getById('securityLevelRoom').style.display='none';" title="Generate a random room name" class="randomRoomName"><i class="las la-random"></i></button>
-									<div id="securityLevelRoom" style="display:none;margin-top:3px;position:relative;top:3px;font-size:0.8em;"></div>
+									<!-- LastPass pairs the room name with the password below unless they have separate form ownership. -->
+									<form autocomplete="off" onsubmit="return false">
+										<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none"  id="videoname1" placeholder="Room name" oninput="checkStrengthRoom()" onchange="checkStrengthRoom()" onkeyup="enterPressed(event, createRoom);" maxlength="30" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
+										<button type="button" onclick="getById('videoname1').value = session.generateRandomString();checkStrengthRoom();getById('securityLevelRoom').style.display='none';" title="Generate a random room name" class="randomRoomName"><i class="las la-random"></i></button>
+										<div id="securityLevelRoom" style="display:none;margin-top:3px;position:relative;top:3px;font-size:0.8em;"></div>
+									</form>
 								</th>
 							</tr>
 								<tr>
-									<th style="text-align:right;" class="labelLarge">
+									<th style="text-align:end;" class="labelLarge">
 										<b>
 											<span data-translate="password-input-field">Password</span>:
 									</b>
 								</th>
 								<th class="labelSmall"></th>
-								<th  style="text-align:left;">
+								<th  style="text-align:start;">
 									<div class="labelSmall">
 										<b>
 											<span data-translate="password-input-field">Password</span>: 
 										</b>
 									</div>
-										<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" id="passwordRoom" placeholder="Optional room password here" onkeydown="checkStrengthRoom(event, 'securityLevelRoom');" onchange="checkStrengthRoom(event, 'securityLevelRoom');"  onkeyup="enterPressed(event, createRoom);" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
-										<div id="passwordRoomSSONote" style="display:none; margin-top:6px; font-size:0.85em; opacity:0.9;">SSO rooms use a managed room secret. Manual room password is disabled.</div>
+										<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" id="passwordRoom" placeholder="Optional" oninput="checkStrengthRoom()" onchange="checkStrengthRoom()"  onkeyup="enterPressed(event, createRoom);" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
+										<div id="passwordRoomSSONote" style="display:none; margin-top:6px; font-size:0.85em; opacity:0.9;" data-translate="room-sso-password">SSO rooms use a managed room secret. Manual room password is disabled.</div>
 									</th>
 								</tr>
 								<tr >
 							
-								<th style="text-align:right; padding: 5px; padding-top: 20px;">
+								<th style="text-align:end; padding: 5px; padding-top: 20px;">
 									<input id="broadcastFlag" type="checkbox" autocomplete="off" title="For large group rooms, this option can reduce the load on remote guests substantially" />
-								</th><th style="text-align:left;; padding-top: 20px;">
+								</th><th style="text-align:start;; padding-top: 20px;">
 								<b>
 									<span data-translate="guests-only-see-director"  style="cursor: help;" title="For large group rooms, this option can reduce the load on remote guests substantially" >The guests can see the director, but not other guests' videos</span>
 								</b>
@@ -424,23 +427,23 @@
 							</tr>
 							<tr>
 							
-								<th style="text-align:right; padding: 5px;; padding-bottom: 20px;">
+								<th style="text-align:end; padding: 5px;; padding-bottom: 20px;">
 									<input id="showdirectorFlag" type="checkbox" autocomplete="off" title="The director will be visible in scenes as if a performer themselves." />
-								</th><th style="text-align:left;; padding-bottom: 20px;">
+								</th><th style="text-align:start;; padding-bottom: 20px;">
 								<b>
 									<span data-translate="scenes-can-see-director" style="cursor: help;" title="If checked, the director can be added to scenes as if a guest. Otherwise, the director will never appear in a scene." >The director will be performing as well, appearing in group scenes</span>
 								</b>
 								</th>	
 							</tr>
 							<tr>
-								<th style="text-align:right; padding: 5px;">
+								<th style="text-align:end; padding: 5px;">
 									
 								</th>
-								<th style="text-align:left;">
+								<th style="text-align:start;">
 									<b>
 										<span data-translate="default-codec-select" title="Which video codec would you want used by default?" >Preferred Video Codec:  </span> 
-										<select style="font-size:1.1em" id="codecGroupFlag" type="checkbox" autocomplete="off" title="For large group rooms, this option can reduce the load on remote guests substantially" >
-											<option value="default" selected>Default</option>
+										<select style="font-size:1.1em" id="codecGroupFlag" autocomplete="off" title="Which video codec would you want used by default?" >
+											<option value="default" selected data-translate="room-codec-default">Default</option>
 											<option value="vp9">VP9</option>
 											<option value="h264">H264</option>
 											<option value="vp8">VP8</option>
@@ -450,47 +453,48 @@
 								</th>
 							</tr>
 							<tr id="ssoRoomOptionRow">
-								<th style="text-align:right; padding: 5px; vertical-align: top;">
-									<input id="useSSOForRoom" type="checkbox" autocomplete="off" onchange="toggleSSOOptions(this.checked)" title="Use SSO to manage access for this room. You will be asked to sign in.">
+								<th style="text-align:end; padding: 5px; vertical-align: top;">
+									<input id="useSSOForRoom" type="checkbox" autocomplete="off" onchange="toggleSSOOptions(this.checked);checkStrengthRoom()" title="Use SSO to manage access for this room. You will be asked to sign in.">
 								</th>
-								<th style="text-align:left;">
+								<th style="text-align:start;">
 									<b>
-										<span title="Use SSO to manage access for this room. As director, you will sign in first; guest access can be Public, Require SSO, or Allowlist.">Use SSO for this room</span>
+										<span title="Use SSO to manage access for this room. As director, you will sign in first; guest access can be Public, Require SSO, or Allowlist." data-translate="room-sso">Use SSO for this room</span>
 									</b>
 										<div id="ssoOptions" class="sso-options-panel" style="display:none;">
-											<div style="margin-bottom:6px; font-weight:600;">Guest access:</div>
+											<div style="margin-bottom:6px; font-weight:600;" data-translate="room-guest-access">Guest access:</div>
 											<label style="display:block; margin:4px 0;">
 												<input type="radio" name="ssoAccessMode" value="public" checked autocomplete="off" onclick="document.getElementById('preAllowlistRow').style.display='none'">
-											<span>Public (no sign-in required for guests)</span>
+											<span data-translate="room-access-public">Public (no sign-in required for guests)</span>
 										</label>
 										<label style="display:block; margin:4px 0;">
 											<input type="radio" name="ssoAccessMode" value="authenticated" autocomplete="off" onclick="document.getElementById('preAllowlistRow').style.display='none'">
-											<span>Require SSO (guests must sign in)</span>
+											<span data-translate="room-access-sso">Require SSO (guests must sign in)</span>
 										</label>
 										<label style="display:block; margin:4px 0;">
 											<input type="radio" name="ssoAccessMode" value="allowlist" autocomplete="off" onclick="document.getElementById('preAllowlistRow').style.display='block'">
-											<span>Allowlist only (specific users or emails)</span>
+											<span data-translate="room-access-list">Allowlist only (specific users or emails)</span>
 										</label>
 										<div id="preAllowlistRow" style="display:none; margin-top:8px;">
-											<label for="preAllowlistCSV" style="display:block; margin-bottom:4px;">Allowed list (comma-separated; use @handle or email:*@domain.com)</label>
-											<input id="preAllowlistCSV" type="text" class="sso-options-input" autocomplete="off" placeholder="@alice, email:*@company.com">
+											<label for="preAllowlistCSV" style="display:block; margin-bottom:4px;" data-translate="room-allowed-list">Allowed list (comma-separated; use @handle or email:*@domain.com)</label>
+											<input id="preAllowlistCSV" type="text" class="sso-options-input keep-ltr" autocomplete="off" placeholder="@alice, email:*@company.com">
 											</div>
-											<div class="sso-options-note">You can change these later in Room Settings.</div>
+											<div class="sso-options-note" data-translate="room-access-settings">You can change these later in Room Settings.</div>
 										</div>
 										</th>
 									</tr>
 									<tr>
-										<th style="text-align:right; padding: 5px;">
+										<th style="text-align:end; padding: 5px;">
 											<input id="requireApprovalForRoom" type="checkbox" autocomplete="off" title="Require the director to approve guests before they can join this room.">
 										</th>
-										<th style="text-align:left;">
+										<th style="text-align:start;">
 											<b>
-												<span title="Require the director to approve guests before they can join this room.">Require director approval before guests can join</span>
+												<span title="Require the director to approve guests before they can join this room." data-translate="room-require-approval">Require director approval before guests can join</span>
 											</b>
 										</th>
 									</tr>
 									</table>
-							<button onclick="createRoom()"  class="gobutton gowebcam" style="width: 480px;display: block;margin: 20px auto;" alt="Enter the room as the group's director" title="You'll enter as the room's director">
+							<p id="roomIDWarning" class="hidden" role="status" data-translate="insecure-room-id">Many people use 'test'. Try a unique room name instead.</p>
+							<button onclick="createRoom()"  class="gobutton gowebcam" style="width: 480px;display: block;" alt="Enter the room as the group's director" title="You'll enter as the room's director">
 								<span data-translate="enter-the-rooms-control">Enter the room's Control Center in the director's role</span>
 							</button>
 							<button class="roomnotes roomnotes-toggle" style="display: block;margin: auto;" onclick="toggle(document.getElementById('roomnotes'),this);">
@@ -510,13 +514,13 @@
 						</span>
 						
 						<span class="section hidden" id="lastSavedRoom">
-							<label>A previous session was found using room: <b id="lastSavedRoomName">*UNDEFINED*</b></label>
-							<button id="goToLastSavedRoom" style="width: 480px;display: block;margin:5px auto;" class="gobutton gowebcam" alt="Enter the room with the previous room settings" title="Enter director room with previous settings">Load the previous session</button>
+							<label><span data-translate="room-previous-name">A previous session was found using room:</span> <b id="lastSavedRoomName">*UNDEFINED*</b></label>
+							<button id="goToLastSavedRoom" style="width: 480px;display: block;margin:5px auto;" class="gobutton gowebcam" alt="Enter the room with the previous room settings" title="Enter director room with previous settings" data-translate="room-load-previous">Load the previous session</button>
 						</span>
 						
 						<span class="section">
 							<i data-translate="looking-to-just-chat-and-not-direct">Looking to just chat and not direct?</i>
-							<button onclick="jumptoroom2()" class="gobutton gowebcam" style="width: 480px;display: block;margin: 5px auto" alt="Enter the room as the group's director" title="You'll enter as the room's director">
+							<button onclick="jumptoroom2()" class="gobutton gowebcam" style="width: 480px;display: block;margin: 5px auto">
 								<span data-translate="join-the-room-basic">Join the room as a Participant, rather than a director</span>
 							</button>
 						</span>
@@ -3615,8 +3619,8 @@
 			
 		</script>
 		
-		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14276" onerror="retryStartupOnBackup()"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1117" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14283" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1120" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.
 			function showStartupError(error) {

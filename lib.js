@@ -131,7 +131,6 @@ var miscTranslations = {
 	"streamid-already-published-obvious": "The stream ID you are publishing to is already in use.\n\nPlease consider using a password or a more varied/unique stream ID to avoid this issue.\n\nYou will now be disconnected.",
 	"director": "Director",
 	"unknown-user": "Unknown User",
-	"room-test-not-good": "The room name 'test' is very commonly used and may not be secure.\n\nAre you sure you wish to proceed?",
 	"load-previous-session": "Would you like to load your previous session's settings?",
 	"enter-password": "Please enter the password below: \n\n(Note: Passwords are case-sensitive and you will not be alerted if it is incorrect.)",
 	"enter-password-2": "Please enter the password below: \n\n(Note: Passwords are case-sensitive.)",
@@ -3132,19 +3131,25 @@ var checkStrength = function (string) {
 };
 
 var checkStrengthRoom = function () {
-	var result1 = checkStrength(getById("videoname1").value);
-	var result2 = getById("passwordRoom").value.length;
-	var target = getById("securityLevelRoom");
-	target.style.display = "block";
-	if (result1) {
-		if (result2) {
-			target.innerHTML = "<span style='color:green'>" + getTranslation("share-with-trusted") + "</span>";
-		} else {
-			target.innerHTML = "<span style='color:#e67202;'>" + getTranslation("pass-recommended") + "</span>";
+	var roomname = getById("videoname1").value.trim();
+	var passwordInput = getById("passwordRoom");
+	var password = passwordInput.value.trim();
+	var hasPassword = password && password !== "0" && password !== "false" && password !== "off";
+	var showWarning = roomname === "test" && !hasPassword;
+	getById("roomIDWarning").classList.toggle("hidden", !showWarning);
+
+	var hint = getById("securityLevelRoom");
+	hint.textContent = "";
+	if (roomname) {
+		if (/[^\w ]/.test(roomname)) {
+			hint.innerHTML = "<span data-translate='allowed-chars'>" + getTranslation("allowed-chars") + "</span>: <i>A-Z, a-z, 0-9, _</i>";
+		} else if (!hasPassword && !passwordInput.disabled) {
+			hint.innerHTML = "<span data-translate='pass-recommended' style='color:#e67202;'>" + getTranslation("pass-recommended") + "</span>";
+		} else if (hasPassword && checkStrength(roomname)) {
+			hint.innerHTML = "<span data-translate='share-with-trusted' style='color:green'>" + getTranslation("share-with-trusted") + "</span>";
 		}
-	} else {
-		target.innerHTML = "<span style='color:red'>" + getTranslation("insecure-room-name") + "</span> " + getTranslation("allowed-chars") + ": <i>A-Z, a-z, 0-9, _</i>";
 	}
+	hint.style.display = hint.textContent ? "block" : "none";
 };
 
 var emojiShortCodes = {
@@ -11099,7 +11104,7 @@ async function changeLg(lang, rtl = false, save = false) {
 		// XHR's timeout covers headers and the complete body, including on older iOS.
 		data = await new Promise(function (resolve, reject) {
 			var request = new XMLHttpRequest();
-			request.open("GET", "./translations/" + lang + ".json?v=1", true);
+			request.open("GET", "./translations/" + lang + ".json?v=8", true);
 			request.timeout = 2000;
 			request.onload = function () {
 				try {
@@ -26693,18 +26698,16 @@ async function initTipStripeElements(UUID, peer) {
 
 		// Store for later use
 		if (!window.tipStripeElements) window.tipStripeElements = {};
-		window.tipStripeElements[UUID] = { stripe: stripe, cardElement: cardElement, tipServer: tipServer };
+		window.tipStripeElements[UUID] = { stripe: stripe, cardElement: cardElement, tipServer: tipServer, stripeAccountId: stripeAccountId };
 		var paymentState = window.tipStripeElements[UUID];
 		paymentState.recoveryKey = "ninjabacker-paid:" + tipServer + ":" + performerId;
 		try {
 			var savedPayment = JSON.parse(sessionStorage.getItem(paymentState.recoveryKey));
-			if (savedPayment && savedPayment.tipId && savedPayment.paymentIntentId) {
-				paymentState.completedPayment = { tipId: savedPayment.tipId, paymentIntentId: savedPayment.paymentIntentId };
+			if (savedPayment && savedPayment.tipId && (savedPayment.clientSecret || savedPayment.paymentIntentId)) {
+				paymentState.paymentAttempt = savedPayment;
 				paymentState.selectedAmount = savedPayment.amount;
 				paymentCurrency = savedPayment.currency;
-				document.querySelectorAll('#tipModal_' + UUID + ' input, #tipModal_' + UUID + ' .tipAmountBtn').forEach(function(input) { input.disabled = true; });
-				document.getElementById('tipConfirmBtn_' + UUID).textContent = "Retry Notification";
-				document.getElementById('tipError_' + UUID).textContent = "Payment succeeded. Retry the notification; you will not be charged again.";
+				document.getElementById('tipError_' + UUID).textContent = savedPayment.paymentIntentId ? "Payment succeeded. Retry the notification." : "Resume your previous payment to check its status.";
 				document.getElementById('tipError_' + UUID).classList.remove('hidden');
 			}
 		} catch (e) {}
@@ -26728,6 +26731,8 @@ async function initTipStripeElements(UUID, peer) {
 
 // Select a predefined tip amount
 function selectTipAmount(btn, UUID) {
+	var state = window.tipStripeElements && window.tipStripeElements[UUID];
+	if (state && (state.processing || state.paymentAttempt)) return;
 	document.querySelectorAll('#tipModal_' + UUID + ' .tipAmountBtn').forEach(function(b) {
 		b.classList.remove('selected');
 		b.setAttribute('aria-pressed', 'false');
@@ -26737,8 +26742,6 @@ function selectTipAmount(btn, UUID) {
 
 	var amount = parseFloat(btn.dataset.amount);
 	var peer = session.rpcs[UUID] || session.pcs[UUID];
-	var state = window.tipStripeElements && window.tipStripeElements[UUID];
-	if (state && (state.processing || state.completedPayment)) return;
 	var currency = (state && state.currency) || (peer && peer.tipCurrency) || session.tipCurrency || "USD";
 
 	document.getElementById('tipSelectedAmount_' + UUID).textContent = currency + " " + amount.toFixed(currency === "JPY" ? 0 : 2);
@@ -26757,7 +26760,7 @@ function customTipAmount(UUID, value) {
 	var amount = parseFloat(value);
 	var peer = session.rpcs[UUID] || session.pcs[UUID];
 	var state = window.tipStripeElements && window.tipStripeElements[UUID];
-	if (state && (state.processing || state.completedPayment)) return;
+	if (state && (state.processing || state.paymentAttempt)) return;
 	var currency = (state && state.currency) || (peer && peer.tipCurrency) || session.tipCurrency || "USD";
 
 	// Deselect preset buttons
@@ -26804,8 +26807,14 @@ function checkTipButtonState(UUID) {
 	if (!state) return;
 	var button = document.getElementById('tipConfirmBtn_' + UUID);
 	if (button) {
-		button.disabled = !!state.processing || (!state.completedPayment && (!state.cardComplete || !(state.selectedAmount > 0)));
+		button.disabled = !!state.processing || (!state.paymentAttempt && (!state.cardComplete || !(state.selectedAmount > 0)));
+		if (state.processing) button.textContent = "Processing...";
+		else if (!state.paymentAttempt) button.textContent = "Send Tip";
+		else button.textContent = state.paymentAttempt.paymentIntentId ? "Retry Notification" : "Resume Payment";
 	}
+	document.querySelectorAll('#tipModal_' + UUID + ' input, #tipModal_' + UUID + ' .tipAmountBtn').forEach(function(input) {
+		input.disabled = !!(state.processing || state.paymentAttempt);
+	});
 }
 
 // A successful charge is retained while its notification is retried.
@@ -26813,22 +26822,33 @@ async function confirmTip(UUID) {
 	var stripeData = window.tipStripeElements && window.tipStripeElements[UUID];
 	if (!stripeData || stripeData.processing) return;
 	var peer = session.rpcs[UUID] || session.pcs[UUID];
-	if (!stripeData.completedPayment && (!peer || !(stripeData.selectedAmount > 0))) return;
+	var attempt = stripeData.paymentAttempt;
+	if (!attempt && (!peer || !stripeData.cardComplete || !(stripeData.selectedAmount > 0))) return;
 
 	var tipServer = stripeData.tipServer;
 	var amount = stripeData.selectedAmount;
 	var currency = stripeData.currency;
-	var submitBtn = document.getElementById('tipConfirmBtn_' + UUID);
 	var errorEl = document.getElementById('tipError_' + UUID);
 	var receiptField = document.getElementById("tipReceipt_" + UUID);
-	if (!stripeData.completedPayment && receiptField && !receiptField.reportValidity()) return;
+	function savedTipId() {
+		try {
+			var saved = JSON.parse(sessionStorage.getItem(stripeData.recoveryKey));
+			return saved && saved.tipId;
+		} catch (e) {
+			throw new Error("Allow session storage or open the tip page in a new tab before paying.");
+		}
+	}
+	function forgetAttempt() {
+		if (savedTipId() === attempt.tipId) sessionStorage.removeItem(stripeData.recoveryKey);
+	}
+	if (!attempt && receiptField && !receiptField.reportValidity()) return;
 	stripeData.processing = true;
 	checkTipButtonState(UUID);
-	submitBtn.textContent = "Processing...";
 	errorEl.classList.add('hidden');
 
 	try {
-		if (!stripeData.completedPayment) {
+		if (!attempt) {
+			if (savedTipId()) throw new Error("Reopen the tip window to finish your previous payment to this creator.");
 			var receiptInput = document.getElementById("tipReceipt_" + UUID);
 			var tipNameInput = document.getElementById('tipName_' + UUID);
 			var tipMessageInput = document.getElementById('tipMessageInput_' + UUID);
@@ -26860,37 +26880,81 @@ async function confirmTip(UUID) {
 			if (intentData.amount !== amount) {
 				throw new Error("Payment amount changed. No payment was submitted.");
 			}
-			var result = await stripeData.stripe.confirmCardPayment(intentData.clientSecret, {
-				payment_method: { card: stripeData.cardElement }
-			});
-			if (result.error) throw new Error(result.error.message);
-			if (result.paymentIntent.status !== "succeeded") throw new Error("Payment was not completed");
-			stripeData.completedPayment = { tipId: intentData.tipId, paymentIntentId: result.paymentIntent.id };
-			try { sessionStorage.setItem(stripeData.recoveryKey, JSON.stringify({ tipId: intentData.tipId, paymentIntentId: result.paymentIntent.id, amount: amount, currency: currency })); } catch (e) {}
-			document.querySelectorAll('#tipModal_' + UUID + ' input, #tipModal_' + UUID + ' .tipAmountBtn').forEach(function(input) {
-				input.disabled = true;
-			});
+			if (!intentData.tipId || !intentData.clientSecret) throw new Error("Missing payment details.");
+			attempt = { tipId: intentData.tipId, clientSecret: intentData.clientSecret, stripeAccountId: stripeData.stripeAccountId, amount: amount, currency: currency };
+		}
+		if (!attempt.paymentIntentId) {
+			if (attempt.stripeAccountId !== stripeData.stripeAccountId) throw new Error("The recipient account changed. Contact support to check this payment.");
+			var current = await stripeData.stripe.retrievePaymentIntent(attempt.clientSecret);
+			if (current.error) throw new Error(current.error.message);
+			var intent = current.paymentIntent;
+			var expectedAmount = Math.round(attempt.amount * (attempt.currency === "JPY" ? 1 : 100));
+			if (!intent || intent.client_secret !== attempt.clientSecret || intent.amount !== expectedAmount || intent.currency !== attempt.currency.toLowerCase()) {
+				throw new Error("Stripe payment details do not match the selected tip.");
+			}
+			if (intent.status === "canceled") {
+				forgetAttempt();
+				stripeData.paymentAttempt = null;
+				throw new Error("Payment canceled. You can start a new tip.");
+			}
+			// Keep this intent across a lost Stripe response or a reopened tip window.
+			var saved = JSON.stringify(attempt);
+			var storedId = savedTipId();
+			if (storedId && storedId !== attempt.tipId) {
+				throw new Error("Reopen the tip window to finish your previous payment to this creator.");
+			}
+			try {
+				sessionStorage.setItem(stripeData.recoveryKey, saved);
+				if (sessionStorage.getItem(stripeData.recoveryKey) !== saved) throw new Error();
+			} catch (storageError) {
+				throw new Error("Allow session storage or open the tip page in a new tab before paying.");
+			}
+			stripeData.paymentAttempt = attempt;
+			if (intent.status === "requires_payment_method" || intent.status === "requires_confirmation" || intent.status === "requires_action") {
+				var result;
+				if (intent.status === "requires_payment_method") {
+					if (!stripeData.cardComplete) throw new Error("Enter your card details to resume this payment.");
+					result = await stripeData.stripe.confirmCardPayment(attempt.clientSecret, { payment_method: { card: stripeData.cardElement } });
+				} else {
+					result = await stripeData.stripe.confirmCardPayment(attempt.clientSecret);
+				}
+				if (result.error) {
+					var failedIntent = result.error.payment_intent;
+					if (failedIntent && failedIntent.id === intent.id && failedIntent.status === "requires_payment_method" && result.error.type === "card_error") {
+						forgetAttempt();
+						stripeData.paymentAttempt = null;
+					}
+					throw new Error(result.error.message);
+				}
+				intent = result.paymentIntent;
+			}
+			if (!intent || intent.status !== "succeeded") throw new Error("Payment is pending. Use Resume Payment to check again.");
+			if (intent.id !== current.paymentIntent.id || intent.amount !== expectedAmount || intent.currency !== attempt.currency.toLowerCase()) {
+				throw new Error("Stripe returned different payment details. Contact support to check this payment.");
+			}
+			attempt.paymentIntentId = intent.id;
+			delete attempt.clientSecret;
+			if (savedTipId() === attempt.tipId) sessionStorage.setItem(stripeData.recoveryKey, JSON.stringify(attempt));
 		}
 
 		var confirmResponse = await fetch(tipServer + "/v1/tip/confirm", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(stripeData.completedPayment)
+			body: JSON.stringify({ tipId: attempt.tipId, paymentIntentId: attempt.paymentIntentId })
 		});
 		var confirmData = {};
 		try { confirmData = await confirmResponse.json(); } catch (e) {}
 		if (!confirmResponse.ok || confirmData.success !== true) {
 			throw new Error("Tip notification could not be confirmed");
 		}
-		try { sessionStorage.removeItem(stripeData.recoveryKey); } catch (e) {}
+		try { forgetAttempt(); } catch (e) {}
 		stripeData.processing = false;
 		closeTipModal('tipModal_' + UUID, UUID);
 		warnUser("Tip sent successfully! Thank you!", 3000);
 	} catch (e) {
 		errorlog("Tip payment error:", e);
-		errorEl.textContent = stripeData.completedPayment ? "Payment succeeded. Retry the notification; you will not be charged again." : e.message;
+		errorEl.textContent = attempt && attempt.paymentIntentId ? "Payment succeeded. Retry the notification; you will not be charged again." : e.message;
 		errorEl.classList.remove('hidden');
-		submitBtn.textContent = stripeData.completedPayment ? "Retry Notification" : "Send Tip";
 	} finally {
 		stripeData.processing = false;
 		checkTipButtonState(UUID);

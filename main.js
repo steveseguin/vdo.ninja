@@ -8059,19 +8059,6 @@ async function main() {
 	}
 
 	if (session.roomid !== false) {
-		if (!session.cleanOutput) {
-			if (session.roomid === "test") {
-				if (session.password === session.defaultPassword) {
-					window.focus();
-					var testRoomResponse = confirm(getTranslation("room-test-not-good"));
-					if (testRoomResponse == false) {
-						hangup();
-						throw new Error("User requested to not enter room 'room'.");
-					}
-				}
-			}
-		}
-
 		if (session.audioDevice === false && session.outputDevice === false) {
 			getById("headphonesDiv2").classList.remove("hidden");
 			getById("headphonesDiv").classList.remove("hidden");
