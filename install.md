@@ -28,6 +28,8 @@ This is the quickest option and is free. Fork the repository and publish it with
 
 The repository includes a Pages workflow (`.github/workflows/static.yml`) that deploys the `develop` branch. It publishes https://steveseguin.github.io/vdo.ninja/.
 
+In your fork, open **Settings → Pages**, then set **Build and deployment → Source** to **GitHub Actions**. Do not choose **Deploy from a branch** with Jekyll: VDO.Ninja contains Liquid tags that GitHub's Jekyll build does not recognize. After selecting **GitHub Actions**, push to `develop` or run **Deploy static content to Pages** manually from **Actions**.
+
 ## Option 2: NGINX on Ubuntu
 
 These steps assume you know the basics of Linux servers, NGINX and DNS. Treat them as a starting point; firewalls, OS versions and hosting providers vary. Most problems come from TLS (HTTPS) or complicated firewall setups. A community video shows an AWS + NGINX setup (not an official guide): https://youtu.be/8sDMwBIlgwE
