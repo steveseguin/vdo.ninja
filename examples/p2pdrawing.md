@@ -98,7 +98,8 @@ ctx.lineCap = "round";
     document.body.appendChild(button);
 });
 
-const drawingHistory = []; // finished paths: arrays of {x, y}
+const drawingHistory = []; // strokes with an id and a path of {x, y} points
+const undone = new Set();
 let currentPath = [];
 let isDrawing = false;
 
@@ -120,7 +121,14 @@ function drawPath(path) {
 
 function redraw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    drawingHistory.forEach(drawPath);
+    drawingHistory.forEach(stroke => drawPath(stroke.p));
+}
+
+function receiveStroke(stroke) {
+    if (!stroke || !stroke.id || !Array.isArray(stroke.p)) return;
+    if (undone.has(stroke.id) || drawingHistory.some(item => item.id === stroke.id)) return;
+    drawingHistory.push(stroke);
+    drawPath(stroke.p);
 }
 
 function point(e) {
@@ -143,8 +151,10 @@ function endDrawing() {
     if (!isDrawing) return;
     isDrawing = false;
     if (currentPath.length > 1) {
-        drawingHistory.push(currentPath);
-        send({ drawingData: { t: "path", p: currentPath } });
+        const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
+        const stroke = { t: "path", id: id, p: currentPath };
+        drawingHistory.push(stroke);
+        send({ drawingData: stroke });
     }
     currentPath = [];
 }
@@ -157,11 +167,19 @@ function clearDrawing() {
     send({ drawingData: "clear" });
 }
 
+function removeStroke(id) {
+    undone.add(id);
+    const index = drawingHistory.findIndex(stroke => stroke.id === id);
+    if (index < 0) return;
+    drawingHistory.splice(index, 1);
+    redraw();
+}
+
 function undoLastDrawing() {
     if (!drawingHistory.length) return;
-    drawingHistory.pop();
-    redraw();
-    send({ drawingData: "undo" });
+    const id = drawingHistory[drawingHistory.length - 1].id;
+    removeStroke(id);
+    send({ drawingData: { t: "undo", id: id } });
 }
 
 // Messages from the iframe
@@ -180,24 +198,21 @@ window.addEventListener("message", (e) => {
     if (data.drawingData === "clear") {
         drawingHistory.length = 0;
         redraw();
-    } else if (data.drawingData === "undo") {
-        drawingHistory.pop();
-        redraw();
+    } else if (data.drawingData && data.drawingData.t === "undo" && data.drawingData.id) {
+        removeStroke(data.drawingData.id);
     } else if (data.drawingData && data.drawingData.t === "path") {
-        drawingHistory.push(data.drawingData.p);
-        drawPath(data.drawingData.p);
+        receiveStroke(data.drawingData);
     }
 
-    // Initial state from a peer replaces the local drawing
     if (Array.isArray(data.drawingHistory)) {
         drawingHistory.length = 0;
-        drawingHistory.push(...data.drawingHistory);
         redraw();
+        data.drawingHistory.forEach(receiveStroke);
     }
 });
 ```
 
-In a room, two guests usually both view each other, so a new peer can receive the history twice. Replacing the local history, as above, makes that harmless.
+Each stroke has an ID. Undo sends that ID so every peer removes the same stroke, even when two people draw at once. The ID also lets a new peer skip duplicate strokes when it receives the drawing history twice.
 
 ## Tips
 

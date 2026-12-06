@@ -95,7 +95,7 @@ To list current connections at any time, send `getStreamIDs` or `getDetailedStat
 
 # VDO.Ninja IFRAME API - Complete Inbound Control Reference
 
-Every command is a property on the object you post to the iframe. You can combine several in one message.
+Send each independent command in its own `postMessage` call. Some handlers return immediately, so sending `sendChat` and `mic` together sends the chat and skips the mic change. Include options such as `target` and `cib` in the same message as their command.
 
 ```javascript
 iframe.contentWindow.postMessage({ command: value /*, optional fields */ }, "*");

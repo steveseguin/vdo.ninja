@@ -43,7 +43,7 @@ The broker URL may appear in the generated account-holder link. The broker acces
 ## Security and cost controls
 
 - Do not deploy this as an unauthenticated public proxy. Anyone with the broker token can spend against the OpenAI project until that token is rotated.
-- Use a dedicated OpenAI project/key with a low project budget. A Worker does not replace OpenAI-side spend limits.
+- Use a dedicated OpenAI project and key. To stop new requests when spending reaches your budget, open the project's **Limits**, set the monthly budget and turn on **Enforce a hard limit**. A budget alone only monitors spending, and enforcement can lag slightly. [OpenAI project limits](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
 - Keep **Remember credentials across reloads** off unless the browser profile is trusted. With the default setting, the broker token is consumed once and then kept only in page memory.
 - Add a Cloudflare rate-limiting rule for `POST /session` before sharing the broker with multiple people. Origin checking is browser isolation, not authentication; the bearer token is the actual gate.
 - Rotate both secrets after suspected disclosure. Never put either value in `wrangler.jsonc`, source control, or generated links; keep local `.dev.vars` untracked.
