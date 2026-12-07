@@ -11645,16 +11645,16 @@ eventer(messageEvent, function (e) {
 		if (e.origin == "https://www.youtube.com") {
 			processYoutubeEvent(e);
 		} else if (e.data && typeof e.data == "object" && "action" in e.data) {
-			if (e.data.action == "screen-share-state" && !e.data.value) {
-				//pokeIframeAPI("screen-share-state", false);
-				if (session.screenShareElement && session.screenShareElement.contentWindow) {
-					if (e.source == session.screenShareElement.contentWindow) {
-						// reject messages send from other iframes
-						warnlog(e);
-						postMessageIframe(session.screenShareElement, { close: true });
-						session.screenShareElement.parentNode.removeChild(session.screenShareElement);
-						session.screenShareElement = false;
-						updateMixer();
+			if (e.data.action == "screen-share-state") {
+				var shareFrame = session.screenShareElement;
+				if (shareFrame && shareFrame.contentWindow && e.source === shareFrame.contentWindow) {
+					if (!e.data.value) {
+						createIframePopup(); // Close the current share iframe.
+					} else if (e.data.value === true && !shareFrame.screenSharing) {
+						shareFrame.screenSharing = true;
+						getById("screenshare2button").classList.add("green");
+						getById("screenshare2button").ariaPressed = "true";
+						pokeAPI("screenShareActive", true);
 					}
 				}
 			} else if (e.data.action === "framegrab-audio-settings") {
@@ -40446,7 +40446,12 @@ function obfuscateURL(input) {
 	return output;
 }
 
+function isLocalScreenShareActive() {
+	return !!(session.screenShareState || session.screenStream || (session.screenShareElement && session.screenShareElement.screenSharing));
+}
+
 function notifyOfScreenShare() {
+	pokeAPI("screenShareActive", isLocalScreenShareActive());
 	if (session.notifyScreenShare) {
 		var data = {};
 		data.screenShareState = session.screenShareState;
@@ -57362,6 +57367,7 @@ function createIframePopup(roomid = session.roomid) {
 		updateMixer();
 		getById("screenshare2button").classList.remove("green");
 		getById("screenshare2button").ariaPressed = "false";
+		pokeAPI("screenShareActive", isLocalScreenShareActive());
 		return;
 	}
 
@@ -57395,9 +57401,6 @@ function createIframePopup(roomid = session.roomid) {
 	}
 
 	updateMixer();
-
-	getById("screenshare2button").classList.add("green");
-	getById("screenshare2button").ariaPressed = "true";
 
 	return; // ignore the rest.
 }
@@ -74917,7 +74920,11 @@ function setupCommands() {
 	};
 
 	commands.getDetails = function (value = null, value2 = null) {
-		return getDetailedState(value);
+		var details = getDetailedState(value);
+		if ((!value || value === session.streamID) && details[session.streamID]) {
+			details[session.streamID].screenShareActive = isLocalScreenShareActive();
+		}
+		return details;
 	};
 
 	commands.getStats = function (value = null, value2 = null) {
@@ -77488,6 +77495,7 @@ async function createSecondStream() {
 					whipOutScreen();
 				}
 				pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
+				pokeAPI("screenShareActive", true);
 
 				//if (!session.screenVideoElement){
 				//	session.screenVideoElement = createVideoElement()
@@ -77788,6 +77796,7 @@ function stopSecondScreenshare() {
 	session.screenStream = false;
 	session.screenShareState = hasPrimaryScreenShare();
 	pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
+	pokeAPI("screenShareActive", isLocalScreenShareActive());
 
 	if (session.whipOutScreen) {
 		try {
