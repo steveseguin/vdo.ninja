@@ -8731,8 +8731,8 @@ async function main() {
 					ret = publishScreen();
 				} else if (e.data.function === "targetGuest") {
 					ret = targetGuest(e.data.target, e.data.action, e.data.value, ("value2" in e.data) ? e.data.value2 : null);
-					if (e.data.action === "getCameraOperatorSettings" || e.data.action === "setCameraConstraint") {
-						var cameraOperatorResult = ret;
+					if (e.data.action === "getCameraOperatorSettings" || e.data.action === "setCameraConstraint" || e.data.action === "screenshare") {
+						var handledCommandResult = ret;
 					}
 				} else if (e.data.function === "getGuestMediaDevices") {
 					var guestTarget = resolveIframeGuestTarget(e.data);
@@ -8943,7 +8943,7 @@ async function main() {
 						);
 					}
 					return;
-				} else if (e.data.function === "commands" && e.data.action && Commands[e.data.action]) {
+				} else if (e.data.function === "commands" && e.data.action && e.data.action !== "screenshare" && Commands[e.data.action]) {
 					ret = Commands[e.data.action](e.data.value, ("value2" in e.data) ? e.data.value2 : null);
 				} else if (e.data.function === "routeMessage") {
 					try {
@@ -10222,8 +10222,8 @@ async function main() {
 		if ("action" in e.data && e.data.action != "null") {
 			///////////////  reuse the Companion API
 			try {
-				// Return the pending camera request without sending it a second time.
-				var resp = cameraOperatorResult ? await cameraOperatorResult : await processMessage(e.data);
+				// Reuse a targeted request already dispatched by the iframe function above.
+				var resp = handledCommandResult ? await handledCommandResult : await processMessage(e.data);
 				if (resp !== null) {
 					if (typeof e.data.cib !== "undefined") {
 						if (resp && typeof resp === "object" && !Array.isArray(resp)) {

@@ -57178,19 +57178,20 @@ async function shareWebsite(autostart = false, evt = false) {
 }
 
 function screenshareTypeDecider(sstype = 1) {
-	if (session.screenshareType) {
-		sstype = session.screenshareType;
-	}
+	return toggleScreenShareMode(session.screenshareType || sstype);
+}
+
+function toggleScreenShareMode(sstype) {
 	if (sstype == 1) {
-		toggleScreenShare();
+		return toggleScreenShare();
 	} else if (sstype == 2) {
-		createIframePopup();
+		return createIframePopup();
 	} else if (sstype == 3) {
-		createSecondStream();
+		return createSecondStream();
 	}
 }
 
-function createScreenShareURL(transparent = true) {
+function createScreenShareURL(transparent = true, roomid = session.roomid) {
 	// iframe.src =
 	if (session.screenShareElement) {
 		var iFrameID = session.streamID.substring(0, 12) + "_" + session.generateStreamID(5);
@@ -57338,10 +57339,22 @@ function createScreenShareURL(transparent = true) {
 		extras += "&screensharevideoonly&audiodevice=0";
 	}
 	// manual, since I don't want to use the auto-mixer.
-	return "?manual&screenshare&cb=0&nvb&nsb&autostart&view&room=" + session.roomid + "&push=" + iFrameID + extras;
+	return "?manual&screenshare&cb=0&nvb&nsb&autostart&view&room=" + roomid + "&push=" + iFrameID + extras;
 }
 
-function createIframePopup() {
+function usePrimaryScreenShareInQueue() {
+	return (session.queue && !session.transferred) || (session.screenShareState && !session.queue && session.transferred);
+}
+
+function createIframePopup(roomid = session.roomid) {
+	if (session.screenStream) {
+		return; // The secondary feed is using this preview.
+	}
+	if (session.screenShareElement && session.screenShareElement.tagName === "VIDEO") {
+		// Mode 3 keeps its preview after stopping. Mode 2 needs an iframe here.
+		session.screenShareElement.remove();
+		session.screenShareElement = false;
+	}
 	if (session.screenShareElement) {
 		postMessageIframe(session.screenShareElement, { close: true });
 		session.screenShareElement.parentNode.removeChild(session.screenShareElement);
@@ -57352,7 +57365,7 @@ function createIframePopup() {
 		return;
 	}
 
-	if ((session.queue && !session.transferred) || (session.screenShareState && !session.queue && session.transferred)) {
+	if (usePrimaryScreenShareInQueue()) {
 		// if (session.queue || session.transferred){
 		//getById("screenshare2button").classList.add("hidden");
 		//getById("screensharebutton").classList.remove("hidden");
@@ -57363,7 +57376,7 @@ function createIframePopup() {
 	//if (!session.iFramesAllowed){errorlog("Can't create iFRAME - security is tainted due to possible CSS injection");return;} // allow because we are doing &sstype=2; not anything else.
 	var iframe = document.createElement("iframe");
 	iframe.allow = "autoplay;camera;microphone;fullscreen;picture-in-picture;display-capture;midi;screen-wake-lock;"; // do not allow location
-	iframe.src = "./" + createScreenShareURL();
+	iframe.src = "./" + createScreenShareURL(true, roomid);
 	applyIframeSecurityAttributes(iframe);
 	iframe.style.width = "100%";
 	iframe.style.height = "100%";
@@ -74561,6 +74574,8 @@ async function targetGuest(target, action, value = null, value2 = null) {
 		rotateData.remote = session.remote;
 		rotateData = await session.encodeRemote(rotateData);
 		return !!session.sendRequest(rotateData, uuid);
+	} else if (action === "screenshare") {
+		return false; // Only the local publisher can share its screen.
 	} else if (Commands[action]) {
 		try {
 			return Commands[action](value, target);
@@ -74704,6 +74719,73 @@ function setupCommands() {
 	commands.togglescreenshare = function (value = null, value2 = null) {
 		toggleScreenShare();
 		return session.screenShareState;
+	};
+	var screenShareRequestPending = false;
+	commands.screenshare = function (value = null) {
+		if (!session.seeding || session.taintedSession || screenShareRequestPending) {
+			return false;
+		}
+		var mode = value;
+		if (mode === null || mode === "auto") {
+			mode = session.screenshareType;
+			if (!mode) {
+				// Use the button selected by the current publisher or director UI.
+				if (!getById("screenshare3button").classList.contains("hidden")) {
+					mode = 3;
+				} else if (!getById("screenshare2button").classList.contains("hidden")) {
+					mode = 2;
+				} else if (!getById("screensharebutton").classList.contains("hidden") || session.screenshare) {
+					mode = 1;
+				} else {
+					mode = (session.director ? session.broadcast !== null : session.roomid) ? 3 : 1;
+				}
+			}
+		}
+		if ([1, 2, 3, "1", "2", "3"].indexOf(mode) === -1) {
+			return false;
+		}
+		mode = Number(mode);
+		var iframeShare = session.screenShareElement && session.screenShareElement.tagName === "IFRAME";
+		if ((mode === 2 && session.screenStream) || (mode === 3 && iframeShare)) {
+			return false;
+		}
+		if (mode === 2) {
+			if (iframeShare || !usePrimaryScreenShareInQueue()) {
+				// Standalone publishers have no room. Never publish to a room named "false" by default.
+				createIframePopup(session.roomid || "");
+				return true;
+			}
+			// The toolbar uses the primary feed in the queue. An explicit 2 must keep the camera.
+			if (value !== null && value !== "auto") {
+				return false;
+			}
+			mode = 1;
+		}
+		var stopping = mode === 1 ? hasPrimaryScreenShare() || (session.screenShareState && !session.screenStream) : session.screenStream;
+		if (!stopping && (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia)) {
+			return false;
+		}
+		// Acknowledge the request before the relay times out waiting for the user's picker.
+		screenShareRequestPending = true;
+		async function share() {
+			try {
+				if (!stopping && !ElectronDesktopCapture && (!navigator.userActivation || !navigator.userActivation.isActive || !document.hasFocus())) {
+					if (!await confirmAlt(getTranslation("select-screen-to-share"))) {
+						return;
+					}
+					if (!session.seeding || session.taintedSession || (mode === 1 ? hasPrimaryScreenShare() : session.screenStream)) {
+						return;
+					}
+				}
+				await toggleScreenShareMode(mode);
+			} catch (e) {
+				errorlog(e);
+			} finally {
+				screenShareRequestPending = false;
+			}
+		}
+		share();
+		return true;
 	};
 	commands.chat = function (value = null, value2 = null) {
 		toggleChat(value);
@@ -77166,6 +77248,9 @@ var screenshareTracks = {};
 var firsttime = true;
 async function createSecondStream() {
 	////////////////////////////  &sstype=3 ?
+	if (session.screenShareElement && session.screenShareElement.tagName === "IFRAME") {
+		return; // Mode 2 is using the secondary feed.
+	}
 	if (!session.screenStream) {
 		// adding a screen
 		if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
@@ -77368,7 +77453,7 @@ async function createSecondStream() {
 		log("sstype3 screen share");
 		log(constraints);
 
-		navigator.mediaDevices
+		return navigator.mediaDevices
 			.getDisplayMedia(constraints)
 			.then(async function (stream) {
 				try {
@@ -77393,7 +77478,7 @@ async function createSecondStream() {
 					errorlog(e);
 				}
 
-				if (session.screenStream || !session.pcs || session.taintedSession === true) {
+				if (session.screenStream || (session.screenShareElement && session.screenShareElement.tagName === "IFRAME") || !session.pcs || session.taintedSession === true) {
 					stream.getTracks().forEach(function (track) { track.stop(); });
 					return;
 				}
@@ -77435,7 +77520,8 @@ async function createSecondStream() {
 							session.sendMessage(msg, peerUUID);
 						}
 					}
-				} else if (!session.screenShareElement) {
+				}
+				if (!session.screenShareElement) {
 					session.screenShareElement = createVideoElement();
 					session.screenShareElement.muted = true;
 					session.screenShareElement.autoplay = true;
@@ -77457,7 +77543,9 @@ async function createSecondStream() {
 					if (!session.cleanOutput) {
 						session.screenShareElement.classList.add("task"); // this adds the right-click menu
 					}
-					createDirectorScreenshareOnlyBox();
+					if (!document.getElementById("container_screen_director")) {
+						createDirectorScreenshareOnlyBox();
+					}
 
 					if (document.getElementById("videoScreenContainer_director")) {
 						getById("videoScreenContainer_director").appendChild(session.screenShareElement);
