@@ -40565,6 +40565,8 @@ function stopPrimaryScreenShare(restoreCamera = true) {
 	var video = session.streamSrc && session.streamSrc.getVideoTracks()[0];
 	// A native video-ended event can also disconnect the existing microphone mix.
 	var nativeVideoEnd = video && video.vdoScreenShare && video.readyState === "ended";
+	// Electron can share desktop audio without supplying a screen video track.
+	var audioOnlyCamera = isElectronCaptureApp && !video && screenShareAudioTrack && session.streamSrc ? beforeScreenShare : null;
 	var updateAudio = screenShareAudioTrack || (nativeVideoEnd && session.streamSrc.getAudioTracks().length);
 	if (screenShareAudioTrack) {
 		removePrimaryScreenAudio();
@@ -40593,6 +40595,17 @@ function stopPrimaryScreenShare(restoreCamera = true) {
 			}
 			beforeScreenShare = null;
 		}
+	} else if (audioOnlyCamera) {
+		if (restoreCamera && audioOnlyCamera.readyState === "live") {
+			if (session.videoMuted || session.remoteVideoMuted) {
+				audioOnlyCamera.enabled = false;
+			}
+			session.streamSrc.addTrack(audioOnlyCamera);
+		} else {
+			audioOnlyCamera.stop();
+			audioOnlyCamera = null;
+		}
+		beforeScreenShare = null;
 	}
 	session.screenShareState = !!session.screenStream;
 	pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
@@ -40607,6 +40620,14 @@ function stopPrimaryScreenShare(restoreCamera = true) {
 	}
 	if (restoreCamera) {
 		updateRenderOutpipe();
+		if (audioOnlyCamera) {
+			if (session.videoMuted || session.remoteVideoMuted) {
+				// Updating the video sender can re-enable its track.
+				audioOnlyCamera.enabled = false;
+			} else {
+				session.sendMessage({ videoMuted: false });
+			}
+		}
 		toggleSettings(true);
 	}
 	updateMixer();
@@ -41755,7 +41776,8 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 				return false;
 			}
 
-			if (!previousVideo) {
+			// Reselecting Electron desktop audio keeps the same saved camera.
+			if (!previousVideo && !(isElectronCaptureApp && previousScreenAudio)) {
 				beforeScreenShare = null;
 			}
 			try {
@@ -77731,6 +77753,9 @@ function recordLocalScreenStopRecord() {
 function stopSecondScreenshare() {
 	var msg = {};
 	msg.screenStopped = true;
+	if (session.notifyScreenShare && hasPrimaryScreenShare()) {
+		msg.primaryScreenShareActive = true;
+	}
 	for (var peerUUID in session.pcs) {
 		msg.UUID = peerUUID;
 		if (session.pcs[peerUUID].session) {
@@ -77813,9 +77838,11 @@ function stopSecondScreenshare() {
 		session.whipoutScreenSettings.started = false;
 	}
 
-	getById("screensharebutton").classList.remove("green");
-	getById("screensharebutton").setAttribute("aria-pressed", "false");
-	getById("screensharebutton").title = getTranslation("share-a-screen");
+	if (!session.screenShareState) {
+		getById("screensharebutton").classList.remove("green");
+		getById("screensharebutton").setAttribute("aria-pressed", "false");
+		getById("screensharebutton").title = getTranslation("share-a-screen");
+	}
 
 	getById("screenshare2button").classList.remove("green");
 	getById("screenshare2button").ariaPressed = "false";

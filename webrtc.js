@@ -6989,7 +6989,10 @@ WebRTC.Media = (function () {
 				peer.volumeRevision = (peer.volumeRevision || 0) + 1;
 				message.volumeRevision = peer.volumeRevision;
 			}
-			if (field === "screenStopped" && session.whipoutScreenSettings) message.screenStarted = session.whipoutScreenSettings.started;
+			if (field === "screenStopped") {
+				if (session.whipoutScreenSettings) message.screenStarted = session.whipoutScreenSettings.started;
+				if (data.screenStopped === true && data.primaryScreenShareActive === true) message.primaryScreenShareActive = true;
+			}
 			if (field === "hangup" && data.block) message.block = true;
 			if (group === "pcs") {
 				if (session.sendMessage(message, UUID) || session.sendRequest(message, UUID)) return true;
@@ -7883,7 +7886,10 @@ WebRTC.Media = (function () {
 				var data = { session: msg.session };
 				data[field] = message[field];
 				if (field === "volume" && ("volumeRevision" in message)) data.volumeRevision = message.volumeRevision;
-				if (field === "screenStopped") data.screenStarted = message.screenStarted;
+				if (field === "screenStopped") {
+					data.screenStarted = message.screenStarted;
+					if (message.screenStopped === true && message.primaryScreenShareActive === true) data.primaryScreenShareActive = true;
+				}
 				if (field === "hangup" && message.block === true) data.block = true;
 				if (group === "pcs") return session.processPCSOnMessage(data, UUID);
 				return session.processRPCSOnMessage(data, UUID);
@@ -10618,10 +10624,10 @@ WebRTC.Media = (function () {
 					}
 					if ("screenStopped" in msg) {
 						if (msg.screenStopped) {
-							// Reset screenshare flags so layouts don't keep treating this as active
+							// Older publishers only report that the separate screen stopped.
 							try {
 								if (UUID in session.rpcs) {
-									session.rpcs[UUID].screenShareState = false;
+									session.rpcs[UUID].screenShareState = msg.primaryScreenShareActive === true;
 								}
 								if (UUID + "_screen" in session.rpcs) {
 									session.rpcs[UUID + "_screen"].screenShareState = false;
@@ -10629,7 +10635,7 @@ WebRTC.Media = (function () {
 							} catch (e) {
 								errorlog(e);
 							}
-							stopScreenWhep(UUID);
+							stopScreenWhep(UUID, msg.primaryScreenShareActive === true);
 						} else {
 							try {
 								if (UUID in session.rpcs) {
@@ -10652,7 +10658,7 @@ WebRTC.Media = (function () {
 					try {
 						if (session.rpcs && session.rpcs[UUID + "_screen"]) {
 							screenRPC = session.rpcs[UUID + "_screen"];
-							if (screenRPC.streamSrc) {
+							if (!screenRPC.virtualHangup && screenRPC.streamSrc) {
 								hasActiveScreenTracks = screenRPC.streamSrc.getVideoTracks().some(trk => trk.readyState === "live");
 							}
 						}
@@ -26150,7 +26156,7 @@ function maybeStartScreenWhep(UUID) {
 	}
 }
 
-function stopScreenWhep(UUID) {
+function stopScreenWhep(UUID, primaryScreenShareActive = false) {
 	try {
 		const targetUUID = UUID + "_screen";
 		const screenRPC = session.rpcs && session.rpcs[targetUUID] ? session.rpcs[targetUUID] : null;
@@ -26171,7 +26177,7 @@ function stopScreenWhep(UUID) {
 		delete screenRPC.pendingWhepStarted;
 		try {
 			if (session.rpcs[UUID]) {
-				session.rpcs[UUID].screenShareState = false;
+				session.rpcs[UUID].screenShareState = primaryScreenShareActive;
 			}
 		} catch (e) {
 			errorlog(e);
