@@ -59,6 +59,8 @@ iOS-specific highlights:
 
 ## Android downloads
 
+To send an Android phone's camera to a Windows PC over USB, use an Android build with **Use phone as USB webcam** and install the x64 companion on the PC. [Windows installer, ZIP and setup guide](https://github.com/steveseguin/vdon_flutter/releases/tag/usb-webcam-v0.1.0-beta.1)
+
 The Google Play version is the preferred install path:
 
 {% embed url="https://play.google.com/store/apps/details?id=flutter.vdo.ninja" %}

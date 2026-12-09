@@ -55,6 +55,7 @@ For a guest using **Web version** for return video, also add `&ptz` to their inv
 | **FRONT CAMERA** | Selfie capture, talkback, or a presenter-facing view |
 | **BACK ULTRA-WIDE** and other lenses | Room views and wide shots, when the device exposes them |
 | **USB CAMERA** | Android only: UVC cameras and HDMI capture adapters |
+| **USE PHONE AS USB WEBCAM** | Send the Android phone's own camera to a Windows PC over a USB cable |
 | **MICROPHONE ONLY** | Audio without video, for talkback, commentary, or monitoring |
 | **FRONT + REAR MIX** | iOS MultiCam mix of the front and rear cameras, on supported models |
 | **SCREEN** | Sharing the phone or tablet screen |
@@ -86,6 +87,10 @@ If text is soft, try **Maximum**. If the broadcast freezes or stops, lower the q
 Choose **SCREEN**, enable **Capture System Audio** if wanted, and approve Android's screen-capture prompt. On supported Android 14+ devices, pick a single app or the entire screen. System audio needs Android 10+ and permission from the captured app, so not every app allows it.
 
 You can mix microphone narration with system audio. The local microphone mute then controls narration, and a director's audio mute controls the whole outgoing audio track. Background operation is subject to Android's permission and battery rules.
+
+### Use the phone as a Windows webcam
+
+On your Windows x64 PC, download the EXE and open **VDO.Ninja Webcam**. The ZIP includes the same installer. On Android, tap **Use phone as USB webcam > Windows setup**, connect a USB data cable, enable USB debugging and approve the computer. When the companion says **Camera connected**, choose **VDO.Ninja Camera** in OBS or another 64-bit DirectShow app. Select your usual microphone. This requires an Android build with the USB webcam button. [Windows downloads and setup](https://github.com/steveseguin/vdon_flutter/releases/tag/usb-webcam-v0.1.0-beta.1)
 
 ### USB camera
 
