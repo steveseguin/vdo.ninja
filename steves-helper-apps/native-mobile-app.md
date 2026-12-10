@@ -90,7 +90,7 @@ You can mix microphone narration with system audio. The local microphone mute th
 
 ### Use the phone as a Windows webcam
 
-On your Windows x64 PC, download the EXE and open **VDO.Ninja Webcam**. The ZIP includes the same installer. On Android, tap **Use phone as USB webcam > Windows setup**, connect a USB data cable, enable USB debugging and approve the computer. When the companion says **Camera connected**, choose **VDO.Ninja Camera** in OBS or another 64-bit DirectShow app. Select your usual microphone. This requires an Android build with the USB webcam button. [Windows downloads and setup](https://github.com/steveseguin/vdon_flutter/releases/tag/usb-webcam-v0.1.0-beta.1)
+On your Windows x64 PC, download the EXE and open **VDO.Ninja Webcam**. The ZIP includes the same installer. On Android, tap **Use phone as USB webcam > Windows setup**, connect a USB data cable, enable USB debugging and approve the computer. When the companion says **Camera connected**, choose **VDO.Ninja Camera** in OBS or another 64-bit DirectShow app. Select your usual microphone. This requires an Android build with the USB webcam button. [Windows downloads and setup](https://github.com/steveseguin/vdon_flutter/blob/main/usb_webcam/windows/README.md)
 
 ### USB camera
 
