@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "offscreenway",
+    "offscreen-left": "offscreenway eftlay",
+    "offscreen-right": "offscreenway ightray",
+    "offscreen-above": "offscreenway aboveway",
+    "offscreen-below": "offscreenway elowbay",
     "audio-compressor": "Ompressorcay:",
     "audio-compressor-off": "Offway",
     "audio-compressor-on": "Onway",

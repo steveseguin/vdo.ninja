@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "mimo obraz",
+    "offscreen-left": "vlevo mimo obraz",
+    "offscreen-right": "vpravo mimo obraz",
+    "offscreen-above": "nad obrazem",
+    "offscreen-below": "pod obrazem",
     "studio-director": "Režisér",
     "studio-director-return": "Návratový obraz režiséra",
     "audio-compressor": "Kompresor:",

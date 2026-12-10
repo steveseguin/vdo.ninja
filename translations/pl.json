@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "poza kadrem",
+    "offscreen-left": "poza kadrem z lewej",
+    "offscreen-right": "poza kadrem z prawej",
+    "offscreen-above": "powyżej kadru",
+    "offscreen-below": "poniżej kadru",
     "studio-director": "Prowadzący",
     "studio-director-return": "Obraz zwrotny prowadzącego",
     "audio-compressor": "Kompresor:",

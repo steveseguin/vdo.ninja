@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "buiten beeld",
+    "offscreen-left": "links buiten beeld",
+    "offscreen-right": "rechts buiten beeld",
+    "offscreen-above": "boven het beeld",
+    "offscreen-below": "onder het beeld",
     "studio-director": "Regisseur",
     "studio-director-return": "Retourbeeld van de regisseur",
     "audio-compressor": "Compressor:",

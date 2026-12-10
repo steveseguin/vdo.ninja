@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "화면 밖",
+    "offscreen-left": "화면 왼쪽 밖",
+    "offscreen-right": "화면 오른쪽 밖",
+    "offscreen-above": "화면 위쪽 밖",
+    "offscreen-below": "화면 아래쪽 밖",
     "studio-director": "디렉터",
     "studio-director-return": "디렉터 리턴",
     "audio-compressor": "컴프레서:",

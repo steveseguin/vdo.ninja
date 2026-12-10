@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "फ़्रेम से बाहर",
+    "offscreen-left": "फ़्रेम के बाईं ओर बाहर",
+    "offscreen-right": "फ़्रेम के दाईं ओर बाहर",
+    "offscreen-above": "फ़्रेम के ऊपर",
+    "offscreen-below": "फ़्रेम के नीचे",
     "studio-director": "डायरेक्टर",
     "studio-director-return": "डायरेक्टर रिटर्न",
     "audio-compressor": "कंप्रेसर:",

@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "画面外",
+    "offscreen-left": "画面左侧外",
+    "offscreen-right": "画面右侧外",
+    "offscreen-above": "画面上方外",
+    "offscreen-below": "画面下方外",
     "studio-director": "导播",
     "studio-director-return": "导播返送",
     "audio-compressor": "压缩器：",

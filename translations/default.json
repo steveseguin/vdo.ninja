@@ -50,6 +50,11 @@
   "open-in-new-tab": "Open in new Tab",
   "copy-to-clipboard": "Copy to Clipboard",
   "innerHTML": {
+    "offscreen": "offscreen",
+    "offscreen-left": "offscreen left",
+    "offscreen-right": "offscreen right",
+    "offscreen-above": "offscreen above",
+    "offscreen-below": "offscreen below",
     "audio-compressor": "Compressor:",
     "audio-compressor-off": "Off",
     "audio-compressor-on": "On",

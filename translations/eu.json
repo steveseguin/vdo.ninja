@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "iruditik kanpo",
+    "offscreen-left": "iruditik kanpo, ezkerrean",
+    "offscreen-right": "iruditik kanpo, eskuinean",
+    "offscreen-above": "iruditik kanpo, goian",
+    "offscreen-below": "iruditik kanpo, behean",
     "studio-director": "Zuzendaria",
     "studio-director-return": "Zuzendariaren itzulerako bideoa",
     "audio-compressor": "Konpresorea:",

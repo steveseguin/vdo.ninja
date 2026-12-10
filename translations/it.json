@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "fuori inquadratura",
+    "offscreen-left": "fuori inquadratura a sinistra",
+    "offscreen-right": "fuori inquadratura a destra",
+    "offscreen-above": "fuori inquadratura in alto",
+    "offscreen-below": "fuori inquadratura in basso",
     "studio-director": "Regista",
     "studio-director-return": "Ritorno video del regista",
     "audio-compressor": "Compressore:",

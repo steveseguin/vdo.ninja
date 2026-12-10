@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "خارج الإطار",
+    "offscreen-left": "خارج الإطار إلى اليسار",
+    "offscreen-right": "خارج الإطار إلى اليمين",
+    "offscreen-above": "خارج الإطار من الأعلى",
+    "offscreen-below": "خارج الإطار من الأسفل",
     "studio-director": "المخرج",
     "studio-director-return": "فيديو المخرج الراجع",
     "audio-compressor": "ضاغط الصوت:",

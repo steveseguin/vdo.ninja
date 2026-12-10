@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "kare dışında",
+    "offscreen-left": "karenin solunda",
+    "offscreen-right": "karenin sağında",
+    "offscreen-above": "karenin üstünde",
+    "offscreen-below": "karenin altında",
     "studio-director": "Yönetmen",
     "studio-director-return": "Yönetmen dönüş görüntüsü",
     "audio-compressor": "Kompresör:",

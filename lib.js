@@ -61,6 +61,11 @@ var PPTKeyPressed = false;
 var translation = false;
 
 var miscTranslations = {
+	"offscreen": "offscreen",
+	"offscreen-left": "offscreen left",
+	"offscreen-right": "offscreen right",
+	"offscreen-above": "offscreen above",
+	"offscreen-below": "offscreen below",
 	"add-microphone": "Add microphone",
 	"remove-microphone": "Remove microphone",
 	"audio-eq-panel": "Equalizer",

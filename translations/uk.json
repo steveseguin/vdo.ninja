@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "поза кадром",
+    "offscreen-left": "поза кадром ліворуч",
+    "offscreen-right": "поза кадром праворуч",
+    "offscreen-above": "поза кадром вгорі",
+    "offscreen-below": "поза кадром внизу",
     "studio-director": "Режисер",
     "studio-director-return": "Зворотне відео режисера",
     "audio-compressor": "Компресор:",

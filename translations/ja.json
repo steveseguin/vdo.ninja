@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "画面外",
+    "offscreen-left": "画面外（左）",
+    "offscreen-right": "画面外（右）",
+    "offscreen-above": "画面外（上）",
+    "offscreen-below": "画面外（下）",
     "studio-director": "ディレクター",
     "studio-director-return": "ディレクターの返し映像",
     "audio-compressor": "コンプレッサー：",

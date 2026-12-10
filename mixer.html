@@ -1,6 +1,13 @@
 <html>
 <head>
 	<title>Mixer app</title>
+	<!-- WebMCP trial for browser assistants
+		Mixer registers this read-only tool when a room opens in a browser that supports WebMCP.
+		Discover find_mixer_frames and call it with {"streamID":"guest123"} or {"slot":2}.
+		It reads saved layout tiles in their current toolbar order. Layout numbers start at 0,
+		slot numbers start at 1, and frame bounds are in canvas pixels from the top left.
+		A default-stream match is a configured fallback. Auto Mix and unsaved edits are excluded.
+	-->
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 	<meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
 	<script src="./thirdparty/aes.js"></script>
@@ -1518,7 +1525,7 @@
 		<div id="containerMenu2" class="hidden">
 			<span id="addElementControls">
 				<label for="addElementSlot">Slot</label>
-				<select id="addElementSlot" onchange="updateAddElementSlotPicker();"></select>
+				<select id="addElementSlot" onfocus="updateSlotPositionLabels(this);" onpointerdown="updateSlotPositionLabels(this);" onchange="updateAddElementSlotPicker();"></select>
 				<span id="addElementColorSwatch" title="Selected slot color"></span>
 				<button onclick="addElementFromPicker();">➕ Add Element to Layout</button>
 			</span>
@@ -2980,6 +2987,50 @@
 		return candidate;
 	}
 
+	function getOffscreenPosition(x, y, w, h, width, height){
+		if (x >= width){return "offscreen-right";}
+		if (x + w <= 0){return "offscreen-left";}
+		if (y >= height){return "offscreen-below";}
+		if (y + h <= 0){return "offscreen-above";}
+		return "";
+	}
+
+	function updateSlotPositionLabels(select){
+		var canvas = document.getElementById("canvas");
+		var width = canvas.clientWidth;
+		var height = canvas.clientHeight;
+		if (!width || !height || !select.offsetWidth){return;}
+
+		// Size the closed picker using its ordinary slot labels. The open menu can grow.
+		if (!select.style.width){select.style.width = select.offsetWidth+"px";}
+		var positions = {};
+		canvas.querySelectorAll(".widget").forEach(function(widget){
+			var frame = widget.parent.style;
+			var x = parseFloat(frame.left);
+			var y = parseFloat(frame.top);
+			var position = getOffscreenPosition(x, y, parseFloat(frame.width), parseFloat(frame.height), width, height);
+
+			// Older layouts can reuse a slot. Any visible frame keeps its "used" label.
+			var slot = widget.slot;
+			if (slot in positions && positions[slot] !== position){
+				position = positions[slot] && position ? "offscreen" : "";
+			}
+			positions[slot] = position;
+		});
+		var director = iframe && iframe.contentWindow;
+		for (var slot in positions){
+			var option = select.options[slot];
+			if (!option || !option.disabled){continue;}
+			var label = option.text;
+			var position = positions[slot];
+			if (position){
+				var direction = director && director.getTranslation && director.getTranslation(position);
+				label = "Slot "+(Number(slot) + 1)+" ("+(direction || position.replace("-", " "))+")";
+			}
+			if (option.label !== label){option.label = label;}
+		}
+	}
+
 	function updateAddElementSlotPicker(){
 		var select = document.getElementById("addElementSlot");
 		if (!select){
@@ -2995,6 +3046,7 @@
 		});
 		highestSlot += 1;
 		select.innerHTML = "";
+		select.style.width = "";
 		for (var slot = 0; slot <= highestSlot; slot++){
 			var option = document.createElement("option");
 			var slotColor = getSlotColorForSlot(slot + 1);
@@ -3013,6 +3065,7 @@
 		} else {
 			select.value = findNextAvailableWidgetSlot(0)+"";
 		}
+		updateSlotPositionLabels(select);
 		var swatch = document.getElementById("addElementColorSwatch");
 		if (swatch){
 			swatch.style.backgroundColor = getSlotColorForSlot(parseInt(select.value) + 1);
@@ -4319,6 +4372,11 @@
 		}
 		
 		iframe.src = iframesrc;
+		if ("modelContext" in document){
+			var script = document.createElement("script");
+			script.src = "./mixer-webmcp.js";
+			document.head.appendChild(script);
+		}
 		if (mixerRemote){
 			var status = document.createElement("div");
 			status.id = "mixerRemoteStatus";

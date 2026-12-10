@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "fuera de cuadro",
+    "offscreen-left": "fuera de cuadro a la izquierda",
+    "offscreen-right": "fuera de cuadro a la derecha",
+    "offscreen-above": "fuera de cuadro por arriba",
+    "offscreen-below": "fuera de cuadro por abajo",
     "studio-director": "Director",
     "studio-director-return": "Retorno del director",
     "audio-compressor": "Compresor:",

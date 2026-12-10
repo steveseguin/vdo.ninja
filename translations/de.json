@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "außerhalb des Bildes",
+    "offscreen-left": "links außerhalb des Bildes",
+    "offscreen-right": "rechts außerhalb des Bildes",
+    "offscreen-above": "oberhalb des Bildes",
+    "offscreen-below": "unterhalb des Bildes",
     "studio-director": "Gastgeber",
     "studio-director-return": "Rückbild vom Gastgeber",
     "audio-compressor": "Kompressor:",

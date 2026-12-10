@@ -1,5 +1,10 @@
 {
   "innerHTML": {
+    "offscreen": "fora do enquadramento",
+    "offscreen-left": "fora do enquadramento à esquerda",
+    "offscreen-right": "fora do enquadramento à direita",
+    "offscreen-above": "acima do enquadramento",
+    "offscreen-below": "abaixo do enquadramento",
     "studio-director": "Realizador",
     "studio-director-return": "Retorno do realizador",
     "audio-compressor": "Compressor:",
