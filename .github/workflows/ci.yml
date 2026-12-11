@@ -32,3 +32,6 @@ jobs:
 
       - name: Check translation keys
         run: node .github/ci-checkTranslationKeys.js
+
+      - name: Test guest check report submission
+        run: node --test .github/ci-checkGuestResults.js
