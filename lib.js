@@ -202,6 +202,7 @@ var miscTranslations = {
 	"meshcast-usage-exhausted": "This network has reached its free Meshcast bandwidth limit.\n\nNew streams and reconnects are blocked. <a href='https://app.meshcast.io/docs/vdoninja-integration#account' target='_blank' rel='noopener noreferrer'>Free account</a>.",
 	"meshcast-renewal-failed": "Meshcast could not renew this stream. Retrying; reconnecting may fail.",
 	"meshcast-publishing-failed": "Meshcast could not start publishing. Please try again shortly.",
+	"solo-talk-unavailable": "Could not start private audio. Check that both sides are connected and using the latest version.",
 	"whep-only-controls": "WHEP-only connection. P2P is unavailable; mute and disconnect can use signaling. Other remote controls need P2P.",
 	"whep-controls-unavailable": "WHEP playback is active, but P2P and signaling controls are unavailable.",
 	"meshcast-publishing": "Guest is publishing via Meshcast.",
@@ -36709,6 +36710,7 @@ function stopGuestMeshcastPublisher() {
 
 async function setGuestMeshcast(enabled) {
 	if (session.meshcastSwitchBusy) return;
+	if (privateMicActive()) { announceMeshcastStatus(); return; }
 	if (!getMeshcastControlStatus().available) { announceMeshcastStatus(); return; }
 	if (!session.meshcastSwitchSettings) {
 		session.meshcastSwitchSettings = { meshcast: session.meshcast || "any", meshcast2: session.meshcast || session.meshcast2 ? session.meshcast2 : "any" };
@@ -36848,6 +36850,8 @@ async function finishMeshcastHandoff(UUID, state) {
 				}
 				state.active = state.target;
 				session.onTrack({ streams: [new MediaStream(tracks)], meshcastHandoff: true }, UUID);
+				var recorder = peer.videoElement && peer.videoElement.recorder;
+				if (recorder && recorder.switchSource) recorder.switchSource();
 				session.sendRequest({ meshcastReady: { handoff: state.id, active: state.target, audio: !!peer.whepExpectedAudio, video: !!peer.whepExpectedVideo } }, UUID);
 				if (state.target && peer.whepExpectedVideo) {
 					getById("controls_" + UUID).querySelectorAll('[data-action-type^="change-quality"]').forEach(function (button) {
@@ -39996,7 +40000,7 @@ function verifyAndRepairOutboundAudioPeers(context = "audio-reconnect") {
 		var localTrack = session.streamSrc.getAudioTracks()[0];
 
 		try {
-			if (session.whipOut && session.whipOut.getSenders) {
+			if (!privateMicActive() && session.whipOut && session.whipOut.getSenders) {
 				var whipSenders = session.whipOut.getSenders();
 				var hasActiveWhipAudio = false;
 				for (var i = 0; i < whipSenders.length; i++) {
@@ -44038,78 +44042,207 @@ async function grabAudio(selector = "#audioSource", trackid = null, override = f
 	}
 }
 
-session.toggleSoloChat = function (UUID, event = false, requestedState = null) {
-	// ==> applyIsolatedChat -- this should be trigger by the director only I think
-	if ((requestedState === true || requestedState === false) && session.soloChatUUID.includes(UUID) === requestedState) {
-		// Repeated explicit commands preserve the current conversation and privacy mode.
-		var currentButton = document.querySelector('[data-action-type="solo-chat"][data--u-u-i-d="' + UUID + '"]');
-		return requestedState ? (currentButton && currentButton.value == 2 ? 2 : 1) : 0;
-	}
+// The relay has one microphone for all viewers. Keep it silent until the last private conversation ends.
+function privateMicActive() {
+	return session.soloChatUUID.length || session.micIsolated.length;
+}
 
-	if (session.director) {
-		if (!session.directorEnabledPPT) {
-			warnUser("Enable the director's microphone first.", 2000);
-			return false;
+async function silenceSoloRelay() {
+	var pc = session.whipOut;
+	if (pc.soloSilence) return pc.soloSilence.ready;
+	var sender = pc.getSenders().find(sender => sender.track && sender.track.kind === "audio");
+	if (!sender) return;
+	var silent = sender.track.clone();
+	silent.enabled = false;
+	var state = pc.soloSilence = { track: silent };
+	state.ready = sender.replaceTrack(silent).catch(function (error) {
+		silent.stop();
+		if (pc.soloSilence === state) delete pc.soloSilence;
+		throw error;
+	});
+	return state.ready;
+}
+
+function restoreSoloAudio() {
+	for (var UUID in session.pcs) {
+		var peer = session.pcs[UUID];
+		if (!peer || !peer.soloRelay || session.soloChatUUID.includes(UUID) || session.micIsolated.includes(UUID)) continue;
+		peer.allowAudio = peer.soloRelay.allowAudio;
+		delete peer.soloRelay;
+		pauseMeshcastPeer(UUID, true, { audio: true });
+	}
+	var pc = session.whipOut;
+	if (privateMicActive() || !pc || !pc.soloSilence) return;
+	var silent = pc.soloSilence.track;
+	delete pc.soloSilence;
+	var track = session.getLocalStream().getAudioTracks()[0];
+	if (!track) {
+		if (silent) silent.stop();
+		return;
+	}
+	pc.getSenders().forEach(function (sender) {
+		if (!sender.track || sender.track.kind !== "audio") return;
+		sender.replaceTrack(track).catch(errorlog).then(function () {
+			if (silent) silent.stop();
+		});
+	});
+}
+
+async function prepareSoloAudio(UUID, peer) {
+	if (peer.realUUID || peer.scene !== false || peer.needsPublishing || session.meshcastSwitchBusy) return false;
+	if (session.promptAccess && peer.playbackAccessApproved !== true) return false;
+	if (session.whipOut) await silenceSoloRelay();
+	if (session.pcs[UUID] !== peer) return false;
+	if (!(session.director && session.soloChatUUID.includes(UUID)) && !(session.directorList.includes(UUID) && session.micIsolated.includes(UUID))) return false;
+
+	var sender = getSenders2(UUID).find(sender => sender.track.kind === "audio");
+	if (!peer.allowAudio || (sender && sender.meshcastPaused)) {
+		if (peer.whipout === false || !peer.meshcastMedia || !peer.meshcastMedia.audio) return false;
+		// Negotiate audio once, on the existing data connection. Park it again on release.
+		peer.soloRelay = { allowAudio: peer.allowAudio };
+		peer.allowAudio = true;
+		var stream = session.getLocalStream();
+		var track = stream.getAudioTracks()[0];
+		if (!track) return false;
+		if (!sender) {
+			peer.addTrack(track, stream);
+			peer.soloAudioAdded = true;
+		} else {
+			if (getSenderSourceTrack(sender) !== track) {
+				if (!await replaceAudioTrackSafely(sender, track, UUID)) return false;
+				if (session.pcs[UUID] !== peer || !peer.soloRelay) return false;
+			}
+			pauseMeshcastPeer(UUID, false, { audio: true });
 		}
 	}
+	var results = await session.applyIsolatedChat(false, false, true);
+	if (results.includes(false) || session.pcs[UUID] !== peer || peer.audioMutedOverride) return false;
+	return getSenders2(UUID).some(sender => sender.track.kind === "audio" && !sender.meshcastPaused && sender.track.readyState === "live");
+}
 
-	if (Firefox) {
-		warnlog("Solo talk support for Firefox is currently experimental");
+// Switch just this peer's microphone. The WHEP video and screen share stay on their current paths.
+function selectSoloAudio(UUID, direct) {
+	var peer = session.rpcs[UUID];
+	if (!peer || !peer.streamSrc || !peer.videoElement) return false;
+	if (direct && peer.settings && !peer.settings.audio) return false;
+	if (direct && session.noaudio !== false && !session.noaudio.includes(peer.streamID)) return false;
+	if (direct && session.excludeaudio && session.excludeaudio.includes(peer.streamID)) return false;
+	if (!direct) {
+		if (!peer.soloDirect) return true;
+		delete peer.soloDirect;
 	}
+	var receiver = direct ? peer : peer.whep;
+	if (!receiver || !receiver.getReceivers) return false;
+	var audio = receiver.getReceivers().find(function (item, index) {
+		return item.track && item.track.kind === "audio" && item.track.readyState === "live" && (!direct || !peer.screenIndexes || !peer.screenIndexes.includes(index));
+	});
+	if (!audio || (direct && audio.track.muted)) return false;
+	if (direct && (!peer.whep || peer.whepExpectedAudio === false)) return true;
+	peer.soloDirect = direct;
+	peer.streamSrc.getAudioTracks().forEach(function (old) { peer.streamSrc.removeTrack(old); });
+	// The player may be using the raw track or a processed copy.
+	var playback = peer.videoElement.srcObject;
+	if (playback) playback.getAudioTracks().forEach(function (old) { playback.removeTrack(old); });
+	peer.streamSrc.addTrack(audio.track);
+	updateIncomingAudioElement(UUID);
+	return true;
+}
 
-	var msg = {};
-	msg.micIsolate = false;
-
-	if (session.soloChatUUID.includes(UUID)) {
-		// already added, so lets toggle off
-		session.soloChatUUID.splice(session.soloChatUUID.indexOf(UUID), 1); // Toggles.  Adds target to soloChatUUID list
-		msg.lowerVolume = false;
-	} else {
-		if (!session.soloChatUUID.length) {
-			// Preserve the pre-Solo Talk mute state until the last target leaves.
-			session.muted_savedState = session.muted;
+async function startRelaySolo(UUID, msg, button) {
+	var peer = session.pcs[UUID];
+	var guest = session.rpcs[UUID];
+	peer.soloSequence = (peer.soloSequence || 0) + 1;
+	var pending = {};
+	peer.soloPending = pending;
+	button.setAttribute("aria-busy", "true");
+	try {
+		if (!await prepareSoloAudio(UUID, peer)) throw new Error("Solo audio unavailable");
+		if (peer.soloPending !== pending || session.rpcs[UUID] !== guest) return;
+		msg.soloRequest = peer.soloSequence;
+		msg.session = guest.session;
+		if (!session.sendRequest(msg, UUID)) throw new Error("Solo request failed");
+		var started = Date.now();
+		while (peer.soloPending === pending && session.pcs[UUID] === peer && session.rpcs[UUID] === guest) {
+			if (pending.ready === false || Date.now() - started > 8000) throw new Error("Solo audio not confirmed");
+			if (pending.ready && (!msg.micIsolate || selectSoloAudio(UUID, true))) {
+				delete peer.soloPending;
+				button.removeAttribute("aria-busy");
+				if (msg.micIsolate) button.classList.add("altpress");
+				session.applySoloChat(false);
+				return;
+			}
+			await sleep(50);
 		}
-		session.soloChatUUID.push(UUID); //not added, so lets toggle on
-		msg.lowerVolume = true;
+	} catch (error) {
+		if (session.pcs[UUID] !== peer || peer.soloPending !== pending) return;
+		warnlog(error);
+		clearSoloTalk(UUID);
+		warnUser(getTranslation("solo-talk-unavailable"), 4000);
 	}
+}
 
-	if (event) {
-		if (event.ctrlKey || event.metaKey) {
-			if (session.soloChatUUID.includes(UUID)) {
-				msg.micIsolate = 1;
+async function confirmRelaySolo(UUID, msg) {
+	var peer = session.pcs[UUID];
+	peer.soloRequest = msg.soloRequest;
+	var ready = false;
+	try {
+		if (!msg.micIsolate || await prepareSoloAudio(UUID, peer)) {
+			var started = Date.now();
+			while (session.pcs[UUID] === peer && peer.soloRequest === msg.soloRequest && session.directorList.includes(UUID)) {
+				if (selectSoloAudio(UUID, true)) {
+					ready = true;
+					break;
+				}
+				if (Date.now() - started > 6000) break;
+				await sleep(50);
 			}
 		}
+	} catch (error) { warnlog(error); }
+	if (session.pcs[UUID] !== peer || peer.soloRequest !== msg.soloRequest) return;
+	if (!session.sendMessage({ soloRequest: msg.soloRequest, soloReady: ready, session: peer.session }, UUID) || !ready) clearSoloTalk(UUID);
+}
+
+session.toggleSoloChat = function (UUID, event = false, requestedState = null) {
+	if (!session.director) return false;
+	var button = document.querySelector('[data-action-type="solo-chat"][data--u-u-i-d="' + UUID + '"]');
+	var active = session.soloChatUUID.includes(UUID);
+	// Repeated explicit commands preserve the current conversation and privacy mode.
+	if (requestedState === active) return active ? (button && button.value == 2 ? 2 : 1) : 0;
+	if (active) {
+		clearSoloTalk(UUID);
+		return 0;
+	}
+	if (!button) return false;
+	if (!session.directorEnabledPPT) {
+		warnUser("Enable the director's microphone first.", 2000);
+		return false;
+	}
+	if (Firefox) warnlog("Solo talk support for Firefox is currently experimental");
+
+	var guest = session.rpcs[UUID];
+	var twoWay = event && (event.ctrlKey || event.metaKey);
+	var relay = session.whipOut || session.whipOutput || session.meshcast || session.meshcast2;
+	if (twoWay && guest && (guest.whep || (guest.meshcastStatus && guest.meshcastStatus.on) || (guest.stats && guest.stats.info && guest.stats.info.whipOut))) relay = true;
+	// Older guests cannot confirm the switch or ignore a late private track.
+	if (relay && (!session.pcs[UUID] || !session.pcs[UUID].soloAudioSupported || !guest || guest.realUUID || !guest.session)) {
+		warnUser(getTranslation("solo-talk-unavailable"), 4000);
+		return false;
 	}
 
-	session.sendRequest(msg, UUID);
-
-	log(session.soloChatUUID);
-
-	var ele = document.querySelector('[data-action-type="solo-chat"][data--u-u-i-d="' + UUID + '"]'); // [data--u-u-i-d="'+UUID+'"]  // this all just updates the buttons
-	log(ele);
-
-	var ret = 0;
-
-	if (session.soloChatUUID.includes(UUID)) {
-		if (msg.micIsolate) {
-			ret = 2;
-			ele.classList.add("altpress"); // we will do this later.
-			ele.value = 2;
-		} else {
-			ret = 1;
-			ele.value = 1;
-		}
+	// Preserve the pre-Solo Talk mute state until the last target leaves.
+	if (!session.soloChatUUID.length) session.muted_savedState = session.muted;
+	session.soloChatUUID.push(UUID);
+	var msg = { micIsolate: twoWay ? 1 : false, lowerVolume: true };
+	button.value = twoWay ? 2 : 1;
+	if (relay) {
+		startRelaySolo(UUID, msg, button);
 	} else {
-		ele.classList.remove("pressed");
-		ele.ariaPressed = "false";
-		ele.classList.remove("altpress");
-		ele.value = 0;
+		if (twoWay) button.classList.add("altpress");
+		session.sendRequest(msg, UUID);
+		session.applySoloChat(false);
 	}
-
-	session.applySoloChat(false);
-	return ret;
+	return twoWay ? 2 : 1;
 };
-///////////////////////
 
 session.togglePrivateChat = function (ele) {
 	var msg = {};
@@ -44129,68 +44262,74 @@ session.togglePrivateChat = function (ele) {
 	warnlog(msg);
 };
 
-// we call this via session.applyIsolatedChat, just in case
+function clearSoloTalk(UUID) {
+	if (session.soloChatUUID.includes(UUID)) {
+		var button = document.querySelector('[data-action-type="solo-chat"][data--u-u-i-d="' + UUID + '"]');
+		if (button) {
+			button.removeAttribute("aria-busy");
+			button.classList.remove("pressed", "altpress");
+			button.ariaPressed = "false";
+			button.value = 0;
+		}
+		if (session.pcs[UUID]) {
+			delete session.pcs[UUID].soloPending;
+			// Ignore an acknowledgement that arrives after cancellation.
+			if (session.pcs[UUID].soloSequence) session.pcs[UUID].soloSequence++;
+		}
+		session.soloChatUUID.splice(session.soloChatUUID.indexOf(UUID), 1);
+		session.sendRequest({ micIsolate: false, lowerVolume: false }, UUID);
+		selectSoloAudio(UUID, false);
+		session.applySoloChat(false);
+	}
+	var isolated = session.micIsolated.indexOf(UUID);
+	var ducked = session.lowerVolume.indexOf(UUID);
+	if (isolated < 0 && ducked < 0) return;
+	var peer = session.pcs[UUID];
+	if (peer && peer.soloRequest) {
+		if (!session.directorList.includes(UUID)) session.sendMessage({ soloRequest: peer.soloRequest, soloReady: false, session: peer.session }, UUID);
+		delete peer.soloRequest;
+	}
+	if (isolated >= 0) session.micIsolated.splice(isolated, 1);
+	if (ducked >= 0) session.lowerVolume.splice(ducked, 1);
+	selectSoloAudio(UUID, false);
+	restoreSoloAudio();
+	session.applyIsolatedChat();
+}
+
+function useSoloGain(video) {
+	if (!(iOS || iPad) || session.disableViewerWebAudioPipeline) return false;
+	if (window.CSS && CSS.supports && CSS.supports("selector(:volume-locked)")) return video.matches(":volume-locked");
+	return true;
+}
+
 session.applyIsolatedVolume = function () {
-	//  mutes outbound mic audio; for guests, and not the director
-
-	var i = session.lowerVolume.length;
-	while (i--) {
-		if (!(session.lowerVolume[i] in session.rpcs)) {
-			// clean up dead connections
-			session.lowerVolume.splice(i, 1);
-		}
+	for (var i = session.lowerVolume.length - 1; i >= 0; i--) {
+		if (!session.rpcs[session.lowerVolume[i]]) session.lowerVolume.splice(i, 1);
 	}
-
-	var soloMode = false;
-
-	/* if (!(session.cleanOutput)){
-		if (session.lowerVolume.length){
-			getById("header").classList.add('orange');
-			getById("head6").classList.remove('hidden');
-		} else if (session.audioGain === 0){
-			// do nothing.
-		} else {
-			getById("header").classList.remove('orange');
-			getById("head6").classList.add('hidden');
-		}
-	} */
-
-	if (session.lowerVolume.length) {
-		soloMode = true;
-	}
-
-	if (soloMode) {
-		for (var UUID in session.rpcs) {
-			if (session.lowerVolume.includes(UUID)) {
-				if (session.rpcs[UUID].videoElement && session.rpcs[UUID].savedVolume !== false) {
-					// isolated
-					session.rpcs[UUID].videoElement.volume = session.rpcs[UUID].savedVolume;
-					session.rpcs[UUID].savedVolume = false;
-				}
-				continue;
-			}
-			if (session.rpcs[UUID].videoElement && session.rpcs[UUID].savedVolume == false) {
-				// not isolated
-				session.rpcs[UUID].savedVolume = session.rpcs[UUID].videoElement.volume;
-				session.rpcs[UUID].videoElement.volume = session.rpcs[UUID].savedVolume * 0.25;
-			}
-		}
-	} else {
-		for (var UUID in session.rpcs) {
-			if (session.rpcs[UUID].videoElement && session.rpcs[UUID].savedVolume !== false) {
-				// isolated
-				session.rpcs[UUID].videoElement.volume = session.rpcs[UUID].savedVolume;
-				session.rpcs[UUID].savedVolume = false;
-			}
+	for (var UUID in session.rpcs) {
+		var peer = session.rpcs[UUID];
+		if (!peer.videoElement) continue;
+		var duck = session.lowerVolume.length > 0 && !session.lowerVolume.includes(UUID);
+		if (peer.soloDucked || (duck && useSoloGain(peer.videoElement))) {
+			if (duck !== !!peer.soloDucked) updateIncomingAudioElement(UUID);
+		} else if (duck && peer.savedVolume === false) {
+			peer.savedVolume = peer.videoElement.volume;
+			peer.videoElement.volume = peer.savedVolume * 0.25;
+		} else if (!duck && peer.savedVolume !== false && peer.savedVolume !== undefined) {
+			peer.videoElement.volume = peer.savedVolume;
+			peer.savedVolume = false;
 		}
 	}
 };
 
-session.applyIsolatedChat = function (UUID = false, notify = false) {
+session.applyIsolatedChat = function (UUID = false, notify = false, confirm = false) {
+	var pending = confirm ? [] : null;
 	function applyAudio(sender, settings, UUID) {
 		var peer = session.pcs[UUID];
+		var done;
+		if (confirm) pending.push(new Promise(resolve => { done = resolve; }));
 		if (!session.sceneMuteButton || session.pcs[peer.realUUID || UUID].scene === false) {
-			setEncodings(sender, settings);
+			setEncodings(sender, settings, null, null, done && (error => done(!error)));
 			return;
 		}
 		var previous = sender.sceneMuteRequest;
@@ -44202,6 +44341,7 @@ session.applyIsolatedChat = function (UUID = false, notify = false) {
 		};
 		sender.sceneMuteRequest = request;
 		setEncodings(sender, settings, null, null, error => {
+			if (done) done(!error);
 			if (session.pcs[UUID] !== peer || sender.sceneMuteRequest !== request) {
 				return;
 			}
@@ -44343,6 +44483,7 @@ session.applyIsolatedChat = function (UUID = false, notify = false) {
 	if (session.callin && session.callin.updateMixer) {
 		session.callin.updateMixer();
 	}
+	if (confirm) return Promise.all(pending);
 };
 
 var FirefoxSenders = {};
@@ -44589,7 +44730,12 @@ session.applySoloChat = function (apply = true) {
 		}
 	}
 
-	// Use the same restrictions for private talk, renegotiation and bitrate updates.
+	// Restore a previously muted mic before reconnecting the public feed.
+	if (!apply && !session.soloChatUUID.length) {
+		session.muted = session.muted_savedState;
+		toggleMute(true);
+	}
+	restoreSoloAudio();
 	session.applyIsolatedChat();
 
 	for (var uuid in session.pcs) {
@@ -44606,13 +44752,14 @@ session.applySoloChat = function (apply = true) {
 
 				var settings = {};
 
+				if (session.pcs[uuid].soloPending) return;
 				if (session.soloChatUUID.length && session.soloChatUUID.includes(uuid)) {
 					settings.active = !session.pcs[uuid].audioMutedOverride;
 					setEncodings(
 						sender,
 						settings,
 						function (uid) {
-							log("2: " + uid);
+							if (!session.soloChatUUID.includes(uid) || !session.pcs[uid] || session.pcs[uid].soloPending) return;
 							var button = document.querySelector('[data-action-type="solo-chat"][data--u-u-i-d="' + uid + '"]');
 							if (button) {
 								button.classList.add("pressed");
@@ -44660,16 +44807,10 @@ session.applySoloChat = function (apply = true) {
 			errorlog(e);
 		}
 	}
-	if (apply == false) {
-		if (session.soloChatUUID.length) {
-			session.muted = false;
-			data = {};
-			data.muteState = session.muted;
-			for (var i = 0; i < session.soloChatUUID.length; i++) {
-				session.sendMessage(data, session.soloChatUUID[i]);
-			}
-		} else {
-			session.muted = session.muted_savedState;
+	if (!apply && session.soloChatUUID.some(uid => session.pcs[uid] && !session.pcs[uid].soloPending)) {
+		session.muted = false;
+		for (var i = 0; i < session.soloChatUUID.length; i++) {
+			session.sendMessage({ muteState: false }, session.soloChatUUID[i]);
 		}
 		toggleMute(true);
 	}
@@ -44960,7 +45101,7 @@ function senderAudioUpdate(callbackUUID = false, videoSource = null) {
 			session.updateChunkedAudio();
 		}
 
-		if (session.whipOut && session.whipOut.getSenders && tracks.length) {
+		if (!privateMicActive() && session.whipOut && session.whipOut.getSenders && tracks.length) {
 			// mixMinus won't work with meshcast, so don't bother.
 			session.whipOut.getSenders().forEach(sender => {
 				// I suppose there could be a race condition between negotiating and updating this. if joining at the same time as changnig streams?
@@ -61626,6 +61767,30 @@ async function streamVideoToDropbox(filename) {
 var recordingBitratePromise = false;
 var defaultRecordingBitrate = false;
 var lastConfiguredRecordingSetup = false;
+// Keep playback-only track changes out of the recorder. During a relay Solo Talk
+// the public microphone is still on WHEP, even if recording starts mid-conversation.
+function receivedRecordingStream(video, peer, audioOnly) {
+	var stream = createMediaStream();
+	if (!audioOnly) {
+		var tracks = video.srcObject.getVideoTracks();
+		// On return from Meshcast the player waits for the direct track to unmute.
+		if (!tracks.length && peer.streamSrc) {
+			tracks = peer.streamSrc.getVideoTracks().filter(track => track.muted && track.readyState === "live");
+		}
+		tracks.forEach(track => stream.addTrack(track));
+	}
+	if (peer.soloDirect) {
+		if (peer.whep) {
+			peer.whep.getReceivers().forEach(function (receiver) {
+				if (receiver.track && receiver.track.kind === "audio" && receiver.track.readyState === "live") stream.addTrack(receiver.track);
+			});
+		}
+	} else {
+		video.srcObject.getAudioTracks().forEach(track => stream.addTrack(track));
+	}
+	return stream;
+}
+
 async function recordVideo(target, event = null, videoKbps = false) {
 	// event.currentTarget,this.parentNode.parentNode.dataset.UUID
 
@@ -61641,8 +61806,8 @@ async function recordVideo(target, event = null, videoKbps = false) {
 		return;
 	}
 
-	var video = session.rpcs[UUID].videoElement;
-
+	var peer = session.rpcs[UUID];
+	var video = peer && peer.videoElement;
 	if (!video) {
 		return;
 	}
@@ -61679,6 +61844,7 @@ async function recordVideo(target, event = null, videoKbps = false) {
 	log("Record Video Clicked");
 	if ("recording" in video) {
 		log("ALREADY RECORDING!");
+		if (!video.recorder || !video.recorder.stop || video.recorder.closing) return;
 		updateLocalRecordButton(UUID, -2);
 		video.recorder.stop();
 		session.requestRateLimit(35, UUID); // 100kbps
@@ -61709,7 +61875,7 @@ async function recordVideo(target, event = null, videoKbps = false) {
 		video.recording = true;
 	}
 
-	video.recorder = {};
+	var recorder = video.recorder = {};
 
 	var configureRecording = {
 		bitrate: videoKbps,
@@ -61739,15 +61905,12 @@ async function recordVideo(target, event = null, videoKbps = false) {
 				recordingBitratePromise = promptRecordingOptions(getTranslation("press-ok-to-record"), false, configureRecording);
 			}
 			configureRecording = await recordingBitratePromise;
+			if (session.rpcs[UUID] !== peer || video.recorder !== recorder) return;
 			if (configureRecording === null) {
 				//target.style.backgroundColor = null;
 				//target.innerHTML = '<i class="las la-circle"></i><span data-translate="record"> record local</span>';
 				updateLocalRecordButton(UUID, -1);
 				target.style.backgroundColor = "";
-
-				try {
-					clearInterval(video.recorder.writer.interval);
-				} catch (e) { }
 
 				delete video.recorder;
 				delete video.recording;
@@ -61760,6 +61923,11 @@ async function recordVideo(target, event = null, videoKbps = false) {
 		} else {
 			configureRecording = defaultRecordingBitrate;
 		}
+	}
+
+	if (!video.srcObject || typeof MediaRecorder === "undefined") {
+		resetRecording();
+		return;
 	}
 
 	if (configureRecording.audioOnly) {
@@ -61795,27 +61963,10 @@ async function recordVideo(target, event = null, videoKbps = false) {
 		}
 	}
 
-	//
-
-	var cancell = false;
-	if (typeof video.srcObject === "undefined" || !video.srcObject) {
-		return;
-	}
-
-	video.recorder.stop = function (restart = false, notify = false) {
-		if (session.dbx && video.dropbox && video.dropbox[filename]) {
-			video.dropbox[filename](false);
-		}
-		if (video.gdrive && video.gdrive[filename]) {
-			video.gdrive[filename].addChunk(false);
-		}
-
-		if (!video.recording) {
-			errorlog("ALREADY STOPPED");
-			updateLocalRecordButton(UUID, -1);
-			return;
-		}
-
+	recorder.stop = function (restart = false, notify = false) {
+		if (video.recorder !== recorder || recorder.closing) return;
+		recorder.closing = true;
+		clearTimeout(recorder.startTimer);
 		if (notify) {
 			if (!session.cleanOutput) {
 				warnUser("A local recording has stopped unexpectedly.");
@@ -61835,20 +61986,8 @@ async function recordVideo(target, event = null, videoKbps = false) {
 
 		video.recording = false;
 		updateLocalRecordButton(UUID, -2);
-		try {
-			if (video.recorder && video.recorder.mediaRecorder && video.recorder.mediaRecorder.stop) {
-				if (video.recorder.mediaRecorder.state !== "inactive" || video.recorder.mediaRecorder.state === "recording") {
-					video.recorder.mediaRecorder.stop();
-				}
-			}
-		} catch (e) {
-			errorlog(e);
-			try {
-				video.recorder.mediaRecorder.stop();
-			} catch (e1) {
-				errorlog(e1);
-			}
-		}
+		var media = recorder.mediaRecorder;
+		if (media && media.state !== "inactive") media.stop();
 
 		session.requestRateLimit(35, UUID); // 100kbps
 		if (session.audiobitrate === false) {
@@ -61870,28 +62009,8 @@ async function recordVideo(target, event = null, videoKbps = false) {
 			elements[0].ariaPressed = "false";
 		}
 
-		cancell = true;
-		// log('Recorded Blobs: ', recordedBlobs);
-		// download();
-		setTimeout(
-			(writer1, UUID1, video1) => {
-				try {
-					writer1.close();
-				} catch (e) { }
-				updateLocalRecordButton(UUID1, -1);
-				delete video1.recorder;
-				delete video1.recording;
-			},
-			1200,
-			video.recorder.writer,
-			UUID,
-			video
-		);
+		resetRecording();
 	};
-
-	const { readable, writable } = new TransformStream({
-		transform: (chunk, ctrl) => chunk.arrayBuffer().then(b => ctrl.enqueue(new Uint8Array(b)))
-	});
 
 	var filext = ".webm";
 
@@ -61909,6 +62028,10 @@ async function recordVideo(target, event = null, videoKbps = false) {
 				console.log("👍 The browser 'says' it supports " + tryCodec);
 			}
 			options.mimeType = "video/webm;codecs=" + tryCodec;
+			// Match the publisher's WebM codec list for Firefox audio/video.
+			if (Firefox && !session.pcm && video.srcObject.getAudioTracks().length && !/opus/i.test(tryCodec) && MediaRecorder.isTypeSupported(options.mimeType + ",opus")) {
+				options.mimeType += ",opus";
+			}
 
 			if (session.pcm) {
 				// Fixed the format of the MIME type string
@@ -61946,12 +62069,6 @@ async function recordVideo(target, event = null, videoKbps = false) {
 				filext = ".mp4";
 			}
 		}
-
-		video.recorder.mediaRecorder = new MediaRecorder(video.srcObject, options);
-
-		//if (session.dbx){
-		//	video.recorder.dropbox = await streamVideoToDropbox();  // i don't want to upload to dropbox remote streams; just local
-		//}
 	} else {
 		options.mimeType = "audio/webm";
 		if (configureRecording.usePCM) {
@@ -61961,130 +62078,102 @@ async function recordVideo(target, event = null, videoKbps = false) {
 		} else {
 			options.bitsPerSecond = parseInt(configureRecording.bitrate * 1024);
 		}
-		var stream = createMediaStream();
-		video.srcObject.getAudioTracks().forEach(track => {
-			stream.addTrack(track, video.srcObject);
-		});
-
 		if (iOS && options.mimeType) {
 			if (!MediaRecorder.isTypeSupported(options.mimeType)) {
 				options.mimeType = "video/mp4";
 				filext = ".mp4";
 			}
 		}
-		video.recorder.mediaRecorder = new MediaRecorder(stream, options);
-
-		//if (session.dbx){
-		//	video.recorder.dropbox = await streamVideoToDropbox();
-		//}
 	}
 
 	var timestamp = Date.now();
-	var filename = buildRecordingFilenameBase(session.rpcs[UUID].label, session.rpcs[UUID].streamID);
-	filename += "_" + timestamp.toString();
+	var filename = buildRecordingFilenameBase(peer.label, peer.streamID) + "_" + timestamp;
+	var part = 0;
+	var openParts = 0;
 
-	var writer = writable.getWriter();
-	video.recorder.writer = writer;
-	readable.pipeTo(streamSaver.createWriteStream(filename.toString() + filext, video.recorder.stop));
-	pokeIframeAPI("recording-started");
-
-	log(options);
-
-	function download() {
-		const blob = new Blob(recordedBlobs, {
-			type: "video/webm"
-		});
-		const url = window.URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.style.display = "none";
-		a.href = url;
-		a.download = filename + filext;
-		document.body.appendChild(a);
-		a.click();
-		setTimeout(
-			function (uu, aa) {
-				document.body.removeChild(aa);
-				window.URL.revokeObjectURL(uu);
-			},
-			100,
-			url,
-			a
-		);
+	function resetRecording() {
+		if (video.recorder !== recorder || openParts) return;
+		if (session.dbx && video.dropbox && video.dropbox[filename]) video.dropbox[filename](false);
+		if (video.gdrive && video.gdrive[filename]) video.gdrive[filename].addChunk(false);
+		delete video.recorder;
+		delete video.recording;
+		if (session.rpcs[UUID] === peer) updateLocalRecordButton(UUID, -1);
 	}
 
-	function handleDataAvailable(event) {
-		if (event.data && event.data.size > 0) {
-			//recordedBlobs.push(event.data);
-			try {
-				writer.write(event.data); ////////////
-				if (video.recording) {
-					updateLocalRecordButton(UUID, parseInt((Date.now() - timestamp) / 1000) || 0);
-				}
-			} catch (e) {
-				warnlog("Stream recording error or ended");
-			}
-
-			try {
-				if (session.dbx && video.dropbox && video.dropbox[filename]) {
-					video.dropbox[filename](event.data);
-				}
-				if (video.gdrive && video.gdrive[filename]) {
-					video.gdrive[filename].addChunk(event.data);
-				}
-			} catch (e) {
-				errorlog(e);
-			}
-		}
+	function failed(error) {
+		errorlog(error);
+		if (video.recorder === recorder && video.recording) recorder.stop(false, true);
 	}
 
-	video.recorder.mediaRecorder.ondataavailable = handleDataAvailable;
-
-	video.recorder.mediaRecorder.onerror = function (event) {
-		var recError = "unknown";
+	// MediaRecorder cannot change tracks mid-file. Start the new part before
+	// the handoff retires the old receiver. Each part drains its own final chunk.
+	recorder.switchSource = function () {
+		if (recorder.closing || video.recorder !== recorder || session.rpcs[UUID] !== peer) return;
+		var previous = recorder.mediaRecorder;
 		try {
-			if (event && event.error && event.error.name) {
-				recError = event.error.name + (event.error.message ? (": " + event.error.message) : "");
-			} else if (event && event.type) {
-				recError = event.type;
+			var stream = receivedRecordingStream(video, peer, configureRecording.audioOnly);
+			if (!stream.getTracks().length) throw new Error("No tracks to record");
+			if (previous && previous.stream.getTracks().length === stream.getTracks().length &&
+				stream.getTracks().every(track => previous.stream.getTracks().includes(track))) return;
+			var media = new MediaRecorder(stream, options);
+			var partName = filename + (part ? "_" + part : "") + filext;
+			var output;
+			// Queue writes in order and only open a download for a non-empty part.
+			var writer = new WritableStream({
+				write: async function (blob) {
+					if (!output) output = streamSaver.createWriteStream(partName, recorder.stop).getWriter();
+					await output.write(new Uint8Array(await blob.arrayBuffer()));
+					if (session.dbx && video.dropbox && video.dropbox[filename]) video.dropbox[filename](blob);
+					if (video.gdrive && video.gdrive[filename]) video.gdrive[filename].addChunk(blob);
+					if (video.recording && recorder.mediaRecorder === media) {
+						updateLocalRecordButton(UUID, Math.floor((Date.now() - timestamp) / 1000));
+					}
+				},
+				close: function () { if (output) return output.close(); }
+			}).getWriter();
+
+			media.ondataavailable = function (event) {
+				if (event.data && event.data.size) writer.write(event.data).catch(failed);
+			};
+			media.onerror = function (event) {
+				if (recorder.mediaRecorder === media) failed(event.error || event);
+			};
+			media.onstop = function () {
+				if (recorder.mediaRecorder === media && !recorder.closing) recorder.stop(false, true);
+				writer.close().catch(failed).then(function () {
+					openParts--;
+					if (recorder.closing) resetRecording();
+				});
+			};
+
+			function startPart() {
+				if (recorder.closing || video.recorder !== recorder) return;
+				try {
+					media.start(1000);
+					openParts++;
+					part++;
+					if (part === 1) pokeIframeAPI("recording-started");
+				} catch (error) {
+					failed(error);
+				}
 			}
-		} catch (e) { }
-		errorlog("MediaRecorder error: " + recError);
-		console.log("It's possible using &recordcodec=vp8 might resolve recording errors if caused by an incompatible hardware encoder or codec");
-		video.recorder.stop();
-		session.requestRateLimit(35, UUID);
-		if (!session.cleanOutput) {
-			setTimeout(function () {
-				warnUser("an error occured with the media recorder; stopping recording");
-			}, 1);
+
+			clearTimeout(recorder.startTimer);
+			recorder.mediaRecorder = media;
+			recorder.writer = writer;
+			if (previous && previous.state !== "inactive") {
+				startPart();
+				previous.stop();
+			} else {
+				recorder.startTimer = setTimeout(startPart, 500);
+			}
+		} catch (error) {
+			failed(error);
 		}
 	};
-
-	video.recorder.mediaRecorder.onstop = function (event) {
-		log("mediaRecorder stopped");
-	};
-
-	video.srcObject.onended = function (event) {
-		video.recorder.stop();
-		//session.requestRateLimit(35, UUID); // changed DEc 05 2023 - not sure this makes sense.
-		if (!session.cleanOutput) {
-			setTimeout(function () {
-				warnUser("stream ended! stopping recording");
-			}, 1);
-		}
-	};
-
-	setTimeout(
-		function (v) {
-			if (!cancell && v && v.recording && v.recorder) {
-				v.recorder.mediaRecorder.start(1000);
-			}
-		},
-		500,
-		video
-	); // 100ms chunks
-
-	return;
+	recorder.switchSource();
 }
+
 function updateGdriveButton(UUID, gdrive, screen = false) {
 	if (screen) {
 		var elements = document.querySelectorAll('[data-action-type="recorder-google-drive-remote"][data--u-u-i-d="' + UUID + '_screen"]');
@@ -63807,6 +63896,11 @@ session.onTrack = function (event, UUID) {
 		}
 	}
 
+	// A new Solo Talk sender can arrive after cancellation. Only select it on confirmation.
+	var rpc = session.rpcs[UUID];
+	if (!screenshare && rpc.whep && (rpc.soloDirect ? event.target === rpc.whep : rpc.soloAudioAdded && event.target === rpc)) {
+		newTracks = newTracks.filter(track => track.kind !== "audio");
+	}
 	var handoff = session.rpcs[UUID].meshcastHandoff;
 	if (!screenshare && handoff && !event.meshcastHandoff) {
 		if (handoff.fallback) {
@@ -65065,7 +65159,24 @@ function updateIncomingAudioElement(UUID) {
 	}
 
 	log("updateIncomingAudioElement: " + UUID);
-	if (session.audioEffects === true || session.pushLoudness || (session.rpcs[UUID].isolatedChannel !== undefined)) {
+	var peer = session.rpcs[UUID];
+	var duck = session.lowerVolume.length && !session.lowerVolume.includes(UUID) && useSoloGain(peer.videoElement) && peer.streamSrc.getAudioTracks().length;
+	if (duck || peer.soloDucked) {
+		peer.soloDucked = !!duck;
+		// WebKit can give the destination track a device label. Remove it by identity.
+		for (var id in peer.inboundAudioPipeline) {
+			var pipeline = peer.inboundAudioPipeline[id];
+			if (!pipeline.destination) continue;
+			var output = pipeline.destination.stream.getAudioTracks()[0];
+			if (output) {
+				peer.videoElement.srcObject.removeTrack(output);
+				var recorder = peer.videoElement.recorder;
+				if (!recorder || !recorder.mediaRecorder || !recorder.mediaRecorder.stream.getAudioTracks().includes(output)) output.stop();
+			}
+			delete peer.inboundAudioPipeline[id];
+		}
+	}
+	if (duck || session.audioEffects === true || session.pushLoudness || (session.rpcs[UUID].isolatedChannel !== undefined)) {
 		var tracks = session.rpcs[UUID].streamSrc.getAudioTracks();
 		if (tracks.length) {
 			var track = tracks[0];
@@ -65281,6 +65392,14 @@ function addAudioPipeline(UUID, track) {
 			screwedUp = true;
 		} else if (session.rpcs[UUID].videoElement && session.rpcs[UUID].videoElement.manualSink) {
 			screwedUp = true; // added June-3-22 to allow for custom outputs to different audio output destinations.
+		}
+
+		if (session.rpcs[UUID].soloDucked) {
+			var gain = session.audioCtx.createGain();
+			gain.gain.value = 0.25;
+			source.connect(gain);
+			source = gain;
+			screwedUp = true;
 		}
 
 		if (screwedUp) {
@@ -69549,6 +69668,7 @@ function whipOut() {
 			connectedPeer.close = function () {
 				clearTimeout(this.canvasTimer);
 				if (this.canvasStream) this.canvasStream.getTracks().forEach(function (track) { track.stop(); });
+				if (this.soloSilence && this.soloSilence.track) this.soloSilence.track.stop();
 				if (this.whipOscillator) {
 					this.whipOscillator.stop();
 					this.whipOscillator.disconnect();
@@ -69591,7 +69711,9 @@ function whipOut() {
 			/// audio tracks
 
 			var tracks = false;
-			if (session.videoElement && session.videoElement.srcObject) {
+			if (privateMicActive()) {
+				session.whipOut.soloSilence = {}; // Start with the existing silent WHIP track on reconnect.
+			} else if (session.videoElement && session.videoElement.srcObject) {
 				tracks = session.videoElement.srcObject.getAudioTracks();
 			}
 			var streamsource = false;

@@ -7419,6 +7419,9 @@ WebRTC.Media = (function () {
 
 	session.newMainDirectorSetup = function () {
 		log("session.newMainDirectorSetup");
+		for (var uuid of session.micIsolated.concat(session.lowerVolume)) {
+			if (!session.directorList.includes(uuid)) clearSoloTalk(uuid);
+		}
 		if (session.sessionLogTranscript && session.director) syncDirectorTranscript();
 		if (session.directorUUID in session.pcs) {
 			if (session.pcs[session.directorUUID].stats && session.pcs[session.directorUUID].stats.info) {
@@ -9479,6 +9482,13 @@ WebRTC.Media = (function () {
 					if (!session.noMeshcast) {
 						meshcastWatch(UUID, msg.meshcast); // this function filters out invalid meshcast requests instead now.
 					}
+				}
+				if ("soloReady" in msg && session.director && session.rpcs[UUID] && msg.session === session.rpcs[UUID].session) {
+					var peer = session.pcs[UUID];
+					if (!peer || !peer.soloSequence || peer.soloSequence !== msg.soloRequest) return;
+					if (peer.soloPending) peer.soloPending.ready = msg.soloReady === true;
+					else if (msg.soloReady === false && session.soloChatUUID.includes(UUID)) clearSoloTalk(UUID);
+					return;
 				}
 				if (msg.meshcastStatus) updateMeshcastDirector(UUID, msg.meshcastStatus);
 
@@ -11700,6 +11710,7 @@ WebRTC.Media = (function () {
 						}
 						data.description = filterDescriptionIpv6(outgoingDescription); // Filter IPv6 if &ipv6=0
 						data.session = pc.session;
+						if (pc.soloAudioAdded) data.soloAudioAdded = true;
 
 						if (session.customWSS) {
 							data.isScene = session.scene;
@@ -11798,6 +11809,7 @@ WebRTC.Media = (function () {
 		if (!(UUID in session.pcs)) {
 			return;
 		}
+		clearSoloTalk(UUID);
 		clearTimeout(session.pcs[UUID].iceTimer);
 		clearTimeout(session.pcs[UUID].closeTimeout);
 		clearPeerLivenessPing(session.pcs[UUID]);
@@ -11816,10 +11828,6 @@ WebRTC.Media = (function () {
 				session.pcs[UUID].canvasOverlayScreen.cleanup();
 			}
 
-			if (session.soloChatUUID && session.soloChatUUID.includes(UUID)) {
-				session.soloChatUUID.splice(session.soloChatUUID.indexOf(UUID), 1);
-				session.applySoloChat(false);
-			}
 		} catch (e) {
 			errorlog(e);
 		}
@@ -11947,6 +11955,7 @@ WebRTC.Media = (function () {
 
 	session.closeRPC = function (UUID, hangup = false, keepMedia = false) {
 		var peer = session.rpcs[UUID];
+		if (peer) clearSoloTalk(UUID);
 		if (peer && peer.packedAlpha) {
 			stopIncomingPackedAlpha(UUID, true);
 			peer.packedAlpha = null;
@@ -12071,14 +12080,6 @@ WebRTC.Media = (function () {
 				}
 			} catch (e) {
 				errorlog(e);
-			}
-
-			if (session.soloChatUUID && session.soloChatUUID.includes(UUID)) {
-				try {
-					session.soloChatUUID.splice(session.soloChatUUID.indexOf(UUID), 1);
-					// Apply the updated solo chat state
-					session.applySoloChat(false);
-				} catch (e) { }
 			}
 
 			try {
@@ -12828,6 +12829,7 @@ WebRTC.Media = (function () {
 			};
 
 			session.pcs[UUID].sendChannel.onclose = (event) => {
+				if (session.pcs[UUID] && session.pcs[UUID].sendChannel === event.target) clearSoloTalk(UUID);
 				updateWhepDirectorControls(UUID);
 				if (session.pcs[UUID] && event && session.pcs[UUID].sendChannel === event.target) session.observeQosTransport(session.pcs[UUID]);
 				pokeIframeAPI("new-push-connection", false, UUID);
@@ -12877,6 +12879,7 @@ WebRTC.Media = (function () {
 				}
 
 				try {
+					if (("soloRequest" in msg || "micIsolate" in msg || "lowerVolume" in msg) && (!session.pcs[UUID] || session.pcs[UUID].sendChannel !== e.target)) return;
 					if ("altUUID" in msg) {
 						await session.processPCSOnMessage(msg, UUID + "_screen", UUID);
 					} else {
@@ -14961,34 +14964,34 @@ WebRTC.Media = (function () {
 						} catch (e) { }
 						updateVolume(true);
 					}
+					if ("soloRequest" in msg) {
+						if (altUUID || !session.pcs[UUID] || !msg.session || msg.session !== session.pcs[UUID].session) return;
+						if (!Number.isSafeInteger(msg.soloRequest) || msg.soloRequest < 1 || msg.lowerVolume !== true) return;
+					}
 					if ("micIsolate" in msg) {
-						if (msg.micIsolate) {
-							if (session.directorList.indexOf(altUUID || UUID) >= 0) {
-								session.micIsolated.push(UUID);
+						var index = session.micIsolated.indexOf(UUID);
+						if (msg.micIsolate && index === -1) {
+							session.micIsolated.push(UUID);
+							if (!msg.soloRequest) {
+								if (session.whipOut) silenceSoloRelay().catch(errorlog);
 								session.applyIsolatedChat();
 							}
-						} else {
-							var index = session.micIsolated.indexOf(UUID);
-							if (index > -1) {
-								session.micIsolated.splice(index, 1);
-								session.applyIsolatedChat();
-							}
+						} else if (!msg.micIsolate && index >= 0) {
+							session.micIsolated.splice(index, 1);
+							restoreSoloAudio();
+							session.applyIsolatedChat();
 						}
 					}
-
 					if ("lowerVolume" in msg) {
-						if (msg.lowerVolume) {
-							if (session.directorList.indexOf(altUUID || UUID) >= 0) {
-								session.lowerVolume.push(UUID);
-								session.applyIsolatedVolume();
-							}
-						} else {
-							var index = session.lowerVolume.indexOf(UUID);
-							if (index > -1) {
-								session.lowerVolume.splice(index, 1);
-								session.applyIsolatedVolume();
-							}
+						var index = session.lowerVolume.indexOf(UUID);
+						if (msg.lowerVolume && index === -1) session.lowerVolume.push(UUID);
+						if (!msg.lowerVolume) {
+							if (session.pcs[UUID]) delete session.pcs[UUID].soloRequest;
+							if (index >= 0) session.lowerVolume.splice(index, 1);
+							selectSoloAudio(UUID, false);
 						}
+						session.applyIsolatedVolume();
+						if (msg.soloRequest) await confirmRelaySolo(UUID, msg);
 					}
 
 					if ("speakerMute" in msg) {
@@ -15555,7 +15558,10 @@ WebRTC.Media = (function () {
 				if ("allowscreenwhipout" in msg && msg.allowscreenwhipout === false) {
 					session.pcs[UUID].whipScreen = false;
 				}
-				if (msg.info) session.pcs[UUID].meshcastSwitchSupported = msg.info.meshcastSwitch === true;
+				if (msg.info) {
+					session.pcs[UUID].meshcastSwitchSupported = msg.info.meshcastSwitch === true;
+					session.pcs[UUID].soloAudioSupported = msg.info.soloAudio === true;
+				}
 				// Match the existing handoff restriction: older Firefox mutes the shared video source.
 				session.pcs[UUID].whipFallbackRequested = !!(msg.info && msg.info.whipFallback && !session.meshcastSwitch && !(Firefox && Firefox < 110));
 				session.pcs[UUID].meshcastMedia = { audio: session.pcs[UUID].allowAudio, video: session.pcs[UUID].allowVideo };
@@ -16885,6 +16891,7 @@ WebRTC.Media = (function () {
 		}
 		const rpc = session.rpcs[msg.UUID];
 
+		if (msg.soloAudioAdded === true) rpc.soloAudioAdded = true;
 		if ("screen" in msg) {
 			rpc.screenIndexes = msg.screen;
 			log("SCREENS");
@@ -24701,6 +24708,7 @@ WebRTC.Media = (function () {
 
 				msg.guest = false;
 				msg.info.meshcastSwitch = true;
+				msg.info.soloAudio = true;
 				msg.info.meshcastControl = getMeshcastControlStatus();
 				if (session.whipFallback) msg.info.whipFallback = true;
 				msg.scene = false;
@@ -24925,6 +24933,7 @@ WebRTC.Media = (function () {
 						return;
 					}
 
+					if ("soloReady" in msg && (!session.rpcs[UUID] || session.rpcs[UUID] !== event.target || session.rpcs[UUID].receiveChannel !== e.target)) return;
 					if ("altUUID" in msg) {
 						await session.processRPCSOnMessage(msg, UUID + "_screen");
 					} else {
@@ -24939,6 +24948,7 @@ WebRTC.Media = (function () {
 
 
 			session.rpcs[UUID].receiveChannel.onclose = (event) => {
+				if (session.rpcs[UUID] && session.rpcs[UUID].receiveChannel === event.target) clearSoloTalk(UUID);
 				if (session.rpcs[UUID] && session.rpcs[UUID].receiveChannel === event.target && session.rpcs[UUID].packedAlpha) stopIncomingPackedAlpha(UUID, true);
 				updateWhepDirectorControls(UUID);
 				if (session.rpcs[UUID] && event && session.rpcs[UUID].receiveChannel === event.target) session.observeQosTransport(session.rpcs[UUID]);
