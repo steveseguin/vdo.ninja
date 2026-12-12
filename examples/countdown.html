@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Steve Seguin. SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Show countdown | VDO.Ninja</title>
+	<meta name="description" content="Make a countdown overlay for OBS with one finish time for everyone who opens the link." />
+	<link rel="icon" href="../media/favicon.ico" />
+	<link rel="stylesheet" href="gallery.css" />
+	<style>
+		.duration { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+		#preview { background: #200f26 url("sample-feeds.jpg") 99.6% 99.6% / 303% 303%; }
+		#clock { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0e081b89; color: white; }
+		#clock text { text-anchor: middle; fill: currentColor; font-weight: 700; text-shadow: 0 2px 12px #0009; }
+		#caption { letter-spacing: 4px; }
+		#time { font-size: 168px; font-variant-numeric: tabular-nums; letter-spacing: -6px; }
+		#link { font-family: ui-monospace, Consolas, monospace; font-size: 13px; margin: 12px 0; }
+		.output, .output body, .output #clock { background: transparent; }
+		.output #clock { position: fixed; }
+	</style>
+</head>
+<body>
+	<div class="page tool" id="setup">
+		<nav class="top-links" aria-label="Site">
+			<a class="brand" href="../"><img src="../media/icon-144x144.png" alt="" />VDO.Ninja</a>
+			<a href="./">Example gallery</a>
+		</nav>
+		<h1>Show countdown</h1>
+		<p class="intro">Start a timer, then paste the overlay link into an OBS Browser Source. Every copy counts down to the same time.</p>
+		<main class="workspace">
+			<form class="settings" id="settings">
+				<label>Title<input id="title" value="Starting soon" maxlength="40" /></label>
+				<div class="duration">
+					<label>Minutes<input id="minutes" type="number" min="0" max="599" value="5" required /></label>
+					<label>Seconds<input id="seconds" type="number" min="0" max="59" value="0" required /></label>
+				</div>
+				<label>Message at zero<input id="finish" placeholder="Leave blank to hide" maxlength="40" /></label>
+				<button class="primary" id="start" type="submit">Start countdown</button>
+				<p id="error" role="alert" hidden>Enter at least one second.</p>
+				<div id="share" hidden>
+					<input type="text" id="link" aria-label="Overlay link" readonly />
+					<div class="actions">
+						<button type="button" id="copy">Copy link</button>
+						<a class="button" id="open" target="_blank" rel="noopener">Open overlay</a>
+					</div>
+					<p id="status" role="status"></p>
+				</div>
+			</form>
+			<section aria-label="Countdown preview">
+				<div class="frame" id="preview">
+					<svg id="clock" viewBox="0 0 960 540" role="timer">
+						<text id="caption" x="480" y="188" font-size="40"></text>
+						<text id="time" x="480" y="360"></text>
+						<g id="bar">
+							<rect x="240" y="407" width="480" height="10" rx="5" fill="#ffffff55" />
+							<rect id="progress" x="240" y="407" width="480" height="10" rx="5" fill="#6ce2bf" />
+						</g>
+					</svg>
+				</div>
+				<p>The overlay has a transparent background. Each new start creates a new link.</p>
+			</section>
+		</main>
+	</div>
+	<script>
+		(function () {
+			function el(id) { return document.getElementById(id); }
+			var params = new URLSearchParams(location.search);
+			var end = Number(params.get("end"));
+			var duration = Number(params.get("seconds"));
+			var title = params.get("title") || "";
+			var finish = params.get("finish") || "";
+			var timer;
+
+			function pad(value) { return String(value).padStart(2, "0"); }
+			function draw() {
+				var remaining = end ? Math.max(0, Math.min(duration, (end - Date.now()) / 1000)) : duration;
+				var seconds = Math.ceil(remaining);
+				var hours = Math.floor(seconds / 3600);
+				var label = end && !seconds ? finish : title;
+				var caption = el("caption");
+				caption.textContent = label.slice(0, 40).toUpperCase();
+				caption.setAttribute("y", end && !seconds ? 285 : 188);
+				caption.setAttribute("font-size", Math.min(40, 760 / Math.max(1, caption.textContent.length)));
+				el("time").textContent = end && !seconds ? "" : (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
+				el("progress").setAttribute("width", duration ? 480 * remaining / duration : 0);
+				el("bar").style.display = end && !seconds ? "none" : "";
+				if (!seconds) clearInterval(timer);
+			}
+			function run() {
+				clearInterval(timer);
+				timer = setInterval(draw, 200);
+				draw();
+			}
+			// The overlay URL carries a fixed end time in Unix milliseconds. Refreshing won't restart it.
+			if (Number.isSafeInteger(end) && end > 0 && Number.isInteger(duration) && duration > 0 && duration < 36000) {
+				document.documentElement.classList.add("output");
+				document.body.appendChild(el("clock"));
+				el("setup").remove();
+				run();
+				return;
+			}
+
+			function preview() {
+				clearInterval(timer);
+				end = 0;
+				title = el("title").value;
+				finish = el("finish").value;
+				duration = Math.max(0, Math.min(35999, Number(el("minutes").value) * 60 + Number(el("seconds").value)));
+				el("share").hidden = true;
+				el("error").hidden = true;
+				el("start").textContent = "Start countdown";
+				draw();
+			}
+			el("settings").oninput = preview;
+			el("settings").onsubmit = function (event) {
+				event.preventDefault();
+				preview();
+				if (!duration) {
+					el("error").hidden = false;
+					return;
+				}
+				end = Date.now() + duration * 1000;
+				var url = new URL(location.pathname, location.href);
+				url.search = new URLSearchParams({ end: end, seconds: duration, title: title, finish: finish }).toString();
+				el("link").value = url.href;
+				el("open").href = url.href;
+				el("share").hidden = false;
+				el("status").textContent = "Ends at " + new Date(end).toLocaleTimeString();
+				el("start").textContent = "Start again";
+				run();
+			};
+			el("copy").onclick = async function () {
+				try {
+					await navigator.clipboard.writeText(el("link").value);
+					el("status").textContent = "Link copied.";
+				} catch (error) {
+					el("link").select();
+					el("status").textContent = "Copy the selected link with your keyboard.";
+				}
+			};
+			preview();
+		})();
+	</script>
+</body>
+</html>

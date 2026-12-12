@@ -1,6 +1,9 @@
 # VDO.Ninja Examples
 
-This folder holds examples of VDO.Ninja features. Open the [examples catalogue](index.html) to browse them, search by keyword or filter by category, then view each example's source to see how it works. Some examples need specific VDO.Ninja features, permissions, hardware or platforms; check the browser console when debugging.
+Open the [example gallery](index.html) to try a layout, overlay, integration or control. Search by keyword or filename, or switch to list view to scan the files. Select `</>` to read an example's HTML without starting it.
+
+- [Feed comparison](compare.html) lets you drag a divider between two silent views. Paste two viewer links or stream IDs. To compare quality settings, use the same feed with a different `&videobitrate` in each link. This opens two viewer connections.
+- [Show countdown](countdown.html) creates a transparent OBS Browser Source. Set the duration, click **Start countdown** and copy the link. The link stores the finish time, so refreshing keeps the countdown in sync. Copy a new link each time you restart.
 
 ## Licensing
 

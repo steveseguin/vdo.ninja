@@ -4,531 +4,835 @@
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>Examples | VDO.Ninja</title>
-	<meta name="description" content="Browse VDO.Ninja examples for video layouts, remote controls, overlays, integrations, and the IFRAME API." />
-	<style>
-		:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #111827; color: #e5e7eb; }
-		* { box-sizing: border-box; }
-		body { margin: 0; }
-		[hidden] { display: none !important; }
-		a { color: #93c5fd; text-underline-offset: 3px; }
-		a:hover { color: #fff; }
-		a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 4px; }
-		.page { max-width: 1160px; margin: 0 auto; padding: 28px 24px 48px; }
-		.top-links { display: flex; flex-wrap: wrap; gap: 12px 24px; padding-bottom: 24px; border-bottom: 1px solid #374151; }
-		.top-links a { font-size: 14px; }
-		.brand { margin-right: auto; color: #fff; font-weight: 700; text-decoration: none; }
-		h1 { margin: 30px 0 8px; font-size: clamp(30px, 5vw, 42px); line-height: 1.15; letter-spacing: -1px; }
-		.intro { max-width: 680px; margin: 0 0 24px; color: #cbd5e1; line-height: 1.6; }
-		.filters { display: flex; align-items: end; flex-wrap: wrap; gap: 16px; padding: 20px; background: #1f2937; border-radius: 8px; }
-		.filters label { display: grid; gap: 8px; font-size: 14px; font-weight: 600; }
-		.search-field { flex: 1 1 280px; }
-		.category-field { flex: 0 1 260px; }
-		input, select, button { min-height: 44px; padding: 10px 12px; border: 1px solid #64748b; border-radius: 4px; background: #111827; color: #f8fafc; font: inherit; }
-		input, select { width: 100%; min-width: 0; }
-		input::placeholder { color: #94a3b8; }
-		button { cursor: pointer; }
-		button:hover { border-color: #93c5fd; }
-		#result-count { margin: 16px 0 0; color: #cbd5e1; font-size: 14px; }
-		.example-section { margin-top: 32px; }
-		h2 { font-size: 21px; font-weight: 650; margin: 0 0 14px; }
-		.example-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
-		.example-list li { min-width: 0; padding: 18px; background: #182232; border: 1px solid #374151; border-radius: 6px; }
-		.example-list a { font-weight: 650; line-height: 1.45; }
-		.example-list p { margin: 9px 0 12px; color: #cbd5e1; font-size: 14px; line-height: 1.55; }
-		.file-name { font-family: ui-monospace, monospace; font-size: 11px; color: #a5b4c8; overflow-wrap: anywhere; }
-		#empty-state { padding: 36px 0; color: #cbd5e1; }
-		footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #374151; font-size: 13px; line-height: 1.7; color: #a5b4c8; }
-		footer p { margin: 0; }
-		@media (max-width: 860px) { .example-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-		@media (max-width: 560px) {
-			.page { padding: 20px 16px 32px; }
-			.example-list { grid-template-columns: minmax(0, 1fr); }
-			.filters { padding: 16px; gap: 14px; }
-			.search-field, .category-field { flex-basis: 100%; }
-			.top-links { gap: 12px 18px; }
-		}
-	</style>
+	<title>Example gallery | VDO.Ninja</title>
+	<meta name="description" content="Browse VDO.Ninja example apps and their source code for video layouts, remote controls, OBS overlays, integrations and the IFRAME API." />
+	<link rel="icon" href="../media/favicon.ico" />
+	<link rel="stylesheet" href="gallery.css" />
 </head>
 <body>
+	<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+		<symbol id="launch" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+		<symbol id="code" viewBox="0 0 24 24"><path d="M6 7 1 12l5 5M18 7l5 5-5 5M15 4 9 20"/></symbol>
+		<!-- The preview tiles use local stills. No examples run while browsing. -->
+		<image id="feeds" href="sample-feeds.jpg" width="1672" height="941"/>
+		<symbol id="feed0" viewBox="3 4 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed1" viewBox="560 4 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed2" viewBox="1117 4 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed3" viewBox="3 317 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed4" viewBox="560 317 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed5" viewBox="1117 317 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed6" viewBox="3 630 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed7" viewBox="560 630 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<symbol id="feed8" viewBox="1117 630 550 305" preserveAspectRatio="xMidYMid slice"><use href="#feeds"/></symbol>
+		<clipPath id="left"><rect width="160" height="180"/></clipPath>
+		<filter id="gray"><feColorMatrix type="saturate" values="0" /></filter>
+		<symbol id="muted" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#ef3b58"/><path d="M38 31V19a6 6 0 0 0-12 0m0 8v4a6 6 0 0 0 9 5m-16 -7v2a13 13 0 0 0 21 10m5 -8v-4m-13 15v7m-6 0h12M15 15l34 34" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></symbol>
+		<symbol id="panel" viewBox="0 0 320 180"><rect width="320" height="180" fill="#101b2c"/><rect width="320" height="180" fill="url(#mesh)"/></symbol>
+		<pattern id="mesh" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" fill="none" stroke="#243146"/></pattern>
+	</svg>
 	<div class="page">
 		<nav class="top-links" aria-label="Site">
-			<a class="brand" href="../">VDO.Ninja</a>
-			<a href="iframeapi.md">IFRAME API guide</a>
-			<a href="readme.md#licensing">Licensing</a>
+			<a class="brand" href="../"><img src="../media/icon-144x144.png" alt="" />VDO.Ninja</a>
+			<a href="iframeapi.md"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>IFRAME API</a>
+			<a href="https://github.com/steveseguin/vdo.ninja/tree/develop/examples"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg>GitHub</a>
 		</nav>
-		<header>
-			<h1>Examples</h1>
-			<p class="intro">Open an example to try it, or view its source to build your own layout, overlay, or controls. Some examples need devices, account credentials, or a connected VDO.Ninja session.</p>
-		</header>
-		<div class="filters" id="filters" hidden>
-			<label class="search-field" for="search">Search examples
-				<input type="search" id="search" placeholder="Try camera, chat, or OBS" autocomplete="off" aria-controls="examples" />
-			</label>
-			<label class="category-field" for="category">Category
-				<select id="category" aria-controls="examples">
-					<option value="">All categories</option>
-					<option value="layouts">Layouts &amp; switching</option>
-					<option value="controls">Controls &amp; devices</option>
-					<option value="overlays">Overlays &amp; sensors</option>
-					<option value="integrations">Chat &amp; integrations</option>
-					<option value="api">API &amp; media tools</option>
-					<option value="legacy">Hosted tools &amp; redirects</option>
-				</select>
-			</label>
-			<button id="reset" type="button">Clear filters</button>
-		</div>
-		<p id="result-count" role="status" aria-live="polite" aria-atomic="true">64 examples</p>
-		<main id="examples">
-		<section class="example-section" data-category="layouts" aria-labelledby="layouts-title">
-			<h2 id="layouts-title">Layouts &amp; switching</h2>
-			<ul class="example-list">
-				<li>
-					<a href="360.html">360° viewer</a>
+		<main>
+			<header class="heading">
+				<h1>Example gallery</h1>
+				<span id="result-count" role="status" aria-live="polite" aria-atomic="true">75</span>
+				<div id="filters" hidden>
+					<label class="search-field">
+						<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+						<input type="search" id="search" aria-label="Search examples" placeholder="Search examples" autocomplete="off" aria-controls="examples" />
+					</label>
+					<div class="views" role="group" aria-label="Display">
+						<button id="gallery" type="button" aria-label="Gallery view" aria-pressed="true" title="Gallery view"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
+						<button id="list" type="button" aria-label="List view" aria-pressed="false" title="List view"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5" stroke-width="2.2"/></svg></button>
+					</div>
+				</div>
+			</header>
+			<div id="category" role="group" aria-label="Filter by category" hidden>
+				<button type="button" data-category="" aria-pressed="true">All</button>
+				<button type="button" data-category="layouts" aria-pressed="false">Layouts</button>
+				<button type="button" data-category="controls" aria-pressed="false">Controls</button>
+				<button type="button" data-category="overlays" aria-pressed="false">Overlays</button>
+				<button type="button" data-category="integrations" aria-pressed="false">Chat & integrations</button>
+				<button type="button" data-category="api" aria-pressed="false">API & media</button>
+				<button type="button" data-category="legacy" aria-pressed="false">Hosted & redirects</button>
+				<button id="reset" type="button" hidden>Clear filters</button>
+			</div>
+			<ul id="examples" class="examples">
+				<li data-category="overlays">
+					<a class="example" href="guest-styler.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed0" x="0" y="0" width="320" height="180"/><rect x="14" y="129" width="123" height="35" rx="4" fill="#0b1222d9"/><rect x="14" y="129" width="4" height="35" rx="0" fill="#8dc6ff"/><text x="28" y="152" font-size="16" style="fill:#f6faff" text-anchor="start">Maya Davis</text></svg>
+						<span class="title">Guest video styler</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/guest-styler.html" aria-label="View source for Guest video styler" title="View source of guest-styler.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Design lower thirds and borders, then copy the scene link and CSS for OBS.</p>
+					<span class="file-name">guest-styler.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="compare.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="320" height="180"/><g clip-path="url(#left)" filter="url(#gray)"><use href="#feed4" x="0" y="0" width="320" height="180"/></g><path d="M160 0v180" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><circle cx="160" cy="90" r="20" fill="#f6faff"/><path d="M155 85l-5 5 5 5m10 -10 5 5 -5 5" fill="none" stroke="#111827" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/><rect x="12" y="12" width="24" height="22" rx="4" fill="#0b1222d9"/><text x="24" y="27.5" font-size="12" style="fill:#fff" text-anchor="middle">A</text><rect x="284" y="12" width="24" height="22" rx="4" fill="#0b1222d9"/><text x="296" y="27.5" font-size="12" style="fill:#fff" text-anchor="middle">B</text></svg>
+						<span class="title">Feed comparison</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/compare.html" aria-label="View source for Feed comparison" title="View source of compare.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Drag a split line across two live feeds to compare framing, filters or image quality.</p>
+					<span class="file-name">compare.html</span>
+				</li>
+				<li data-category="overlays">
+					<a class="example" href="countdown.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed8" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#0e081b89"/><text x="160" y="65" font-size="14" style="fill:#fff" text-anchor="middle">STARTING SOON</text><text x="160" y="122" font-size="56" style="fill:#fff" text-anchor="middle">05:00</text><rect x="83" y="137" width="154" height="4" rx="2" fill="#ffffff50"/><rect x="83" y="137" width="112" height="4" rx="2" fill="#6ce2bf"/></svg>
+						<span class="title">Show countdown</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/countdown.html" aria-label="View source for Show countdown" title="View source of countdown.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Create a transparent countdown for OBS that stays in sync across screens.</p>
+					<span class="file-name">countdown.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="mixer.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed1" x="0" y="0" width="201" height="180"/><use href="#feed5" x="204" y="0" width="116" height="89"/><use href="#feed3" x="204" y="92" width="116" height="88"/><rect x="12" y="12" width="48" height="22" rx="4" fill="#ef3b58"/><text x="36" y="27.5" font-size="12" style="fill:#fff" text-anchor="middle">LIVE</text></svg>
+						<span class="title">Scene mixer</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/mixer.html" aria-label="View source for Scene mixer" title="View source of mixer.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Drag live feeds into a layout and switch between scenes.</p>
+					<span class="file-name">mixer.html</span>
+				</li>
+				<li data-category="api">
+					<a class="example" href="camera-sync.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><use href="#feed7" x="14" y="15" width="144" height="81"/><use href="#feed1" x="162" y="15" width="144" height="81"/><path d="M40 113.5v9M48 107.5v21M56 112.5v11M64 104v28M72 109v18M80 113.5v9M88 105.5v25M96 110.5v15M104 115.5v5M112 107v22M120 113.5v9M128 103.5v29M136 108.5v19M144 113.5v9M152 105v26M160 113.5v9M168 115v6M176 106.5v23M184 111.5v13M192 103v30M200 113.5v9M208 113v10M216 104.5v27M224 109.5v17M232 114.5v7M240 113.5v9M248 111v14M256 116v4M264 107.5v21M272 112.5v11M280 113.5v9" fill="none" stroke="#8dc6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><g transform="translate(9 0)"><path d="M40 146.5v9M48 140.5v21M56 145.5v11M64 137v28M72 142v18M80 146.5v9M88 138.5v25M96 143.5v15M104 148.5v5M112 140v22M120 146.5v9M128 136.5v29M136 141.5v19M144 146.5v9M152 138v26M160 146.5v9M168 148v6M176 139.5v23M184 144.5v13M192 136v30M200 146.5v9M208 146v10M216 137.5v27M224 142.5v17M232 147.5v7M240 146.5v9M248 144v14M256 149v4M264 140.5v21M272 145.5v11M280 146.5v9" fill="none" stroke="#6ce2bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></g><path d="M176 102v65" fill="none" stroke="#ffc67e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+						<span class="title">Camera clap sync</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/camera-sync.html" aria-label="View source for Camera clap sync" title="View source of camera-sync.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Align camera feeds with a clap and copy the adjusted viewer links for OBS.</p>
+					<span class="file-name">camera-sync.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="360.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#08102424"/><path d="M105 91c14 -27 118 -27 118 0s-118 27 -118 0l-9 12m9 -12 12 6" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><text x="160" y="98" font-size="23" style="fill:#fff" text-anchor="middle">360°</text></svg>
+						<span class="title">360° viewer</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/360.html" aria-label="View source for 360° viewer" title="View source of 360.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Look around a live 360-degree stream or a local panorama/video.</p>
 					<span class="file-name">360.html</span>
 				</li>
-				<li>
-					<a href="draggable.html">Draggable views</a>
-					<p>Arrange multiple video windows by dragging and resizing them.</p>
-					<span class="file-name">draggable.html</span>
-				</li>
-				<li>
-					<a href="dual.html">Dual view</a>
-					<p>Place two video feeds together in one view.</p>
-					<span class="file-name">dual.html</span>
-				</li>
-				<li>
-					<a href="grid.html">Iframe grid</a>
-					<p>Arrange a set of page URLs in a responsive grid.</p>
-					<span class="file-name">grid.html</span>
-				</li>
-				<li>
-					<a href="mixer.html">Scene mixer</a>
-					<p>Place streams into a custom scene layout.</p>
-					<span class="file-name">mixer.html</span>
-				</li>
-				<li>
-					<a href="multi.html">Multiple rooms</a>
-					<p>Monitor several director rooms from a single page.</p>
-					<span class="file-name">multi.html</span>
-				</li>
-				<li>
-					<a href="custom_video_switcher.html">Video switcher</a>
-					<p>Switch the visible feed between selected stream IDs.</p>
-					<span class="file-name">custom_video_switcher.html</span>
-				</li>
-				<li>
-					<a href="esports.html">Player views</a>
-					<p>Choose which player point-of-view feeds to show.</p>
-					<span class="file-name">esports.html</span>
-				</li>
-				<li>
-					<a href="roundrobin.html">Round-robin viewer</a>
-					<p>Cycle through the participants in a room.</p>
-					<span class="file-name">roundrobin.html</span>
-				</li>
-				<li>
-					<a href="rotated.html">Rotated output</a>
-					<p>Rotate a scene for a portrait or sideways display.</p>
-					<span class="file-name">rotated.html</span>
-				</li>
-				<li>
-					<a href="slidingzoom.html">Sliding zoom</a>
-					<p>Adjust the position and zoom of an embedded view.</p>
-					<span class="file-name">slidingzoom.html</span>
-				</li>
-				<li>
-					<a href="zoom.html">Capture preview</a>
-					<p>Open a local preview for fullscreen window capture.</p>
-					<span class="file-name">zoom.html</span>
-				</li>
-			</ul>
-		</section>
-
-		<section class="example-section" data-category="controls" aria-labelledby="controls-title">
-			<h2 id="controls-title">Controls &amp; devices</h2>
-			<ul class="example-list">
-				<li>
-					<a href="addtoscene.html">Add to scene</a>
-					<p>Add or remove known streams from a scene.</p>
-					<span class="file-name">addtoscene.html</span>
-				</li>
-				<li>
-					<a href="bigmutebutton.html">Large mute button</a>
-					<p>Give a guest a simple microphone mute control.</p>
-					<span class="file-name">bigmutebutton.html</span>
-				</li>
-				<li>
-					<a href="control.html">Layout controls</a>
-					<p>Send layout commands to a director scene.</p>
-					<span class="file-name">control.html</span>
-				</li>
-				<li>
-					<a href="muteguestiframe.html">Guest mute controls</a>
-					<p>Control the audio of a guest in an embedded scene.</p>
-					<span class="file-name">muteguestiframe.html</span>
-				</li>
-				<li>
-					<a href="switchmics.html">Microphone switcher</a>
-					<p>Switch between the microphones of two guests.</p>
-					<span class="file-name">switchmics.html</span>
-				</li>
-				<li>
-					<a href="obsremote.html">OBS remote</a>
-					<p>Control OBS through a VDO.Ninja connection.</p>
-					<span class="file-name">obsremote.html</span>
-				</li>
-				<li>
-					<a href="obs_remote/index.html">OBS remote setup</a>
-					<p>Configure the OBS WebSocket connection for remote control.</p>
-					<span class="file-name">obs_remote/index.html</span>
-				</li>
-				<li>
-					<a href="obs_remote/interface.html">OBS control interface</a>
-					<p>Open the companion interface for the OBS remote example.</p>
-					<span class="file-name">obs_remote/interface.html</span>
-				</li>
-				<li>
-					<a href="powerpoint.html">Slide remote</a>
-					<p>Send presentation controls while showing a live slide view.</p>
-					<span class="file-name">powerpoint.html</span>
-				</li>
-				<li>
-					<a href="ptz.html">Camera PTZ</a>
-					<p>Send pan, tilt, and zoom commands to a remote camera.</p>
-					<span class="file-name">ptz.html</span>
-				</li>
-				<li>
-					<a href="gamecontroller.html">Game controller display</a>
-					<p>Show gamepad input as an on-screen controller.</p>
-					<span class="file-name">gamecontroller.html</span>
-				</li>
-				<li>
-					<a href="midi.html">MIDI controls</a>
-					<p>Use MIDI input to trigger VDO.Ninja actions.</p>
-					<span class="file-name">midi.html</span>
-				</li>
-				<li>
-					<a href="webhid.html">WebHID controls</a>
-					<p>Try controls from a compatible USB HID device.</p>
-					<span class="file-name">webhid.html</span>
-				</li>
-				<li>
-					<a href="teleprompt.html">Teleprompter controller</a>
-					<p>Send script text and settings to the talent display.</p>
-					<span class="file-name">teleprompt.html</span>
-				</li>
-				<li>
-					<a href="teleprompter.html">Teleprompter display</a>
-					<p>Show the script received from the controller.</p>
-					<span class="file-name">teleprompter.html</span>
-				</li>
-			</ul>
-		</section>
-
-		<section class="example-section" data-category="overlays" aria-labelledby="overlays-title">
-			<h2 id="overlays-title">Overlays &amp; sensors</h2>
-			<ul class="example-list">
-				<li>
-					<a href="chat.html">Chat shout overlay</a>
-					<p>Show chat messages in a large text overlay.</p>
-					<span class="file-name">chat.html</span>
-				</li>
-				<li>
-					<a href="chatoverlay.html">Chat overlay</a>
+				<li data-category="overlays">
+					<a class="example" href="chatoverlay.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed3" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="18" y="80" width="244" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="102" font-size="14" style="fill:#6ce2bf" text-anchor="start">Maya   That shot looks great!</text><rect x="18" y="120" width="282" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="142" font-size="14" style="fill:#f6faff" text-anchor="start">Alex    Which camera are you using?</text></svg>
+						<span class="title">Chat overlay</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/chatoverlay.html" aria-label="View source for Chat overlay" title="View source of chatoverlay.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Display chat messages with configurable presentation.</p>
 					<span class="file-name">chatoverlay.html</span>
 				</li>
-				<li>
-					<a href="custom_labels.html">Guest labels</a>
+				<li data-category="layouts">
+					<a class="example" href="custom_video_switcher.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed3" x="0" y="0" width="159" height="137"/><use href="#feed2" x="161" y="0" width="159" height="137"/><rect x="9" y="104" width="56" height="22" rx="4" fill="#ef3b58"/><text x="37" y="119.5" font-size="12" style="fill:#fff" text-anchor="middle">CAM 1</text><rect x="170" y="104" width="56" height="22" rx="4" fill="#0b1222d9"/><text x="198" y="119.5" font-size="12" style="fill:#fff" text-anchor="middle">CAM 2</text><rect x="24" y="148" width="120" height="22" rx="4" fill="#273c59"/><rect x="175" y="148" width="120" height="22" rx="4" fill="#2958b8"/><text x="84" y="163" font-size="12" style="fill:#fff" text-anchor="middle">Video 1</text><text x="235" y="163" font-size="12" style="fill:#fff" text-anchor="middle">Video 2</text></svg>
+						<span class="title">Video switcher</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/custom_video_switcher.html" aria-label="View source for Video switcher" title="View source of custom_video_switcher.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Switch the visible feed between selected stream IDs.</p>
+					<span class="file-name">custom_video_switcher.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="draggable.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed5" x="0" y="0" width="320" height="180"/><rect x="185" y="95" width="110" height="65" rx="3" fill="#f6faff"/><use href="#feed3" x="187" y="97" width="106" height="61"/><rect x="28" y="32" width="104" height="61" rx="3" fill="#f6faff"/><use href="#feed0" x="30" y="34" width="100" height="57"/><path d="M221 143v-38m-19 19h38m-19 -19 -7 7m7 -7 7 7m-7 31 -7 -7m7 7 7 -7m-26 -12 7 -7m-7 7 7 7m31 -7 -7 7m7 -7 -7 -7" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+						<span class="title">Draggable views</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/draggable.html" aria-label="View source for Draggable views" title="View source of draggable.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Move and resize video windows to build a custom layout.</p>
+					<span class="file-name">draggable.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="grid.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="159" height="89"/><use href="#feed8" x="161" y="0" width="159" height="89"/><use href="#feed5" x="0" y="91" width="159" height="89"/><use href="#feed6" x="161" y="91" width="159" height="89"/></svg>
+						<span class="title">Iframe grid</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/grid.html" aria-label="View source for Iframe grid" title="View source of grid.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Arrange a set of page URLs in a responsive grid.</p>
+					<span class="file-name">grid.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="dual.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="320" height="180"/><rect x="10" y="10" width="110" height="65" rx="3" fill="#f6faff"/><use href="#feed7" x="12" y="12" width="106" height="61"/><rect x="256" y="144" width="52" height="22" rx="4" fill="#0b1222d9"/><text x="282" y="159.5" font-size="12" style="fill:#fff" text-anchor="middle">REAR</text><rect x="12" y="76" width="64" height="22" rx="4" fill="#0b1222d9"/><text x="44" y="91.5" font-size="12" style="fill:#fff" text-anchor="middle">FRONT</text></svg>
+						<span class="title">Dual camera</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/dual.html" aria-label="View source for Dual camera" title="View source of dual.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Publish the front and rear cameras of a phone into one room.</p>
+					<span class="file-name">dual.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="esports.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed3" x="0" y="0" width="159" height="89"/><use href="#feed7" x="161" y="0" width="159" height="89"/><use href="#feed4" x="0" y="91" width="159" height="89"/><use href="#feed5" x="161" y="91" width="159" height="89"/><rect x="8" y="8" width="32" height="22" rx="4" fill="#0b1222d9"/><text x="24" y="23.5" font-size="12" style="fill:#fff" text-anchor="middle">P1</text><rect x="169" y="8" width="32" height="22" rx="4" fill="#0b1222d9"/><text x="185" y="23.5" font-size="12" style="fill:#fff" text-anchor="middle">P2</text><rect x="8" y="98" width="32" height="22" rx="4" fill="#0b1222d9"/><text x="24" y="113.5" font-size="12" style="fill:#fff" text-anchor="middle">P3</text><rect x="169" y="98" width="32" height="22" rx="4" fill="#0b1222d9"/><text x="185" y="113.5" font-size="12" style="fill:#fff" text-anchor="middle">P4</text></svg>
+						<span class="title">Player views</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/esports.html" aria-label="View source for Player views" title="View source of esports.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Choose which player point-of-view feeds to show.</p>
+					<span class="file-name">esports.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="roundrobin.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed0" x="0" y="26" width="92" height="128"/><use href="#feed7" x="98" y="10" width="124" height="160"/><use href="#feed5" x="228" y="26" width="92" height="128"/><rect x="247" y="122" width="52" height="22" rx="4" fill="#0b1222d9"/><text x="273" y="137.5" font-size="12" style="fill:#fff" text-anchor="middle">NEXT</text></svg>
+						<span class="title">Round-robin viewer</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/roundrobin.html" aria-label="View source for Round-robin viewer" title="View source of roundrobin.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Cycle through the participants in a room.</p>
+					<span class="file-name">roundrobin.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="rotated.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><use href="#feed6" x="111" y="5" width="98" height="170"/><text x="263" y="100" font-size="25" style="fill:#fff" text-anchor="middle">90°</text></svg>
+						<span class="title">Rotated output</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/rotated.html" aria-label="View source for Rotated output" title="View source of rotated.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Rotate a scene for a portrait or sideways display.</p>
+					<span class="file-name">rotated.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="slidingzoom.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed2" x="0" y="0" width="320" height="180"/><rect x="35" y="133" width="250" height="31" rx="8" fill="#0b1222d9"/><rect x="54" y="145" width="212" height="5" rx="3" fill="#ffffff45"/><rect x="54" y="145" width="132" height="5" rx="3" fill="#8dc6ff"/><circle cx="186" cy="147" r="7" fill="#f6faff"/></svg>
+						<span class="title">Sliding zoom</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/slidingzoom.html" aria-label="View source for Sliding zoom" title="View source of slidingzoom.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Adjust the position and zoom of an embedded view.</p>
+					<span class="file-name">slidingzoom.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="zoom.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed8" x="0" y="0" width="320" height="180"/><path d="M21 57v-34h34M265 23h34v34M21 123v34h34M265 157h34v-34" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></svg>
+						<span class="title">Capture preview</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/zoom.html" aria-label="View source for Capture preview" title="View source of zoom.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Open a local preview for fullscreen window capture.</p>
+					<span class="file-name">zoom.html</span>
+				</li>
+				<li data-category="layouts">
+					<a class="example" href="multi.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed2" x="0" y="0" width="159" height="89"/><use href="#feed6" x="161" y="0" width="159" height="89"/><use href="#feed3" x="0" y="91" width="159" height="89"/><use href="#feed4" x="161" y="91" width="159" height="89"/><rect x="8" y="58" width="66" height="22" rx="4" fill="#0b1222d9"/><text x="41" y="73.5" font-size="12" style="fill:#fff" text-anchor="middle">Room 1</text><rect x="169" y="58" width="66" height="22" rx="4" fill="#0b1222d9"/><text x="202" y="73.5" font-size="12" style="fill:#fff" text-anchor="middle">Room 2</text><rect x="8" y="149" width="66" height="22" rx="4" fill="#0b1222d9"/><text x="41" y="164.5" font-size="12" style="fill:#fff" text-anchor="middle">Room 3</text><rect x="169" y="149" width="66" height="22" rx="4" fill="#0b1222d9"/><text x="202" y="164.5" font-size="12" style="fill:#fff" text-anchor="middle">Room 4</text></svg>
+						<span class="title">Multiple rooms</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/multi.html" aria-label="View source for Multiple rooms" title="View source of multi.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Monitor several director rooms from a single page.</p>
+					<span class="file-name">multi.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="addtoscene.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed1" x="0" y="0" width="159" height="89"/><use href="#feed5" x="161" y="0" width="159" height="89"/><use href="#feed2" x="0" y="91" width="159" height="89"/><use href="#feed3" x="161" y="91" width="159" height="89"/><circle cx="160" cy="90" r="27" fill="#1761c5"/><path d="M146 90h28m-14 -14v28" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></svg>
+						<span class="title">Add to scene</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/addtoscene.html" aria-label="View source for Add to scene" title="View source of addtoscene.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Add or remove known streams from a scene.</p>
+					<span class="file-name">addtoscene.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="bigmutebutton.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed1" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><use href="#muted" x="124" y="54" width="72" height="72"/></svg>
+						<span class="title">Large mute button</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/bigmutebutton.html" aria-label="View source for Large mute button" title="View source of bigmutebutton.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Give a guest a simple microphone mute control.</p>
+					<span class="file-name">bigmutebutton.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="control.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><rect x="42" y="46" width="108" height="88" rx="4" fill="#8dc6ff"/><rect x="163" y="46" width="115" height="38" rx="4" fill="#647ba4"/><rect x="163" y="96" width="115" height="38" rx="4" fill="#637a96"/></svg>
+						<span class="title">Layout controls</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/control.html" aria-label="View source for Layout controls" title="View source of control.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Send layout commands to a director scene.</p>
+					<span class="file-name">control.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="muteguestiframe.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed7" x="0" y="0" width="320" height="180"/><use href="#muted" x="238" y="108" width="52" height="52"/></svg>
+						<span class="title">Guest mute controls</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/muteguestiframe.html" aria-label="View source for Guest mute controls" title="View source of muteguestiframe.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Control the audio of a guest in an embedded scene.</p>
+					<span class="file-name">muteguestiframe.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="switchmics.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed0" x="0" y="0" width="159" height="180"/><use href="#feed5" x="161" y="0" width="159" height="180"/><use href="#muted" x="58" y="118" width="44" height="44"/><rect x="205" y="129" width="68" height="22" rx="4" fill="#136650"/><text x="239" y="144.5" font-size="12" style="fill:#fff" text-anchor="middle">ON AIR</text></svg>
+						<span class="title">Microphone switcher</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/switchmics.html" aria-label="View source for Microphone switcher" title="View source of switchmics.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Switch between the microphones of two guests.</p>
+					<span class="file-name">switchmics.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="obsremote.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed8" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="12" y="12" width="48" height="22" rx="4" fill="#ef3b58"/><text x="36" y="27.5" font-size="12" style="fill:#fff" text-anchor="middle">LIVE</text><text x="160" y="91" font-size="36" style="fill:#fff" text-anchor="middle">OBS</text><text x="160" y="117" font-size="14" style="fill:#fff" text-anchor="middle">Remote control</text></svg>
+						<span class="title">OBS remote</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/obsremote.html" aria-label="View source for OBS remote" title="View source of obsremote.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Control OBS through a VDO.Ninja connection.</p>
+					<span class="file-name">obsremote.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="obs_remote/index.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#6ce2bf" text-anchor="middle">OBS</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">WebSocket setup</text></svg>
+						<span class="title">OBS remote setup</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/obs_remote/index.html" aria-label="View source for OBS remote setup" title="View source of obs_remote/index.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Configure the OBS WebSocket connection for remote control.</p>
+					<span class="file-name">obs_remote/index.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="obs_remote/interface.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="115"/><rect x="15" y="130" width="90" height="22" rx="4" fill="#2252a2"/><text x="60" y="145.5" font-size="12" style="fill:#fff" text-anchor="middle">Studio</text><rect x="115" y="130" width="90" height="22" rx="4" fill="#0b1222d9"/><text x="160" y="145.5" font-size="12" style="fill:#fff" text-anchor="middle">Slides</text><rect x="215" y="130" width="90" height="22" rx="4" fill="#0b1222d9"/><text x="260" y="145.5" font-size="12" style="fill:#fff" text-anchor="middle">Camera</text></svg>
+						<span class="title">OBS control interface</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/obs_remote/interface.html" aria-label="View source for OBS control interface" title="View source of obs_remote/interface.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Open the companion interface for the OBS remote example.</p>
+					<span class="file-name">obs_remote/interface.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="powerpoint.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><rect x="0" y="0" width="320" height="180" rx="0" fill="#344bab"/><text x="135" y="92" font-size="25" style="fill:#fff" text-anchor="middle">Slide 04</text><use href="#feed7" x="218" y="103" width="92" height="69"/><rect x="32" y="138" width="105" height="5" rx="3" fill="#f6faff"/></svg>
+						<span class="title">Slide remote</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/powerpoint.html" aria-label="View source for Slide remote" title="View source of powerpoint.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Send presentation controls while showing a live slide view.</p>
+					<span class="file-name">powerpoint.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="ptz.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#07152633"/><circle cx="160" cy="90" r="48" fill="#0b1222d9"/><path d="M160 57v66m-33 -33h66m-66 0 9 -9m-9 9 9 9m57 -9 -9 -9m9 9 -9 9m-24 -42 -9 9m9 -9 9 9m-9 57 -9 -9m9 9 9 -9" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+						<span class="title">Camera PTZ</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/ptz.html" aria-label="View source for Camera PTZ" title="View source of ptz.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Send pan, tilt, and zoom commands to a remote camera.</p>
+					<span class="file-name">ptz.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="gamecontroller.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><path d="M101 50Q83 53 75 94T89 136L123 111H197L231 136Q253 134 245 94T219 50Z" fill="none" stroke="#ee9eff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/><path d="M104 81h26m-13 -13v26" fill="none" stroke="#8dc6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/><circle cx="197" cy="85" r="6" fill="#6ce2bf"/><circle cx="215" cy="72" r="6" fill="#ee9eff"/></svg>
+						<span class="title">Game controller display</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/gamecontroller.html" aria-label="View source for Game controller display" title="View source of gamecontroller.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Show gamepad input as an on-screen controller.</p>
+					<span class="file-name">gamecontroller.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="midi.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><rect x="41" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="65" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="89" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="113" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="137" y="52" width="22" height="78" rx="3" fill="#8dc6ff"/><rect x="161" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="185" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="209" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="233" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="257" y="52" width="22" height="78" rx="3" fill="#f6faff"/><rect x="58" y="51" width="13" height="48" rx="2" fill="#111827"/><rect x="82" y="51" width="13" height="48" rx="2" fill="#111827"/><rect x="130" y="51" width="13" height="48" rx="2" fill="#111827"/><rect x="154" y="51" width="13" height="48" rx="2" fill="#111827"/><rect x="178" y="51" width="13" height="48" rx="2" fill="#111827"/><rect x="226" y="51" width="13" height="48" rx="2" fill="#111827"/><rect x="250" y="51" width="13" height="48" rx="2" fill="#111827"/></svg>
+						<span class="title">MIDI controls</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/midi.html" aria-label="View source for MIDI controls" title="View source of midi.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Use MIDI input to trigger VDO.Ninja actions.</p>
+					<span class="file-name">midi.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="webhid.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#ffc67e" text-anchor="middle">USB HID</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Device controls</text></svg>
+						<span class="title">WebHID controls</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/webhid.html" aria-label="View source for WebHID controls" title="View source of webhid.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Try controls from a compatible USB HID device.</p>
+					<span class="file-name">webhid.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="teleprompt.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="50" y="52" font-size="13" style="fill:#8dc6ff" text-anchor="start">Script</text><rect x="50" y="68" width="222" height="5" rx="3" fill="#bdcde6"/><rect x="50" y="84" width="162" height="5" rx="3" fill="#bdcde6"/><rect x="50" y="100" width="195" height="5" rx="3" fill="#bdcde6"/><rect x="50" y="116" width="118" height="5" rx="3" fill="#bdcde6"/><rect x="215" y="130" width="62" height="22" rx="4" fill="#2553c4"/><text x="246" y="145.5" font-size="12" style="fill:#fff" text-anchor="middle">Send</text></svg>
+						<span class="title">Teleprompter controller</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/teleprompt.html" aria-label="View source for Teleprompter controller" title="View source of teleprompt.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Send script text and settings to the talent display.</p>
+					<span class="file-name">teleprompt.html</span>
+				</li>
+				<li data-category="controls">
+					<a class="example" href="teleprompter.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><rect x="0" y="0" width="320" height="180" rx="0" fill="#06090e"/><text x="160" y="48" font-size="24" style="fill:#7e8895" text-anchor="middle">Welcome back.</text><text x="160" y="94" font-size="30" style="fill:#ffc67e" text-anchor="middle">Our next guest</text><text x="160" y="136" font-size="26" style="fill:#fff" text-anchor="middle">joins us live.</text></svg>
+						<span class="title">Teleprompter display</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/teleprompter.html" aria-label="View source for Teleprompter display" title="View source of teleprompter.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Show the script received from the controller.</p>
+					<span class="file-name">teleprompter.html</span>
+				</li>
+				<li data-category="overlays">
+					<a class="example" href="chat.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed8" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><text x="160" y="101" font-size="33" style="fill:#fff" text-anchor="middle">Hello, chat!</text></svg>
+						<span class="title">Chat shout overlay</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/chat.html" aria-label="View source for Chat shout overlay" title="View source of chat.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Show chat messages in a large text overlay.</p>
+					<span class="file-name">chat.html</span>
+				</li>
+				<li data-category="overlays">
+					<a class="example" href="custom_labels.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed5" x="0" y="0" width="320" height="180"/><rect x="14" y="129" width="123" height="35" rx="4" fill="#0b1222d9"/><rect x="14" y="129" width="4" height="35" rx="0" fill="#ffc67e"/><text x="28" y="152" font-size="16" style="fill:#f6faff" text-anchor="start">Jordan Lee</text></svg>
+						<span class="title">Guest labels</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/custom_labels.html" aria-label="View source for Guest labels" title="View source of custom_labels.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Build a lower-third overlay from guest labels.</p>
 					<span class="file-name">custom_labels.html</span>
 				</li>
-				<li>
-					<a href="guest-styler.html">Guest video styler</a>
-					<p>Design guest names, lower thirds, and borders with a live preview, then copy the scene link and CSS.</p>
-					<span class="file-name">guest-styler.html</span>
-				</li>
-				<li>
-					<a href="custom_overlay.html">Custom overlay</a>
+				<li data-category="overlays">
+					<a class="example" href="custom_overlay.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed8" x="0" y="0" width="320" height="180"/><rect x="12" y="12" width="64" height="22" rx="4" fill="#ef3b58"/><text x="44" y="27.5" font-size="12" style="fill:#fff" text-anchor="middle">ON AIR</text><text x="160" y="145" font-size="22" style="fill:#fff" text-anchor="middle">LIVE SESSIONS</text></svg>
+						<span class="title">Custom overlay</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/custom_overlay.html" aria-label="View source for Custom overlay" title="View source of custom_overlay.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Change overlay artwork using connection information.</p>
 					<span class="file-name">custom_overlay.html</span>
 				</li>
-				<li>
-					<a href="labelonly.html">Label-only view</a>
+				<li data-category="overlays">
+					<a class="example" href="labelonly.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><rect x="70" y="67" width="180" height="47" rx="4" fill="#16223c"/><rect x="70" y="67" width="6" height="47" rx="0" fill="#8dc6ff"/><text x="160" y="98" font-size="23" style="fill:#fff" text-anchor="middle">Alex Chen</text></svg>
+						<span class="title">Label-only view</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/labelonly.html" aria-label="View source for Label-only view" title="View source of labelonly.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Display a guest label without the video.</p>
 					<span class="file-name">labelonly.html</span>
 				</li>
-				<li>
-					<a href="overlay.html">Overlay page</a>
+				<li data-category="overlays">
+					<a class="example" href="overlay.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="13" y="14" width="82" height="22" rx="4" fill="#275bcc"/><text x="54" y="29.5" font-size="12" style="fill:#fff" text-anchor="middle">CITY CAM</text><rect x="0" y="146" width="320" height="34" rx="0" fill="#0b1222d9"/><text x="160" y="168" font-size="14" style="fill:#fff" text-anchor="middle">Downtown    /    Camera 02</text></svg>
+						<span class="title">Overlay page</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/overlay.html" aria-label="View source for Overlay page" title="View source of overlay.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Combine an external overlay page with a video feed.</p>
 					<span class="file-name">overlay.html</span>
 				</li>
-				<li>
-					<a href="test_overlay.html">Logo overlay</a>
+				<li data-category="overlays">
+					<a class="example" href="test_overlay.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><image href="../media/icon-144x144.png" x="118" y="48" width="84" height="84" style="filter:invert(1)"/></svg>
+						<span class="title">Logo overlay</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/test_overlay.html" aria-label="View source for Logo overlay" title="View source of test_overlay.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>A minimal image overlay example.</p>
 					<span class="file-name">test_overlay.html</span>
 				</li>
-				<li>
-					<a href="status.html">Status ticker</a>
+				<li data-category="overlays">
+					<a class="example" href="status.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="320" height="180"/><rect x="0" y="131" width="320" height="34" rx="0" fill="#0b1222d9"/><rect x="0" y="131" width="77" height="34" rx="0" fill="#2362be"/><text x="38" y="153" font-size="14" style="fill:#fff" text-anchor="middle">LIVE</text><text x="197" y="153" font-size="15" style="fill:#fff" text-anchor="middle">Connected to the studio</text></svg>
+						<span class="title">Status ticker</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/status.html" aria-label="View source for Status ticker" title="View source of status.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Display incoming status messages as a ticker.</p>
 					<span class="file-name">status.html</span>
 				</li>
-				<li>
-					<a href="waitingroom.html">Waiting screen</a>
+				<li data-category="overlays">
+					<a class="example" href="waitingroom.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed7" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#0b1122b8"/><text x="160" y="93" font-size="27" style="fill:#fff" text-anchor="middle">Stand by</text><text x="160" y="117" font-size="14" style="fill:#fff" text-anchor="middle">Waiting for the director</text></svg>
+						<span class="title">Waiting screen</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/waitingroom.html" aria-label="View source for Waiting screen" title="View source of waitingroom.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Show a standby message while waiting for a feed.</p>
 					<span class="file-name">waitingroom.html</span>
 				</li>
-				<li>
-					<a href="gtamap.html">GPS mini-map</a>
+				<li data-category="overlays">
+					<a class="example" href="gtamap.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><circle cx="160" cy="90" r="63" fill="#335171"/><path d="M122 52l43 83m-62 -51 70 -41m-41 83 78 -54m-9 35 -60 -73" fill="none" stroke="#8dc6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/><circle cx="160" cy="90" r="10" fill="#f6faff"/><circle cx="160" cy="90" r="6" fill="#2361bc"/></svg>
+						<span class="title">GPS mini-map</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/gtamap.html" aria-label="View source for GPS mini-map" title="View source of gtamap.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Display a circular map with heading, speed, and street information.</p>
 					<span class="file-name">gtamap.html</span>
 				</li>
-				<li>
-					<a href="sensoroverlay.html">Sensor overlay</a>
+				<li data-category="overlays">
+					<a class="example" href="sensoroverlay.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="320" height="180"/><rect x="18" y="113" width="118" height="49" rx="4" fill="#0b1222d9"/><text x="77" y="145" font-size="22" style="fill:#fff" text-anchor="middle">42 km/h</text></svg>
+						<span class="title">Sensor overlay</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/sensoroverlay.html" aria-label="View source for Sensor overlay" title="View source of sensoroverlay.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Put location and speed information over a video feed.</p>
 					<span class="file-name">sensoroverlay.html</span>
 				</li>
-				<li>
-					<a href="sensors.html">Mobile sensors</a>
+				<li data-category="overlays">
+					<a class="example" href="sensors.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><path d="M60 107l200 -34M95 65l130 50" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/><circle cx="160" cy="90" r="9" fill="#6ce2bf"/><rect x="131" y="133" width="52" height="22" rx="4" fill="#0b1222d9"/><text x="157" y="148.5" font-size="12" style="fill:#fff" text-anchor="middle">18°</text></svg>
+						<span class="title">Mobile sensors</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/sensors.html" aria-label="View source for Mobile sensors" title="View source of sensors.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Display sensor readings alongside camera input.</p>
 					<span class="file-name">sensors.html</span>
 				</li>
-			</ul>
-		</section>
-
-		<section class="example-section" data-category="integrations" aria-labelledby="integrations-title">
-			<h2 id="integrations-title">Chat &amp; integrations</h2>
-			<ul class="example-list">
-				<li>
-					<a href="irl.html">IRL chat and camera</a>
+				<li data-category="integrations">
+					<a class="example" href="irl.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="18" y="80" width="244" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="102" font-size="14" style="fill:#ee9eff" text-anchor="start">Kai   Where are we?</text><rect x="18" y="120" width="282" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="142" font-size="14" style="fill:#f6faff" text-anchor="start">Liv   Love this skyline!</text></svg>
+						<span class="title">IRL chat and camera</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/irl.html" aria-label="View source for IRL chat and camera" title="View source of irl.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Publish a mobile camera while reading Twitch, Kick, or YouTube chat.</p>
 					<span class="file-name">irl.html</span>
 				</li>
-				<li>
-					<a href="kick.html">Kick chat and video</a>
+				<li data-category="integrations">
+					<a class="example" href="kick.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed2" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="18" y="80" width="244" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="102" font-size="14" style="fill:#6ce2bf" text-anchor="start">KICK   Live chat</text><rect x="18" y="120" width="282" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="142" font-size="14" style="fill:#f6faff" text-anchor="start">Jay    Sound is great!</text></svg>
+						<span class="title">Kick chat and video</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/kick.html" aria-label="View source for Kick chat and video" title="View source of kick.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Show a Kick chat beside a VDO.Ninja feed.</p>
 					<span class="file-name">kick.html</span>
 				</li>
-				<li>
-					<a href="youtube.html">YouTube chat and video</a>
+				<li data-category="integrations">
+					<a class="example" href="youtube.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed8" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="18" y="80" width="244" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="102" font-size="14" style="fill:#ff919b" text-anchor="start">YouTube   Live chat</text><rect x="18" y="120" width="282" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="142" font-size="14" style="fill:#f6faff" text-anchor="start">Ana    Play that one again!</text></svg>
+						<span class="title">YouTube chat and video</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/youtube.html" aria-label="View source for YouTube chat and video" title="View source of youtube.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Put YouTube live chat and a video feed in the same window.</p>
 					<span class="file-name">youtube.html</span>
 				</li>
-				<li>
-					<a href="socal.html">Social chat</a>
+				<li data-category="integrations">
+					<a class="example" href="socal.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed1" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="18" y="80" width="244" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="102" font-size="14" style="fill:#8dc6ff" text-anchor="start">Studio   Welcome!</text><rect x="18" y="120" width="282" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="142" font-size="14" style="fill:#f6faff" text-anchor="start">Chat    Hello from Toronto</text></svg>
+						<span class="title">Social chat</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/socal.html" aria-label="View source for Social chat" title="View source of socal.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Combine social chat integrations with a video feed.</p>
 					<span class="file-name">socal.html</span>
 				</li>
-				<li>
-					<a href="googleai.html">Gemini vision chat</a>
+				<li data-category="integrations">
+					<a class="example" href="googleai.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed2" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><text x="160" y="80" font-size="28" style="fill:#fff" text-anchor="middle">Gemini</text><path d="M40 112.5v9M48 106.5v21M56 111.5v11M64 103v28M72 108v18M80 112.5v9M88 104.5v25M96 109.5v15M104 114.5v5M112 106v22M120 112.5v9M128 102.5v29M136 107.5v19M144 112.5v9M152 104v26M160 112.5v9M168 114v6M176 105.5v23M184 110.5v13M192 102v30M200 112.5v9M208 112v10M216 103.5v27M224 108.5v17M232 113.5v7M240 112.5v9M248 110v14M256 115v4M264 106.5v21M272 111.5v11M280 112.5v9" fill="none" stroke="#ee9eff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+						<span class="title">Gemini vision chat</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/googleai.html" aria-label="View source for Gemini vision chat" title="View source of googleai.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Try live audio and video interaction with Gemini using your API key.</p>
 					<span class="file-name">googleai.html</span>
 				</li>
-				<li>
-					<a href="webxr-ar-sender.html">WebXR sender</a>
+				<li data-category="integrations">
+					<a class="example" href="webxr-ar-sender.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="12" y="12" width="40" height="22" rx="4" fill="#0b1222d9"/><text x="32" y="27.5" font-size="12" style="fill:#fff" text-anchor="middle">AR</text><path d="M120 66l41 -21 41 21v48l-41 21 -41 -21zM120 66l41 21 41 -21m-41 21v48" fill="none" stroke="#6ce2bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+						<span class="title">WebXR sender</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/webxr-ar-sender.html" aria-label="View source for WebXR sender" title="View source of webxr-ar-sender.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Send camera video and AR pose information from a compatible device.</p>
 					<span class="file-name">webxr-ar-sender.html</span>
 				</li>
-				<li>
-					<a href="webxr-ar-receiver.html">WebXR receiver</a>
+				<li data-category="integrations">
+					<a class="example" href="webxr-ar-receiver.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="320" height="180"/><path d="M102 63l58 -29 58 29v58l-58 29 -58 -29zM102 63l58 29 58 -29m-58 29v58" fill="none" stroke="#ffc67e" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+						<span class="title">WebXR receiver</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/webxr-ar-receiver.html" aria-label="View source for WebXR receiver" title="View source of webxr-ar-receiver.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Receive an AR feed and display tracked 3D content.</p>
 					<span class="file-name">webxr-ar-receiver.html</span>
 				</li>
-			</ul>
-		</section>
-
-		<section class="example-section" data-category="api" aria-labelledby="api-title">
-			<h2 id="api-title">API &amp; media tools</h2>
-			<ul class="example-list">
-				<li>
-					<a href="room-data.html">Data-only room</a>
+				<li data-category="api">
+					<a class="example" href="room-data.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#6ce2bf" text-anchor="middle">A   ↔   B</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Data-only room</text></svg>
+						<span class="title">Data-only room</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/room-data.html" aria-label="View source for Data-only room" title="View source of room-data.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Exchange messages between two room participants without camera or microphone access.</p>
 					<span class="file-name">room-data.html</span>
 				</li>
-				<li>
-					<a href="fileshare-preview.html">File-sharing previews</a>
+				<li data-category="api">
+					<a class="example" href="fileshare-preview.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><use href="#feed4" x="53" y="26" width="214" height="120"/><circle cx="160" cy="86" r="20" fill="#0b1222d9"/><path d="M155 78l12 8 -12 8z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+						<span class="title">File-sharing previews</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/fileshare-preview.html" aria-label="View source for File-sharing previews" title="View source of fileshare-preview.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Publish a media file with a small or hidden preview.</p>
 					<span class="file-name">fileshare-preview.html</span>
 				</li>
-				<li>
-					<a href="mixer-recording.html">Mixer scene recording</a>
+				<li data-category="api">
+					<a class="example" href="mixer-recording.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed2" x="0" y="0" width="159" height="89"/><use href="#feed6" x="161" y="0" width="159" height="89"/><use href="#feed3" x="0" y="91" width="159" height="89"/><use href="#feed4" x="161" y="91" width="159" height="89"/><rect x="12" y="12" width="48" height="22" rx="4" fill="#ef3b58"/><text x="36" y="27.5" font-size="12" style="fill:#fff" text-anchor="middle">REC</text></svg>
+						<span class="title">Mixer scene recording</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/mixer-recording.html" aria-label="View source for Mixer scene recording" title="View source of mixer-recording.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Record a mixed scene with guest video and audio.</p>
 					<span class="file-name">mixer-recording.html</span>
 				</li>
-				<li>
-					<a href="mixer-guest-controls.html">Mixer guest controls</a>
+				<li data-category="api">
+					<a class="example" href="mixer-guest-controls.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed1" x="0" y="0" width="159" height="89"/><use href="#feed5" x="161" y="0" width="159" height="89"/><use href="#feed2" x="0" y="91" width="159" height="89"/><use href="#feed3" x="161" y="91" width="159" height="89"/><rect x="10" y="55" width="52" height="22" rx="4" fill="#1659b1"/><text x="36" y="70.5" font-size="12" style="fill:#fff" text-anchor="middle">Solo</text><use href="#muted" x="260" y="125" width="39" height="39"/></svg>
+						<span class="title">Mixer guest controls</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/mixer-guest-controls.html" aria-label="View source for Mixer guest controls" title="View source of mixer-guest-controls.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Open co-director controls inside the mixer using a private example room.</p>
 					<span class="file-name">mixer-guest-controls.html</span>
 				</li>
-				<li>
-					<a href="buffer3.html">Buffer3 audio sync (experimental)</a>
-					<p>Compare receiver buffering modes and fixed audio delay.</p>
+				<li data-category="api">
+					<a class="example" href="buffer3.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><path d="M40 63.5v9M48 57.5v21M56 62.5v11M64 54v28M72 59v18M80 63.5v9M88 55.5v25M96 60.5v15M104 65.5v5M112 57v22M120 63.5v9M128 53.5v29M136 58.5v19M144 63.5v9M152 55v26M160 63.5v9M168 65v6M176 56.5v23M184 61.5v13M192 53v30M200 63.5v9M208 63v10M216 54.5v27M224 59.5v17M232 64.5v7M240 63.5v9M248 61v14M256 66v4M264 57.5v21M272 62.5v11M280 63.5v9" fill="none" stroke="#8dc6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><g transform="translate(10 0)"><path d="M40 105.5v9M48 99.5v21M56 104.5v11M64 96v28M72 101v18M80 105.5v9M88 97.5v25M96 102.5v15M104 107.5v5M112 99v22M120 105.5v9M128 95.5v29M136 100.5v19M144 105.5v9M152 97v26M160 105.5v9M168 107v6M176 98.5v23M184 103.5v13M192 95v30M200 105.5v9M208 105v10M216 96.5v27M224 101.5v17M232 106.5v7M240 105.5v9M248 103v14M256 108v4M264 99.5v21M272 104.5v11M280 105.5v9" fill="none" stroke="#6ce2bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></g></svg>
+						<span class="title">Buffer3 audio sync</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/buffer3.html" aria-label="View source for Buffer3 audio sync" title="View source of buffer3.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Compare experimental receiver buffering with a fixed audio delay.</p>
 					<span class="file-name">buffer3.html</span>
 				</li>
-				<li>
-					<a href="sandbox.html">API sandbox</a>
+				<li data-category="api">
+					<a class="example" href="sandbox.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="96" font-size="47" style="fill:#8dc6ff" text-anchor="middle">{  }</text><text x="160" y="132" font-size="14" style="fill:#fff" text-anchor="middle">IFRAME API</text></svg>
+						<span class="title">API sandbox</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/sandbox.html" aria-label="View source for API sandbox" title="View source of sandbox.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Explore commands for embedding and controlling VDO.Ninja.</p>
 					<span class="file-name">sandbox.html</span>
 				</li>
-				<li>
-					<a href="remoteapi.html">Remote API controls</a>
+				<li data-category="api">
+					<a class="example" href="remoteapi.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="22" style="fill:#ee9eff" text-anchor="middle">GET   /   WSS</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Remote commands</text></svg>
+						<span class="title">Remote API controls</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/remoteapi.html" aria-label="View source for Remote API controls" title="View source of remoteapi.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Try remote actions and control macros.</p>
 					<span class="file-name">remoteapi.html</span>
 				</li>
-				<li>
-					<a href="iframe.inbound-stats.html">Inbound statistics</a>
+				<li data-category="api">
+					<a class="example" href="iframe.inbound-stats.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="100" y="49" font-size="17" style="fill:#6ce2bf" text-anchor="middle">IN     2495 kbps</text><path d="M26 139l20 -10 10 6 14 -15 14 7 16 -16 12 9 18 -3 16 10 12 -3 14 -15 16 5 10 -2 12 -13 17 4 13 -19 13 9 12 -6 16 4 13 -12" fill="none" stroke="#6ce2bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+						<span class="title">Inbound statistics</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/iframe.inbound-stats.html" aria-label="View source for Inbound statistics" title="View source of iframe.inbound-stats.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Request connection statistics from an embedded viewer.</p>
 					<span class="file-name">iframe.inbound-stats.html</span>
 				</li>
-				<li>
-					<a href="https://vdo.ninja/examples/iframe.outbound-stats.html">Outbound statistics</a>
+				<li data-category="api">
+					<a class="example" href="https://vdo.ninja/examples/iframe.outbound-stats.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="106" y="49" font-size="17" style="fill:#8dc6ff" text-anchor="middle">OUT     4010 kbps</text><path d="M26 136l20 -10 10 6 14 -15 14 7 16 -16 12 9 18 -3 16 10 12 -3 14 -15 16 5 10 -2 12 -13 17 4 13 -19 13 9 12 -6 16 4 13 -12" fill="none" stroke="#8dc6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+						<span class="title">Outbound statistics</span>
+					</a>
+					<span class="source external" title="Hosted on VDO.Ninja"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#launch"/></svg></span>
 					<p>Open the hosted example to inspect an embedded publisher's connections.</p>
 					<span class="file-name">iframe.outbound-stats.html</span>
 				</li>
-				<li>
-					<a href="../qr.html">QR connection tool</a>
+				<li data-category="api">
+					<a class="example" href="../qr.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#6ce2bf" text-anchor="middle">QR</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Pair devices</text></svg>
+						<span class="title">QR connection tool</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/qr.html" aria-label="View source for QR connection tool" title="View source of ../qr.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Connect devices using QR codes.</p>
 					<span class="file-name">../qr.html</span>
 				</li>
-				<li>
-					<a href="p2p.html">Peer data example</a>
+				<li data-category="api">
+					<a class="example" href="p2p.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#8dc6ff" text-anchor="middle">P2P</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Send data</text></svg>
+						<span class="title">Peer data example</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/p2p.html" aria-label="View source for Peer data example" title="View source of p2p.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Exchange data between paired embedded pages.</p>
 					<span class="file-name">p2p.html</span>
 				</li>
-				<li>
-					<a href="rip.html">Canvas capture</a>
+				<li data-category="api">
+					<a class="example" href="rip.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><path d="M34 27h252v126H34z" fill="none" stroke="#f6faff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><rect x="43" y="37" width="69" height="22" rx="4" fill="#0b1222d9"/><text x="77.5" y="52.5" font-size="12" style="fill:#fff" text-anchor="middle">Canvas</text></svg>
+						<span class="title">Canvas capture</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/rip.html" aria-label="View source for Canvas capture" title="View source of rip.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Copy a received video view to a canvas for further processing.</p>
 					<span class="file-name">rip.html</span>
 				</li>
-				<li>
-					<a href="chunked-buffer-iframe-api.html">Buffer controls</a>
+				<li data-category="api">
+					<a class="example" href="chunked-buffer-iframe-api.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed7" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="54" y="61" width="212" height="5" rx="3" fill="#ffffff45"/><rect x="54" y="61" width="86" height="5" rx="3" fill="#8dc6ff"/><circle cx="140" cy="63" r="7" fill="#f6faff"/><rect x="54" y="112" width="212" height="5" rx="3" fill="#ffffff45"/><rect x="54" y="112" width="166" height="5" rx="3" fill="#6ce2bf"/><circle cx="220" cy="114" r="7" fill="#f6faff"/></svg>
+						<span class="title">Buffer controls</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/chunked-buffer-iframe-api.html" aria-label="View source for Buffer controls" title="View source of chunked-buffer-iframe-api.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Explore receiver buffering through the IFRAME API.</p>
 					<span class="file-name">chunked-buffer-iframe-api.html</span>
 				</li>
-				<li>
-					<a href="music-sync-buffer-demo.html">Music synchronization</a>
+				<li data-category="api">
+					<a class="example" href="music-sync-buffer-demo.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed8" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><path d="M40 85.5v9M48 79.5v21M56 84.5v11M64 76v28M72 81v18M80 85.5v9M88 77.5v25M96 82.5v15M104 87.5v5M112 79v22M120 85.5v9M128 75.5v29M136 80.5v19M144 85.5v9M152 77v26M160 85.5v9M168 87v6M176 78.5v23M184 83.5v13M192 75v30M200 85.5v9M208 85v10M216 76.5v27M224 81.5v17M232 86.5v7M240 85.5v9M248 83v14M256 88v4M264 79.5v21M272 84.5v11M280 85.5v9" fill="none" stroke="#ee9eff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/></svg>
+						<span class="title">Music synchronization</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/music-sync-buffer-demo.html" aria-label="View source for Music synchronization" title="View source of music-sync-buffer-demo.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Delay incoming video to align it with separately played music.</p>
 					<span class="file-name">music-sync-buffer-demo.html</span>
 				</li>
-				<li>
-					<a href="camera-sync.html">Camera clap sync</a>
-					<p>Compare camera clap timing, adjust viewer buffers, and copy view links for OBS.</p>
-					<span class="file-name">camera-sync.html</span>
-				</li>
-				<li>
-					<a href="degradation-preference.html">Video degradation preference</a>
+				<li data-category="api">
+					<a class="example" href="degradation-preference.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed4" x="0" y="0" width="320" height="180"/><rect x="15" y="138" width="62" height="22" rx="4" fill="#0b1222d9"/><text x="46" y="153.5" font-size="12" style="fill:#fff" text-anchor="middle">1080p</text><rect x="248" y="138" width="56" height="22" rx="4" fill="#0b1222d9"/><text x="276" y="153.5" font-size="12" style="fill:#fff" text-anchor="middle">720p</text></svg>
+						<span class="title">Video degradation</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/degradation-preference.html" aria-label="View source for Video degradation" title="View source of degradation-preference.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Compare how video adapts when bandwidth is limited.</p>
 					<span class="file-name">degradation-preference.html</span>
 				</li>
-				<li>
-					<a href="noisegate.html">Noise gate settings</a>
+				<li data-category="api">
+					<a class="example" href="noisegate.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><path d="M40 86.5v9M48 80.5v21M56 85.5v11M64 77v28M72 82v18M80 86.5v9M88 78.5v25M96 83.5v15M104 88.5v5M112 80v22M120 86.5v9M128 76.5v29M136 81.5v19M144 86.5v9M152 78v26M160 86.5v9M168 88v6M176 79.5v23M184 84.5v13M192 76v30M200 86.5v9M208 86v10M216 77.5v27M224 82.5v17M232 87.5v7M240 86.5v9M248 84v14M256 89v4M264 80.5v21M272 85.5v11M280 86.5v9" fill="none" stroke="#6ce2bf" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/><path d="M29 75h262m-262 32h262" fill="none" stroke="#ffc67e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+						<span class="title">Noise gate settings</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/noisegate.html" aria-label="View source for Noise gate settings" title="View source of noisegate.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Convert OBS noise gate values for use with VDO.Ninja.</p>
 					<span class="file-name">noisegate.html</span>
 				</li>
-				<li>
-					<a href="changepass.html">Password hash tool</a>
+				<li data-category="api">
+					<a class="example" href="changepass.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#ffc67e" text-anchor="middle">••••••••</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Password hash</text></svg>
+						<span class="title">Password hash tool</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/changepass.html" aria-label="View source for Password hash tool" title="View source of changepass.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Generate a password hash for a VDO.Ninja link.</p>
 					<span class="file-name">changepass.html</span>
 				</li>
-				<li>
-					<a href="simplelink.html">Link builder</a>
+				<li data-category="api">
+					<a class="example" href="simplelink.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#8dc6ff" text-anchor="middle">?push=</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Camera link</text></svg>
+						<span class="title">Link builder</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/simplelink.html" aria-label="View source for Link builder" title="View source of simplelink.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Create a link for sharing a camera feed.</p>
 					<span class="file-name">simplelink.html</span>
 				</li>
-				<li>
-					<a href="testsdp.html">SDP compression</a>
+				<li data-category="api">
+					<a class="example" href="testsdp.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#6ce2bf" text-anchor="middle">SDP</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Compression</text></svg>
+						<span class="title">SDP compression</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/testsdp.html" aria-label="View source for SDP compression" title="View source of testsdp.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Inspect and experiment with compressed connection descriptions.</p>
 					<span class="file-name">testsdp.html</span>
 				</li>
-				<li>
-					<a href="wireless.html">Manual connection lab</a>
+				<li data-category="api">
+					<a class="example" href="wireless.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#ee9eff" text-anchor="middle">A   ⇄   B</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Manual relay</text></svg>
+						<span class="title">Manual connection lab</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/wireless.html" aria-label="View source for Manual connection lab" title="View source of wireless.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
 					<p>Explore manual message exchange and connection setup.</p>
 					<span class="file-name">wireless.html</span>
 				</li>
-			</ul>
-		</section>
-
-		<section class="example-section" data-category="legacy" aria-labelledby="legacy-title">
-			<h2 id="legacy-title">Hosted tools &amp; redirects</h2>
-			<ul class="example-list">
-				<li>
-					<a href="https://vdo.ninja/examples/datachannel-pubsub.html">DataChannel pub/sub</a>
-					<p>Open the hosted example on VDO.Ninja.</p>
+				<li data-category="legacy">
+					<a class="example" href="https://vdo.ninja/examples/datachannel-pubsub.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#6ce2bf" text-anchor="middle">Pub / Sub</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">DataChannel</text></svg>
+						<span class="title">DataChannel pub/sub</span>
+					</a>
+					<span class="source external" title="Hosted on VDO.Ninja"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#launch"/></svg></span>
+					<p>Send messages to subscribers over a data channel.</p>
 					<span class="file-name">datachannel-pubsub.html</span>
 				</li>
-				<li>
-					<a href="https://vdo.ninja/examples/dynamic-viewer.html">dynamic viewer</a>
-					<p>Open the hosted example on VDO.Ninja.</p>
+				<li data-category="legacy">
+					<a class="example" href="https://vdo.ninja/examples/dynamic-viewer.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed6" x="0" y="0" width="320" height="180"/><rect x="194" y="95" width="110" height="65" rx="3" fill="#f6faff"/><use href="#feed1" x="196" y="97" width="106" height="61"/></svg>
+						<span class="title">Dynamic viewer</span>
+					</a>
+					<span class="source external" title="Hosted on VDO.Ninja"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#launch"/></svg></span>
+					<p>Change the stream being viewed with the hosted SDK.</p>
 					<span class="file-name">dynamic-viewer.html</span>
 				</li>
-				<li>
-					<a href="https://vdo.ninja/examples/simple-iframe-replacement.html">iframe replacement</a>
-					<p>Open the hosted example on VDO.Ninja.</p>
+				<li data-category="legacy">
+					<a class="example" href="https://vdo.ninja/examples/simple-iframe-replacement.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="22" style="fill:#8dc6ff" text-anchor="middle">&lt;iframe&gt;</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">SDK replacement</text></svg>
+						<span class="title">Iframe replacement</span>
+					</a>
+					<span class="source external" title="Hosted on VDO.Ninja"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#launch"/></svg></span>
+					<p>Try the hosted SDK in place of an embedded page.</p>
 					<span class="file-name">simple-iframe-replacement.html</span>
 				</li>
-				<li>
-					<a href="https://vdo.ninja/examples/turn-only-example.html">TURN-only SDK</a>
-					<p>Open the hosted example on VDO.Ninja.</p>
+				<li data-category="legacy">
+					<a class="example" href="https://vdo.ninja/examples/turn-only-example.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#panel" x="0" y="0" width="320" height="180"/><text x="160" y="92" font-size="32" style="fill:#ffc67e" text-anchor="middle">TURN</text><text x="160" y="125" font-size="14" style="fill:#cad9ec" text-anchor="middle">Relay only</text></svg>
+						<span class="title">TURN-only SDK</span>
+					</a>
+					<span class="source external" title="Hosted on VDO.Ninja"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#launch"/></svg></span>
+					<p>Try the hosted SDK with a relay-only connection.</p>
 					<span class="file-name">turn-only-example.html</span>
 				</li>
-				<li>
-					<a href="twitch.html">Moved: Twitch chat</a>
-					<p>Redirects to the current IRL chat and camera example.</p>
+				<li data-category="legacy">
+					<a class="example" href="twitch.html">
+						<svg class="preview" viewBox="0 0 320 180" aria-hidden="true"><use href="#feed0" x="0" y="0" width="320" height="180"/><rect x="0" y="0" width="320" height="180" rx="0" fill="#070d1c99"/><rect x="18" y="80" width="244" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="102" font-size="14" style="fill:#ee9eff" text-anchor="start">Twitch   Live chat</text><rect x="18" y="120" width="282" height="34" rx="7" fill="#0b1222d9"/><text x="32" y="142" font-size="14" style="fill:#f6faff" text-anchor="start">Sam    Good to see you!</text></svg>
+						<span class="title">Twitch chat</span>
+					</a>
+					<a class="source" href="https://github.com/steveseguin/vdo.ninja/blob/develop/examples/twitch.html" aria-label="View source for Twitch chat" title="View source of twitch.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#code"/></svg></a>
+					<p>Redirect to the IRL chat and camera example.</p>
 					<span class="file-name">twitch.html</span>
 				</li>
 			</ul>
-		</section>
-			<p id="empty-state" hidden>No examples match. Try a different search or clear the filters.</p>
+			<p id="empty-state" hidden>No matches. <button type="button" id="show-all">Show all examples</button></p>
 		</main>
 		<footer>
-			<p>Original example code is available under the <a href="LICENSE">MIT license</a>. Third-party components retain their own licenses; see the <a href="readme.md#licensing">licensing notes</a>.</p>
+			<p>Original example code is available under the <a href="LICENSE">MIT license</a>. Third-party components retain their own licenses. See the <a href="readme.md#licensing">licensing notes</a>.</p>
 			<p>Embedded VDO.Ninja software and hosted services are covered separately. <a href="../LICENCE.md">Project licensing</a>.</p>
 		</footer>
 	</div>
+	<dialog id="source-view" aria-labelledby="source-name">
+		<form method="dialog"><strong id="source-name"></strong><a target="_blank" rel="noopener">GitHub</a><button>Close</button></form>
+		<pre tabindex="0"></pre>
+	</dialog>
 	<script>
 		(function () {
 			var search = document.getElementById("search");
 			var category = document.getElementById("category");
-			var sections = Array.from(document.querySelectorAll(".example-section"));
-			var entries = sections.map(function (section) {
-				return {
-					element: section,
-					category: section.getAttribute("data-category"),
-					items: Array.from(section.querySelectorAll("li")).map(function (item) {
-						return { element: item, text: item.textContent.toLowerCase() };
-					})
-				};
+			var reset = document.getElementById("reset");
+			var examples = document.getElementById("examples");
+			var buttons = category.querySelectorAll("[data-category]");
+			var selected = "";
+			var entries = Array.from(examples.children).map(function (item) {
+				var text = item.querySelector(".title").textContent + " " + item.querySelector("p").textContent + " " + item.querySelector(".file-name").textContent;
+				return { element: item, category: item.dataset.category, text: text.toLowerCase() };
 			});
+
 			function filterExamples() {
 				var words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
 				var count = 0;
-				entries.forEach(function (group) {
-					var groupCount = 0;
-					group.items.forEach(function (item) {
-						var visible = (!category.value || category.value === group.category) && words.every(function (word) {
-							return item.text.indexOf(word) !== -1;
-						});
-						item.element.hidden = !visible;
-						if (visible) groupCount++;
+				entries.forEach(function (item) {
+					var visible = (!selected || selected === item.category) && words.every(function (word) {
+						return item.text.indexOf(word) !== -1;
 					});
-					group.element.hidden = groupCount === 0;
-					count += groupCount;
+					item.element.hidden = !visible;
+					if (visible) count++;
 				});
-				document.getElementById("result-count").textContent = count + (count === 1 ? " example" : " examples");
+				buttons.forEach(function (button) {
+					button.setAttribute("aria-pressed", button.dataset.category === selected);
+				});
+				document.getElementById("result-count").textContent = count;
 				document.getElementById("empty-state").hidden = count !== 0;
+				reset.hidden = !selected && !words.length;
 			}
-			search.addEventListener("input", filterExamples);
-			category.addEventListener("change", filterExamples);
-			document.getElementById("reset").addEventListener("click", function () {
+			function clearFilters() {
+				selected = "";
 				search.value = "";
-				category.value = "";
 				filterExamples();
 				search.focus();
+			}
+			search.addEventListener("input", filterExamples);
+			buttons.forEach(function (button) {
+				button.onclick = function () {
+					selected = button.dataset.category;
+					filterExamples();
+				};
+			});
+			reset.onclick = clearFilters;
+			document.getElementById("show-all").onclick = clearFilters;
+			document.querySelectorAll(".views button").forEach(function (button) {
+				button.onclick = function () {
+					var list = button.id === "list";
+					examples.classList.toggle("list", list);
+					document.getElementById("list").setAttribute("aria-pressed", list);
+					document.getElementById("gallery").setAttribute("aria-pressed", !list);
+				};
 			});
 			filterExamples();
 			document.getElementById("filters").hidden = false;
+			category.hidden = false;
+
+			// Show this checkout's HTML without running the example. Keep GitHub as the fallback.
+			var dialog = document.getElementById("source-view");
+			if (dialog.showModal && location.protocol !== "file:") {
+				var code = dialog.querySelector("pre");
+				var current;
+				document.querySelectorAll("a.source").forEach(function (link) {
+					link.onclick = function (event) {
+						if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+						event.preventDefault();
+						var example = link.parentNode.querySelector(".example");
+						current = link;
+						dialog.querySelector("a").href = link.href;
+						document.getElementById("source-name").textContent = link.parentNode.querySelector(".file-name").textContent;
+						code.textContent = "Loading...";
+						dialog.showModal();
+						code.scrollTop = 0;
+						fetch(example.href).then(function (response) {
+							if (!response.ok) throw new Error();
+							return response.text();
+						}).then(function (text) {
+							if (current === link) code.textContent = text;
+						}).catch(function () {
+							if (current === link) code.textContent = "Could not load this file. Try GitHub.";
+						});
+					};
+				});
+			}
 		})();
 	</script>
 </body>
