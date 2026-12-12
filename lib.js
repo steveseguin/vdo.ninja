@@ -273,6 +273,8 @@ var miscTranslations = {
 	"meshcast-publish-connecting": "Connecting to Meshcast",
 	"meshcast-publish-connected": "Connected to Meshcast",
 	"meshcast-publish-failed": "Meshcast publishing interrupted",
+	"meshcast-publish-no-audio": "Meshcast started without audio",
+	"meshcast-publish-share-audio": "No audio captured. Close the publisher and share its tab again with audio enabled.",
 	"meshcast-publish-retry": "Retry publishing",
 	"meshcast-publish-limit": "Meshcast's concurrent stream limit has been reached. Stop another stream in Meshcast, then retry.",
 	"meshcast-publish-busy": "Meshcast is still using this stream key. Close any other publisher using it. Publishing will retry automatically.",
@@ -40618,6 +40620,9 @@ function stopPrimaryScreenShare(restoreCamera = true) {
 	}
 	session.screenShareState = !!session.screenStream;
 	pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
+	if (video && video.vdoScreenShare && isMeshcastStudioPublish() && !session.streamSrc.getVideoTracks().length) {
+		setMeshcastStudioPublishStatus("failed", "meshcast-publish-capture-ended");
+	}
 	notifyOfScreenShare();
 	if (!session.screenStream) {
 		getById("screensharebutton").classList.remove("green");
@@ -69578,6 +69583,15 @@ function setMeshcastStudioPublishStatus(state, messageKey) {
 	if (!isMeshcastStudioPublish()) return;
 	document.title = getTranslation("meshcast-publish-" + state);
 	var panel = document.getElementById("meshcastPublishError");
+	// A late peer connection event can arrive after the publisher tab stopped sharing.
+	if (session.streamSrc && !session.streamSrc.getVideoTracks().length) {
+		state = "failed";
+		messageKey = "meshcast-publish-capture-ended";
+	} else if (state === "connected" && session.whipOut && session.whipOut.whipOscillator && session.streamSrc && !session.streamSrc.getAudioTracks().length) {
+		// WHIP can connect with a silent fallback track when the tab supplied no audio.
+		state = "no-audio";
+	}
+	document.documentElement.dataset.meshcastPublish = state;
 	if (!messageKey) {
 		if (panel) panel.remove();
 		return;

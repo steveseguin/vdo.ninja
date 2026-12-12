@@ -98,7 +98,7 @@ function injectStylesheet() {
   const link = document.createElement('link');
   link.id = 'podcast-studio-style';
   link.rel = 'stylesheet';
-  link.href = new URL('./studio.css?v=22', import.meta.url).toString();
+  link.href = new URL('./studio.css?v=24', import.meta.url).toString();
   document.head.appendChild(link);
 }
 
@@ -1033,10 +1033,16 @@ function buildRoomGate(defaults = {}) {
 
   const gate = createElement('div', '', { id: 'podcast-room-gate' });
   const panel = createElement('div', 'podcast-room-gate__panel');
-  const title = createElement('h1', 'podcast-room-gate__title', { translate: 'Start a Control Room' });
+  const title = createElement('h1', 'podcast-room-gate__title', { translate: 'Podcast Studio' });
   const subtitle = createElement('p', 'podcast-room-gate__subtitle', {
-    translate: 'Name your room to invite talent and capture their tracks. This matches the “&director=” link you share with guests.',
+    translate: 'Enter a room to record separate tracks. Share the guest invite from inside the studio.',
   });
+  const liveStudio = createElement('a', 'podcast-room-gate__switch', {
+    href: './studio/',
+    translate: 'Restream video in Live Studio',
+  });
+  const language = readUrlParam('ln') || readUrlParam('language');
+  if (language) liveStudio.search = '?ln=' + encodeURIComponent(language);
 
   const form = createElement('form', 'podcast-room-gate__form');
   const roomLabel = createElement('label');
@@ -1085,7 +1091,7 @@ function buildRoomGate(defaults = {}) {
   actions.append(submitButton, cancelButton);
 
   form.append(roomLabel, passwordLabel, errorNode, actions);
-  panel.append(title, subtitle, form);
+  panel.append(title, subtitle, form, liveStudio);
   gate.append(panel);
   document.body.append(gate);
 
@@ -1222,6 +1228,9 @@ function createPreflightRow(label, description, options = {}) {
     statusNode,
     messageNode,
     actionButton,
+    actionLabel,
+    readyLabel: options.readyLabel || 'Retest',
+    errorLabel: options.errorLabel || 'Retry',
   };
 }
 
@@ -1237,19 +1246,15 @@ function setPreflightRowState(rowParts, status, message = '') {
     rowParts.messageNode.textContent = message || '';
   }
   if (rowParts.actionButton) {
-    if (status === 'testing') {
-      rowParts.actionButton.disabled = true;
-    } else {
-      rowParts.actionButton.disabled = false;
-    }
+    rowParts.actionButton.disabled = status === 'testing';
     if (status === 'ready') {
-      setText(rowParts.actionButton, 'Retest');
+      setText(rowParts.actionButton, rowParts.readyLabel);
     } else if (status === 'testing') {
       setText(rowParts.actionButton, 'Testing…');
     } else if (status === 'error') {
-      setText(rowParts.actionButton, 'Retry');
+      setText(rowParts.actionButton, rowParts.errorLabel);
     } else {
-      setText(rowParts.actionButton, rowParts.actionButton.dataset.initialLabel || 'Test');
+      setText(rowParts.actionButton, rowParts.actionLabel);
     }
   }
 }
@@ -1270,9 +1275,9 @@ async function runPreflightChecklist({ roomSlug } = {}) {
   const overlay = createElement('div', 'podcast-preflight-backdrop');
   overlay.dataset.podcastOverlay = 'true';
   // Inline styles ensure overlay is styled before external CSS loads
-  overlay.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);z-index:30';
+  overlay.style.cssText = 'position:fixed;inset:0;display:flex;overflow:auto;background:rgba(0,0,0,0.85);z-index:30';
   const panel = createElement('div', 'podcast-preflight-panel');
-  panel.style.cssText = 'background:#1a1d24;padding:32px;border-radius:12px;color:#fff;max-width:480px;width:90%';
+  panel.style.cssText = 'margin:auto;color:#fff';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
   panel.setAttribute('aria-label', tr('Podcast studio preflight checklist'));
@@ -1288,9 +1293,6 @@ async function runPreflightChecklist({ roomSlug } = {}) {
     initialStatus: micFresh ? 'ready' : 'pending',
     actionLabel: micFresh ? 'Retest' : 'Test mic',
   });
-  if (micRow.actionButton) {
-    micRow.actionButton.dataset.initialLabel = micFresh ? 'Retest' : 'Test mic';
-  }
   if (micFresh) {
     setPreflightRowState(micRow, 'ready', tr('Last checked {time}.', { time: formatRelativeTime(stored.micSuccessAt) }));
   }
@@ -1299,9 +1301,6 @@ async function runPreflightChecklist({ roomSlug } = {}) {
     initialStatus: camFresh ? 'ready' : 'pending',
     actionLabel: camFresh ? 'Retest' : 'Test camera',
   });
-  if (camRow.actionButton) {
-    camRow.actionButton.dataset.initialLabel = camFresh ? 'Retest' : 'Test camera';
-  }
   if (camFresh) {
     setPreflightRowState(camRow, 'ready', tr('Last checked {time}.', { time: formatRelativeTime(stored.cameraSuccessAt) }));
   }
@@ -1313,6 +1312,8 @@ async function runPreflightChecklist({ roomSlug } = {}) {
       initialStatus: 'pending',
       showAction: Boolean(window.showDirectoryPicker),
       actionLabel: window.showDirectoryPicker ? 'Choose folder' : 'Unavailable',
+      readyLabel: 'Change folder',
+      errorLabel: 'Choose folder',
     }
   );
   if (!window.showDirectoryPicker && diskRow.actionButton) {
@@ -1468,10 +1469,6 @@ async function runPreflightChecklist({ roomSlug } = {}) {
     const diskState = readDiskRecordingState();
     if (!diskState.folderName) {
       diskReady = false;
-      if (diskRow.actionButton) {
-        setText(diskRow.actionButton, 'Choose folder');
-        diskRow.actionButton.disabled = false;
-      }
       setPreflightRowState(diskRow, 'pending', tr('Pick a folder to enable local ISO recording.'));
       return;
     }
@@ -1486,18 +1483,10 @@ async function runPreflightChecklist({ roomSlug } = {}) {
     if (result.ok) {
       diskReady = true;
       const meta = readDiskRecordingState();
-      if (diskRow.actionButton) {
-        setText(diskRow.actionButton, 'Change folder');
-        diskRow.actionButton.disabled = false;
-      }
       const checked = meta.lastVerifiedAt ? tr('Last checked {time}.', { time: formatRelativeTime(meta.lastVerifiedAt) }) : tr('Ready to write.');
       setPreflightRowState(diskRow, 'ready', tr('Folder: {name}.', { name: result.folderName }) + ' ' + checked);
     } else {
       diskReady = false;
-      if (diskRow.actionButton) {
-        setText(diskRow.actionButton, 'Choose folder');
-        diskRow.actionButton.disabled = false;
-      }
       setPreflightRowState(diskRow, 'error', result.message || tr('Unable to access the selected folder.'));
     }
   }

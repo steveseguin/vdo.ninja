@@ -1,4 +1,4 @@
-import { initChat } from "./chat.js?ver=20261011-9";
+import { initChat } from "./chat.js?ver=20261211-1";
 import { guestLabelText } from "../core/legacy/label-text.js?v=3";
 
 const root = document.getElementById("studio-root");
@@ -18,9 +18,15 @@ const sourceList = document.getElementById("source-list");
 const activeSceneTitle = document.getElementById("active-scene-title");
 const connectionStatus = document.getElementById("connection-status");
 const joinSoundButton = document.getElementById("toggle-join-sound");
+const audioInvite = document.getElementById("invite-audio-only");
+const passwordPrompt = document.getElementById("invite-password-prompt");
+const meshcastMonitor = document.getElementById("meshcast-monitor");
+let meshcastPublisher = null;
 const toast = document.getElementById("toast");
 
 const params = new URLSearchParams(window.location.search);
+const language = params.get("ln") || params.get("language");
+let studioText = {};
 const DEFAULT_POLL_MS = 1400;
 const REQUEST_TIMEOUT_MS = 3500;
 const STORAGE_PREFIX = "studio.session.";
@@ -89,6 +95,39 @@ function clone(value) {
 	return JSON.parse(JSON.stringify(value));
 }
 
+function tr(text) {
+	return studioText["studio-" + text.toLowerCase().replace(/\W+/g, "-")] || text;
+}
+
+// The embedded director and its translation helpers load only after room selection.
+async function translateRoomGate() {
+	var lang = language;
+	try {
+		if (!params.has("ln") && !params.has("language")) lang = localStorage.getItem("vdo_ninja_language");
+		if (!lang) return;
+		var link = document.querySelector(".studio-switch");
+		if (language) link.search = "?ln=" + encodeURIComponent(language);
+		var auto = lang === "auto";
+		if (auto) lang = navigator.language.toLowerCase().replace("_", "-");
+		if (!/^[a-z0-9-]+$/i.test(lang)) return;
+		var response = await fetch("../translations/" + lang + ".json?v=8");
+		if (!response.ok && auto && lang.includes("-")) {
+			lang = lang.split("-")[0];
+			response = await fetch("../translations/" + lang + ".json?v=8");
+		}
+		if (!response.ok) return;
+		var catalog = await response.json();
+		roomForm.lang = lang;
+		roomForm.querySelectorAll("[data-translate]").forEach(function (element) {
+			var text = catalog.innerHTML && catalog.innerHTML[element.dataset.translate];
+			if (text) element.textContent = text;
+		});
+		if (catalog.placeholders && catalog.placeholders.optional) roomPasswordInput.placeholder = catalog.placeholders.optional;
+	} catch (error) {
+		// Keep the English labels when storage or the selected language is unavailable.
+	}
+}
+
 function resizeStage() {
 	// The inspector and wrapped toolbar reduce the space available to the preview.
 	if (window.matchMedia("(max-width: 1000px)").matches) {
@@ -128,15 +167,33 @@ function sessionStorageKey() {
 
 function readMeshcastEndpoint() {
 	var endpoint = document.getElementById("meshcast-endpoint").value.trim();
+	var status = document.getElementById("meshcast-storage-status");
 	try {
+		// Stream Links offers both a raw WHIP URL and a VDO.Ninja publish link.
+		var link = /^https:\/\/vdo\.ninja\/\?/i.test(endpoint);
+		if (link) {
+			var params = new URL(endpoint).searchParams;
+			endpoint = params.get("whip") || params.get("meshcast2") || "";
+		}
+		if (/^pk_[A-Za-z0-9_-]+$/.test(endpoint)) {
+			return "https://app.meshcast.io/api/gateway/whip/" + endpoint;
+		}
 		var url = new URL(endpoint);
+		if (link && url.origin !== "https://app.meshcast.io") {
+			status.textContent = tr("Use Copy WHIP in Meshcast Stream Links.");
+			return "";
+		}
+		if (url.hostname === "app.meshcast.io" && !/^\/api\/gateway\/(whip\/.+|[^/]+\/whip\/?$)/.test(url.pathname)) {
+			status.textContent = tr("Choose Publish video, then Copy WHIP.");
+			return "";
+		}
 		if (url.protocol === "https:" || url.protocol === "http:") {
 			return endpoint;
 		}
 	} catch (error) {
 		// Keep private publishing URLs out of error logs.
 	}
-	document.getElementById("meshcast-storage-status").textContent = "Enter a valid Meshcast WHIP URL. Any previously saved URL is unchanged.";
+	status.textContent = tr("Paste a Meshcast WHIP URL or publish key.");
 	return "";
 }
 
@@ -153,10 +210,10 @@ function saveMeshcastEndpoint() {
 	try {
 		if (remember.checked) {
 			localStorage.setItem(MESHCAST_STORAGE_KEY, endpoint);
-			status.textContent = "WHIP URL saved in this browser.";
+			status.textContent = tr("Private URL saved in this browser.");
 		} else {
 			localStorage.removeItem(MESHCAST_STORAGE_KEY);
-			status.textContent = "WHIP URL is not saved. You can still use it for this visit.";
+			status.textContent = tr("Private URL is not saved.");
 		}
 	} catch (error) {
 		status.textContent = "Browser storage is unavailable. Saved settings could not be changed. You can still Go Live; use browser site settings to clear a previously saved URL.";
@@ -169,7 +226,7 @@ function loadMeshcastEndpoint() {
 		if (endpoint) {
 			document.getElementById("meshcast-endpoint").value = endpoint;
 			document.getElementById("remember-meshcast").checked = true;
-			document.getElementById("meshcast-storage-status").textContent = "Saved WHIP URL restored from this browser.";
+			document.getElementById("meshcast-storage-status").textContent = tr("Using the saved private URL.");
 		}
 	} catch (error) {
 		document.getElementById("meshcast-storage-status").textContent = "Browser storage is unavailable. Paste your WHIP URL to Go Live for this visit.";
@@ -399,7 +456,7 @@ function importTemplateFile(file) {
 }
 
 function showToast(message) {
-	toast.textContent = message;
+	toast.textContent = tr(message);
 	toast.dataset.show = "true";
 	clearTimeout(toast.hideTimer);
 	toast.hideTimer = setTimeout(() => {
@@ -408,7 +465,7 @@ function showToast(message) {
 }
 
 function setStatus(text, mode = "idle") {
-	connectionStatus.textContent = text;
+	connectionStatus.textContent = tr(text);
 	connectionStatus.dataset.state = mode;
 }
 
@@ -421,9 +478,46 @@ function setOutputStatus(text, mode = "idle") {
 	}
 	status.dataset.state = mode;
 	const value = status.querySelector(".output-status__value");
-	if (value) {
+	text = tr(text);
+	if (value && value.textContent !== text) {
 		value.textContent = text;
 	}
+}
+
+function refreshMeshcastPublisher() {
+	if (!meshcastPublisher) return;
+	var doc;
+	try {
+		if (!meshcastPublisher.closed) doc = meshcastPublisher.document;
+	} catch (error) {
+		// The publisher window navigated to another site.
+	}
+	if (!doc) {
+		meshcastPublisher = null;
+		meshcastMonitor.classList.add("hidden");
+		setOutputStatus("Meshcast publisher closed or unavailable");
+		return;
+	}
+	if (!doc.documentElement) return;
+	var status = doc.documentElement.dataset.meshcastPublish;
+	var label = status ? meshcastPublisher.getTranslation("meshcast-publish-" + status) : "Meshcast publisher";
+	var message = doc.querySelector("#meshcastPublishError p");
+	var text = message ? message.textContent : label;
+	if (status === "no-audio") text = meshcastPublisher.getTranslation("meshcast-publish-share-audio");
+	if (meshcastMonitor.dataset.message === text) return;
+	meshcastMonitor.dataset.message = text;
+	meshcastMonitor.classList.remove("hidden");
+	if (status === "connected") {
+		meshcastMonitor.dataset.state = "live";
+	} else if (status === "no-audio") {
+		meshcastMonitor.dataset.state = "warning";
+	} else if (status === "failed") {
+		meshcastMonitor.dataset.state = "error";
+	} else {
+		meshcastMonitor.dataset.state = "idle";
+	}
+	meshcastMonitor.querySelector("span").textContent = label;
+	setOutputStatus(status ? text : "Select the publisher tab and include tab audio", meshcastMonitor.dataset.state);
 }
 
 function currentExtraParams() {
@@ -473,6 +567,15 @@ async function buildInviteUrl() {
 		url.searchParams.set("password", state.password);
 	}
 	appendParams(url, extra);
+	if (audioInvite.checked) {
+		url.searchParams.set("miconly", "1");
+	} else {
+		url.searchParams.delete("miconly");
+	}
+	if (passwordPrompt.checked && state.password) {
+		url.searchParams.set("password", "");
+		url.searchParams.delete("p");
+	}
 	url.searchParams.delete("codirector");
 	url.searchParams.delete("directorpassword");
 	url.searchParams.delete("dirpass");
@@ -503,7 +606,12 @@ function buildSceneUrl(options = {}) {
 		url.searchParams.set("nopush", "");
 		url.searchParams.set("publish", "");
 		url.searchParams.set("quality", "1");
-		url.searchParams.set("whippush", options.whipEndpoint);
+		if (options.meshcast) {
+			// The publisher reads fragment parameters locally. Keep the key out of the page request.
+			url.hash = "whippush=" + encodeURIComponent(options.whipEndpoint);
+		} else {
+			url.searchParams.set("whippush", options.whipEndpoint);
+		}
 	}
 	if (state.password) {
 		url.searchParams.set("password", state.password);
@@ -580,6 +688,7 @@ function handleFrameMessage(event) {
 }
 
 async function refreshState() {
+	refreshMeshcastPublisher();
 	if (!state.iframeReady) {
 		return;
 	}
@@ -595,7 +704,7 @@ async function refreshState() {
 		const detailedState = await frameRequest({ getDetailedState: true }, "detailedState");
 		applyDetailedState(detailedState);
 		const liveCount = getLiveSourceCount();
-		setStatus(liveCount ? `${liveCount} source${liveCount === 1 ? "" : "s"}` : "Ready", "live");
+		setStatus(liveCount ? `${liveCount} ${tr(liveCount === 1 ? "source" : "sources")}` : "Ready", "live");
 	} catch (error) {
 		setStatus("Reconnecting", "idle");
 	} finally {
@@ -806,6 +915,7 @@ function updateSourceMeter(source, meter) {
 		status = "Waiting";
 	}
 	if (status) {
+		status = tr(status);
 		level = 0;
 		source.peak = 0;
 		source.peakUntil = 0;
@@ -990,11 +1100,11 @@ function renderSources() {
 		const empty = document.createElement("div");
 		empty.className = "source-empty";
 		const text = document.createElement("div");
-		text.textContent = "No guests connected";
+		text.textContent = tr("No guests connected");
 		const action = document.createElement("button");
 		action.type = "button";
 		action.className = "button button--secondary source-empty__action";
-		action.textContent = "Copy Invite";
+		action.textContent = tr("Copy Invite");
 		action.addEventListener("click", () => copyText(document.getElementById("invite-link").value, "Invite link"));
 		empty.append(text, action);
 		sourceList.append(empty);
@@ -1051,6 +1161,7 @@ function renderSources() {
 		meter.setAttribute("aria-valuemax", "100");
 		meter.title = "Relative incoming audio level; the marker holds the highest level for one second. This is not a dB or clipping measurement.";
 		meter.innerHTML = '<div class="source-card__meter-heading"><span>VU <small>relative level</small></span><span class="source-card__meter-value"></span></div><div class="source-card__meter"><span class="source-card__meter-fill"></span><span class="source-card__meter-peak" hidden></span></div><div class="source-card__meter-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>';
+		meter.querySelector("small").textContent = tr("relative level");
 		updateSourceMeter(source, meter);
 
 		const header = document.createElement("div");
@@ -1060,23 +1171,23 @@ function renderSources() {
 		name.textContent = source.label || source.streamID;
 		const slot = document.createElement("span");
 		slot.className = "source-card__slot";
-		slot.textContent = source.slot ? `Slot ${source.slot}` : "Manual";
+		slot.textContent = source.slot ? `${tr("Slot")} ${source.slot}` : tr("Manual");
 		header.append(name, slot);
 
 		const meta = document.createElement("div");
 		meta.className = "source-card__meta";
-		meta.textContent = isPlaceholder ? (source.sample ? "Sample test asset" : "Reserved guest slot") : `${source.streamID}${source.disconnected ? " / disconnected" : source.videoMuted ? " / video muted" : ""}`;
+		meta.textContent = isPlaceholder ? tr(source.sample ? "Sample test asset" : "Reserved guest slot") : `${source.streamID}${source.disconnected ? " / disconnected" : source.videoMuted ? " / video muted" : ""}`;
 
 		const sourceState = document.createElement("div");
 		sourceState.className = "source-card__state";
-		sourceState.textContent = source.disconnected ? (onStage ? "Disconnected on stage" : "Disconnected") : source.queued ? "Waiting for activation" : isPlaceholder ? (source.sample ? (onStage ? "Sample on stage" : "Drag test asset") : onStage ? "Reserved on stage" : "Waiting for guest") : onStage ? "On stage" : "Backstage";
+		sourceState.textContent = tr(source.disconnected ? (onStage ? "Disconnected on stage" : "Disconnected") : source.queued ? "Waiting for activation" : isPlaceholder ? (source.sample ? (onStage ? "Sample on stage" : "Drag test asset") : onStage ? "Reserved on stage" : "Waiting for guest") : onStage ? "On stage" : "Backstage");
 
 		const actions = document.createElement("div");
 		actions.className = "source-card__actions";
 		const stageButton = document.createElement("button");
 		stageButton.type = "button";
 		stageButton.className = "button button--secondary";
-		stageButton.textContent = source.disconnected && !onStage ? "Waiting to reconnect" : onStage ? "Remove from Scene" : "Add to Scene";
+		stageButton.textContent = tr(source.disconnected && !onStage ? "Waiting to reconnect" : onStage ? "Remove from Scene" : "Add to Scene");
 		stageButton.disabled = Boolean(source.disconnected && !onStage);
 		stageButton.addEventListener("click", () => {
 			if (onStage) {
@@ -1090,7 +1201,7 @@ function renderSources() {
 			const removeButton = document.createElement("button");
 			removeButton.type = "button";
 			removeButton.className = "button button--secondary";
-			removeButton.textContent = "Remove";
+			removeButton.textContent = tr("Remove");
 			removeButton.addEventListener("click", () => {
 				state.placeholders = state.placeholders.filter(item => item.streamID !== source.streamID);
 				state.scenes.forEach(scene => {
@@ -1104,7 +1215,7 @@ function renderSources() {
 			const activateButton = document.createElement("button");
 			activateButton.type = "button";
 			activateButton.className = "button button--primary";
-			activateButton.textContent = "Activate Guest";
+			activateButton.textContent = tr("Activate Guest");
 			activateButton.addEventListener("click", () => activateQueuedGuest(source.streamID));
 			actions.append(activateButton);
 		}
@@ -1112,7 +1223,7 @@ function renderSources() {
 			const spotlightButton = document.createElement("button");
 			spotlightButton.type = "button";
 			spotlightButton.className = "button button--secondary";
-			spotlightButton.textContent = "Spotlight";
+			spotlightButton.textContent = tr("Spotlight");
 			spotlightButton.addEventListener("click", () => spotlightSource(source.streamID));
 			actions.append(spotlightButton);
 		}
@@ -1120,21 +1231,21 @@ function renderSources() {
 			const micButton = document.createElement("button");
 			micButton.type = "button";
 			micButton.className = "button button--secondary";
-			micButton.textContent = source.muted ? "Unmute Mic" : "Mute Mic";
+			micButton.textContent = tr(source.muted ? "Unmute Mic" : "Mute Mic");
 			micButton.addEventListener("click", () => toggleSourceControl(source.streamID, "mic"));
 			actions.append(micButton);
 
 			const videoButton = document.createElement("button");
 			videoButton.type = "button";
 			videoButton.className = "button button--secondary";
-			videoButton.textContent = source.videoMuted ? "Camera On" : "Camera Off";
+			videoButton.textContent = tr(source.videoMuted ? "Camera On" : "Camera Off");
 			videoButton.addEventListener("click", () => toggleSourceControl(source.streamID, "video"));
 			actions.append(videoButton);
 
 			const devicesButton = document.createElement("button");
 			devicesButton.type = "button";
 			devicesButton.className = "button button--secondary";
-			devicesButton.textContent = source.devicesLoading ? "Loading Devices" : source.devicesLoaded ? "Refresh Devices" : "Devices";
+			devicesButton.textContent = tr(source.devicesLoading ? "Loading Devices" : source.devicesLoaded ? "Refresh Devices" : "Devices");
 			devicesButton.disabled = Boolean(source.devicesLoading);
 			devicesButton.addEventListener("click", () => loadSourceDevices(source.streamID));
 			actions.append(devicesButton);
@@ -1142,7 +1253,7 @@ function renderSources() {
 			const soloButton = document.createElement("button");
 			soloButton.type = "button";
 			soloButton.className = "button button--secondary";
-			soloButton.textContent = "Solo";
+			soloButton.textContent = tr("Solo");
 			soloButton.addEventListener("click", () => soloSource(source.streamID));
 			actions.append(soloButton);
 		}
@@ -1190,13 +1301,13 @@ function renderScenes() {
 		title.textContent = scene.name;
 		const meta = document.createElement("div");
 		meta.className = "scene-card__meta";
-		meta.textContent = scene.auto ? "Auto layout" : `${scene.layout.length} source${scene.layout.length === 1 ? "" : "s"}`;
+		meta.textContent = scene.auto ? tr("Auto layout") : `${scene.layout.length} ${tr(scene.layout.length === 1 ? "source" : "sources")}`;
 		text.append(title, meta);
 		button.append(thumb, text);
 		if (scene.id === state.lastAppliedSceneId) {
 			const badge = document.createElement("span");
 			badge.className = "scene-card__badge";
-			badge.textContent = "Applied";
+			badge.textContent = tr("Applied");
 			text.append(badge);
 		}
 		sceneList.append(button);
@@ -1209,16 +1320,17 @@ function renderLayout() {
 	stageOverlay.innerHTML = "";
 	stage.dataset.hasLayout = scene && (state.featuredChat || (scene.auto ? Array.from(state.sources.values()).some(source => !source.disconnected && !source.queued) : scene.layout.length > 0)) ? "true" : "false";
 	stage.dataset.layoutMode = scene && scene.auto ? "auto" : "custom";
+	document.querySelector('[data-preset="auto"]').setAttribute("aria-pressed", stage.dataset.layoutMode === "auto" ? "true" : "false");
 	if (!scene) {
 		stageEmpty.textContent = "No scene selected";
 	} else if (scene.auto) {
-		stageEmpty.textContent = "Auto layout uses connected guests";
+		stageEmpty.textContent = tr("Auto layout uses connected guests");
 	} else if (scene.layout.length) {
 		stageEmpty.textContent = "";
 	} else if (buildSourceList().length) {
-		stageEmpty.textContent = "Drag guests here or add a guest slot";
+		stageEmpty.textContent = tr("Drag guests here or add a guest slot");
 	} else {
-		stageEmpty.textContent = "Invite guests or add guest slots";
+		stageEmpty.textContent = tr("Invite guests or add guest slots");
 	}
 	stageBg.style.background = state.brand.background;
 	document.documentElement.style.setProperty("--stage-bg", state.brand.background);
@@ -1283,7 +1395,8 @@ function renderLayout() {
 }
 
 function renderLinks() {
-	document.getElementById("room-copy").textContent = state.room ? `Room: ${state.room}` : "";
+	document.getElementById("room-copy").textContent = state.room ? `${tr("Room")}: ${state.room}` : "";
+	passwordPrompt.parentElement.classList.toggle("hidden", !state.password || ["false", "0", "off"].includes(state.password));
 	buildInviteUrl().then(url => {
 		document.getElementById("invite-link").value = url;
 	});
@@ -1296,7 +1409,7 @@ function renderLinks() {
 	const passwordCard = document.getElementById("password-card");
 	const copyPassword = document.getElementById("copy-password");
 	if (passwordInput && passwordCard && copyPassword) {
-		passwordInput.value = state.password || "No password set";
+		passwordInput.value = state.password || tr("No password set");
 		passwordCard.dataset.empty = state.password ? "false" : "true";
 		copyPassword.disabled = !state.password;
 	}
@@ -1352,12 +1465,12 @@ function renderBoxInspector() {
 	const item = getSelectedLayoutItem();
 	if (!item) {
 		boxInspector.dataset.empty = "true";
-		boxInspectorTitle.textContent = "No source selected";
+		boxInspectorTitle.textContent = tr("No source selected");
 		return;
 	}
 	boxInspector.dataset.empty = "false";
 	boxInspectorTitle.textContent = sourceLabelForItem(item);
-	document.getElementById("box-fit-toggle").textContent = item.cover === false ? "Fill" : "Fit";
+	document.getElementById("box-fit-toggle").textContent = tr(item.cover === false ? "Fill" : "Fit");
 	document.getElementById("box-x").value = round(item.x);
 	document.getElementById("box-y").value = round(item.y);
 	document.getElementById("box-w").value = round(item.w);
@@ -1514,7 +1627,7 @@ function syncSceneActionButtons() {
 	const moveDownButton = document.getElementById("move-scene-down");
 	if (deleteButton) {
 		const pending = scene && state.pendingDeleteSceneId === scene.id;
-		deleteButton.textContent = pending ? "Confirm Delete" : "Delete";
+		deleteButton.textContent = tr(pending ? "Confirm Delete" : "Delete");
 		deleteButton.classList.toggle("button--danger", Boolean(pending));
 		deleteButton.classList.toggle("button--secondary", !pending);
 	}
@@ -2235,7 +2348,7 @@ function renderJoinSoundButton() {
 	if (!joinSoundButton) {
 		return;
 	}
-	joinSoundButton.textContent = state.joinSound ? "Sound On" : "Sound Off";
+	joinSoundButton.textContent = tr(state.joinSound ? "Sound On" : "Sound Off");
 	joinSoundButton.setAttribute("aria-pressed", state.joinSound ? "true" : "false");
 	joinSoundButton.title = state.joinSound ? "Disable guest join sound" : "Enable guest join sound";
 }
@@ -2383,6 +2496,7 @@ function openUrl(url, statusText = "Output window opened") {
 	if (!win) {
 		showToast("Popup blocked");
 	}
+	return win;
 }
 
 async function startStudio() {
@@ -2426,6 +2540,9 @@ function bindEvents() {
 		}
 	});
 	const directorReturn = document.getElementById("director-return");
+	audioInvite.checked = params.has("miconly");
+	audioInvite.addEventListener("change", renderLinks);
+	passwordPrompt.addEventListener("change", renderLinks);
 	const initialBroadcast = params.get("broadcast") || params.get("bc") || "";
 	directorReturn.checked = (params.has("broadcast") || params.has("bc")) && ["false", "0", "no", "off"].indexOf(initialBroadcast) === -1;
 	directorReturn.addEventListener("change", function () {
@@ -2461,8 +2578,13 @@ function bindEvents() {
 		const director = directorFrame.contentWindow;
 		if (typeof director.miniTranslate === "function") {
 			Promise.resolve(director.session && director.session.languageRequest).then(() => {
-				director.miniTranslate(directorButton);
-				director.miniTranslate(directorReturn.parentElement);
+				if (!director.translation || !director.translation.innerHTML) return;
+				studioText = director.translation.innerHTML;
+				document.documentElement.lang = frameDocument.documentElement.lang || "en";
+				director.miniTranslate(document.querySelector(".studio-workspace"));
+				const storage = document.getElementById("meshcast-storage-status");
+				storage.textContent = tr(storage.textContent);
+				renderAll();
 			});
 		}
 		setStatus("Connected", "live");
@@ -2627,11 +2749,27 @@ function bindEvents() {
 	});
 	document.getElementById("open-scene").addEventListener("click", () => openUrl(buildSceneUrl(), "Scene link opened"));
 	document.getElementById("record-scene").addEventListener("click", () => openUrl(buildSceneUrl({ record: true }), "Recorder opened"));
-	document.getElementById("open-meshcast").addEventListener("click", () => openUrl("https://app.meshcast.io/dashboard", "Meshcast opened"));
+	document.getElementById("open-meshcast").addEventListener("click", function () {
+		window.open("https://app.meshcast.io/dashboard#stream-links", "_blank", "noopener,noreferrer");
+	});
+	if (window.RTCRtpSender && RTCRtpSender.getCapabilities) {
+		try {
+			var video = RTCRtpSender.getCapabilities("video");
+			if (video && video.codecs.length && !video.codecs.some(codec => codec.mimeType.toLowerCase() === "video/h264")) {
+				document.getElementById("meshcast-codec-warning").classList.remove("hidden");
+			}
+		} catch (error) {
+			// Capabilities are optional. The publisher still negotiates the codec.
+		}
+	}
+	meshcastMonitor.addEventListener("click", function () {
+		refreshMeshcastPublisher();
+		if (meshcastPublisher) meshcastPublisher.focus();
+	});
 	document.getElementById("remember-meshcast").addEventListener("change", saveMeshcastEndpoint);
 	document.getElementById("meshcast-endpoint").addEventListener("change", saveMeshcastEndpoint);
 	document.getElementById("meshcast-endpoint").addEventListener("input", function () {
-		document.getElementById("meshcast-storage-status").textContent = "URL edited. Leave this field or select Go Live to apply your remember setting.";
+		document.getElementById("meshcast-storage-status").textContent = tr("Keep this publishing URL private.");
 	});
 	document.getElementById("forget-meshcast").addEventListener("click", function () {
 		try {
@@ -2642,7 +2780,7 @@ function bindEvents() {
 		}
 		document.getElementById("meshcast-endpoint").value = "";
 		document.getElementById("remember-meshcast").checked = false;
-		document.getElementById("meshcast-storage-status").textContent = "WHIP URL forgotten. An already open publisher is unaffected.";
+		document.getElementById("meshcast-storage-status").textContent = tr("WHIP URL forgotten. An already open publisher is unaffected.");
 	});
 	document.getElementById("publish-meshcast").addEventListener("click", function () {
 		var endpoint = readMeshcastEndpoint();
@@ -2651,14 +2789,19 @@ function bindEvents() {
 			return;
 		}
 		saveMeshcastEndpoint();
-		var url = new URL(buildSceneUrl({ whipEndpoint: endpoint }));
+		var url = new URL(buildSceneUrl({ whipEndpoint: endpoint, meshcast: true }));
 		// Meshcast RTMP destinations need H.264; keep custom WHIP codec choices unchanged.
 		["mccodec", "meshcastcodec", "mcscreensharecodec", "mcsscodec"].forEach(function (key) {
 			url.searchParams.delete(key);
 		});
 		url.searchParams.set("whipoutcodec", "h264");
 		url.searchParams.set("whipoutscreensharecodec", "h264");
-		openUrl(url.href, "Meshcast publisher opened; check capture and destination status");
+		var publisher = openUrl(url.href, "Meshcast publisher opened");
+		if (publisher) {
+			meshcastPublisher = publisher;
+			delete meshcastMonitor.dataset.message;
+			refreshMeshcastPublisher();
+		}
 	});
 	document.getElementById("publish-whip").addEventListener("click", () => {
 		const endpoint = document.getElementById("whip-endpoint").value.trim();
@@ -2691,7 +2834,7 @@ initChat(function (text) {
 	state.featuredChat = text;
 	renderLayout();
 	applySceneToFrame();
-});
+}, tr);
 
 if (state.room) {
 	roomNameInput.value = state.room;
@@ -2699,4 +2842,5 @@ if (state.room) {
 	startStudio();
 } else {
 	roomNameInput.value = "";
+	translateRoomGate();
 }

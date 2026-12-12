@@ -22,7 +22,7 @@ function element(id) {
 }
 
 function status(text) {
-	element("status").textContent = text;
+	element("status").textContent = chat.tr(text);
 }
 
 function readConnection() {
@@ -301,7 +301,7 @@ function receive(data, depth = 0) {
 		const show = document.createElement("button");
 		show.type = "button";
 		show.className = "button button--secondary button--compact";
-		show.textContent = "Show on stream";
+		show.textContent = chat.tr("Show on stream");
 		show.onclick = function () { feature(message); };
 		row.append(show);
 	}
@@ -328,7 +328,7 @@ function updateEmpty() {
 	if (!chat.messages.some(message => !message.row.hidden)) {
 		const empty = document.createElement("p");
 		empty.className = "chat-empty";
-		empty.textContent = chat.messages.length ? "No messages from this platform." : "Waiting for messages. Keep your SSN source running.";
+		empty.textContent = chat.tr(chat.messages.length ? "No messages from this platform." : "Waiting for messages. Keep your SSN source running.");
 		list.append(empty);
 	}
 }
@@ -338,7 +338,7 @@ function feature(message) {
 	chat.featured = message;
 	if (message) message.row.classList.add("chat-message--featured");
 	element("hide").disabled = !message;
-	element("featured-label").textContent = message ? "On stream: " + message.name : "No chat on stream";
+	element("featured-label").textContent = message ? chat.tr("On stream") + ": " + message.name : chat.tr("No chat on stream");
 	chat.onFeature(message ? overlayText(message.name, 80) + " · " + overlayText(message.platform, 40) + "\n" + overlayText(message.text, 360) : "");
 }
 
@@ -353,12 +353,14 @@ function clearMessages() {
 	feature(null);
 	chat.messages = [];
 	element("messages").textContent = "";
-	element("filter").innerHTML = '<option value="">All platforms</option>';
+	element("filter").length = 1;
+	element("filter").selectedIndex = 0;
 	updateEmpty();
 }
 
-export function initChat(onFeature) {
+export function initChat(onFeature, translate) {
 	chat.onFeature = onFeature;
+	chat.tr = translate;
 	element("connect-form").addEventListener("submit", connect);
 	element("disconnect").addEventListener("click", disconnect);
 	element("clear").addEventListener("click", clearMessages);
@@ -366,7 +368,7 @@ export function initChat(onFeature) {
 	element("pause").addEventListener("click", function () {
 		chat.paused = !chat.paused;
 		element("pause").setAttribute("aria-pressed", String(chat.paused));
-		element("pause").textContent = chat.paused ? "Resume scrolling" : "Pause scrolling";
+		element("pause").textContent = chat.tr(chat.paused ? "Resume scrolling" : "Pause scrolling");
 		if (!chat.paused) element("messages").scrollTop = element("messages").scrollHeight;
 	});
 	element("filter").addEventListener("change", function () {
