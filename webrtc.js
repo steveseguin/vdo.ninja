@@ -7956,7 +7956,7 @@ WebRTC.Media = (function () {
 						if (!session.director || session.directorState === false) {
 							return;
 						}
-						var joinRequestUUID = msg.UUID;
+						var joinRequestUUID = (msg.UUID + "").replace(/[\W]+/g, "_");
 						if (!joinRequestUUID) {
 							return;
 						}
