@@ -595,6 +595,7 @@ async function main() {
 
 	if (urlParams.has("previewmode")) {
 		session.switchMode = true;
+		getById("togglePreviewMode")?.setAttribute("aria-pressed", "true");
 	}
 	try {
 		if (sessionStorage.getItem("deleteWhipOnLoad")) {
@@ -10129,6 +10130,7 @@ async function main() {
 
 		if ("previewMode" in e.data) {
 			switchModes(e.data.previewMode);
+			getById("togglePreviewMode")?.setAttribute("aria-pressed", String(!!session.switchMode));
 		} else if ("layout" in e.data) {
 			warnlog("changing layout request via IFRAME API");
 			if (e.data.obsCommand) {
