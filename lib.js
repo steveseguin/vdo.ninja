@@ -85,6 +85,24 @@ var miscTranslations = {
 	"audio-gate-reduction": "Gain reduction",
 	"audio-gate-unavailable": "Gate readings unavailable",
 	"audio-compressor": "Compressor:",
+	"audio-compressor-short": "Compressor",
+	"audio-reset": "Reset",
+	"audio-eq-reset": "Reset equalizer",
+	"audio-slider-reset": "Double-click to reset",
+	"audio-eq-flat": "Flat",
+	"audio-band-low": "Low",
+	"audio-band-mid": "Mid",
+	"audio-band-high": "High",
+	"audio-short-threshold": "Threshold",
+	"audio-short-ratio": "Ratio",
+	"audio-short-attack": "Attack",
+	"audio-short-release": "Release",
+	"audio-short-knee": "Knee",
+	"audio-short-gain": "Makeup",
+	"audio-plot-in": "In (dB)",
+	"audio-plot-out": "Out",
+	"audio-master-gain": "Master Gain",
+	"audio-mic-delay": "Mic Delay",
 	"audio-compressor-off": "Off",
 	"audio-compressor-on": "On",
 	"audio-compressor-limiter": "Limiter",
@@ -30057,7 +30075,7 @@ function getAudioGateMeter() {
 	return false;
 }
 
-function getCompressorSettings(mode = session.compressor) {
+function getCompressorSettings(mode = session.compressor, defaultsOnly = false) {
 	var settings = { threshold: -40, knee: 10, ratio: 4, attack: 0.002, release: 0.1, gain: 0 };
 	if (mode === 2) {
 		settings.threshold = -5;
@@ -30065,6 +30083,7 @@ function getCompressorSettings(mode = session.compressor) {
 		settings.ratio = 20;
 		settings.attack = 0.001;
 	}
+	if (defaultsOnly) return settings;
 	var saved = session.compressorSettings[mode];
 	if (saved) {
 		for (var key in settings) {
@@ -32351,6 +32370,14 @@ var fixScrollReset = null;
 var fixScrollResetValue = null;
 
 function requestAudioSettings(ele) {
+	var toolbar = document.getElementById("subControlButtons");
+	if (toolbar && window.ResizeObserver && !toolbar.audioResizeObserver) {
+		toolbar.audioResizeObserver = new ResizeObserver(function () {
+			var height = toolbar.getBoundingClientRect().height;
+			getById("directorlayout").style.setProperty("--audio-toolbar", height + 14 + "px");
+		});
+		toolbar.audioResizeObserver.observe(toolbar);
+	}
 	var UUID = ele.dataset.UUID;
 
 	try {
@@ -51406,6 +51433,232 @@ function clearAutoPiPPrompt() {
 	session.autoPiPPromptVideo = false;
 }
 
+function updateAudioSlider(input) {
+	var position = 100 * (input.value - input.min) / (input.max - input.min);
+	var start = input.min < 0 && input.max > 0 ? 50 : 0;
+	input.style.setProperty("--from", Math.min(start, position) + "%");
+	input.style.setProperty("--to", Math.max(start, position) + "%");
+}
+
+function appendAudioSlider(container, label, input, number, unit, resetValue) {
+	var row = document.createElement("span");
+	row.className = "audio-slider";
+	var track = document.createElement("span");
+	track.className = "audio-track";
+	if (input.min < 0 && input.max > 0) track.classList.add("audio-center");
+	track.appendChild(input);
+	var value = document.createElement("span");
+	value.className = "audio-value";
+	var suffix = document.createElement("span");
+	suffix.textContent = unit;
+	value.append(number, suffix);
+	if (!label.id) label.id = input.id + "_label";
+	number.setAttribute("aria-labelledby", label.id);
+	number.title = label.title || label.textContent + " (" + unit + ")";
+	if (resetValue !== undefined) {
+		input.title = getTranslation("audio-slider-reset");
+		input.ondblclick = function () {
+			input.value = resetValue;
+			input.dispatchEvent(new Event("change", { bubbles: true }));
+		};
+	}
+	input.addEventListener("input", function () { updateAudioSlider(input); });
+	row.addEventListener("change", function () { updateAudioSlider(input); });
+	updateAudioSlider(input);
+	row.append(label, track, value);
+	container.appendChild(row);
+}
+
+function appendAudioSection(container, data, UUID, processor, fields, reset, select) {
+	var suffix = UUID || "local";
+	var eq = processor === "eq";
+	var section = document.createElement("section");
+	section.className = "audio-processor";
+	var heading = document.createElement("span");
+	heading.className = "audio-heading";
+	var fold = document.createElement("button");
+	fold.type = "button";
+	fold.className = "audio-fold";
+	fold.innerHTML = '<i class="chevron" aria-hidden="true"></i><span></span>';
+	miniTranslate(fold.lastChild, eq ? "audio-eq-panel" : "audio-compressor-short");
+	var summary = document.createElement("span");
+	summary.className = "audio-summary";
+	if (eq) {
+		summary.title = ["low", "mid", "high"].map(function (key) { return getTranslation("audio-eq-" + key); }).join(" / ");
+		fold.appendChild(summary);
+	}
+	reset.type = "button";
+	reset.className = "audio-reset";
+	miniTranslate(reset, "audio-reset");
+	reset.title = getTranslation(eq ? "audio-eq-reset" : "audio-compressor-reset");
+	reset.disabled = fields.disabled;
+	heading.append(fold, reset);
+	if (select) {
+		select.setAttribute("aria-label", getTranslation("audio-compressor-panel"));
+		select.title = getTranslation("audio-compressor-scope");
+		heading.appendChild(select);
+	}
+	fields.id = "audio-" + processor + "-" + suffix;
+	fold.setAttribute("aria-controls", fields.id);
+	var graph = document.createElement("button");
+	graph.type = "button";
+	graph.className = "audio-plot";
+	graph.id = (eq ? "audioProcessingExpand_eq_" : "audioCompressorExpand_") + suffix;
+	graph.title = getTranslation("audio-" + processor + "-settings");
+	graph.setAttribute("aria-label", graph.title);
+	graph.setAttribute("aria-haspopup", "dialog");
+	graph.onclick = function () { openAudioProcessing(UUID, data, processor); };
+	var canvas = document.createElement("canvas");
+	graph.appendChild(canvas);
+	section.append(heading, fields, graph);
+	container.appendChild(section);
+
+	var inputs = fields.querySelectorAll("input[type=range]");
+	var filters = null;
+	function refresh() {
+		var values = {};
+		var gains = [];
+		for (var i = 0; i < inputs.length; i++) {
+			var input = inputs[i];
+			var value = Number(input.value);
+			values[input.dataset.audioKey] = value;
+			if (eq) gains.push((value > 0 ? "+" : "") + value);
+		}
+		if (eq) summary.textContent = values.low || values.mid || values.high ? gains.join(" / ") + " dB" : getTranslation("audio-eq-flat");
+		if (graph.hidden || !canvas.clientWidth) return;
+		if (eq && !filters) {
+			filters = createAudioEqualizerFilters(data.equalizerSampleRate);
+			if (!filters) {
+				graph.textContent = graph.title;
+				return;
+			}
+		}
+		drawAudioResponse(canvas, values, filters, !select || select.value !== "false");
+	}
+	function expand(open) {
+		fields.hidden = graph.hidden = reset.hidden = !open;
+		summary.hidden = open;
+		fold.firstChild.className = "chevron " + (open ? "bottom" : "right");
+		fold.setAttribute("aria-expanded", String(open));
+		refresh();
+	}
+	fold.onclick = function () {
+		var open = fields.hidden;
+		// Settings refreshes replace the rows but keep the microphone's container.
+		container.dataset[processor + "Open"] = String(open);
+		expand(open);
+		if (open) section.scrollIntoView({ block: "nearest" });
+	};
+	fields.oninput = fields.onchange = refresh;
+	expand(container.dataset[processor + "Open"] === "true");
+	if (window.ResizeObserver) new ResizeObserver(refresh).observe(canvas);
+}
+
+function appendInlineEqualizer(container, data, UUID, track) {
+	if (!UUID && session.roomid !== false && session.roomid !== "" && session.director !== true && session.forceMediaSettings == false) return;
+	var fields = document.createElement("fieldset");
+	var suffix = UUID ? "_" + UUID : "";
+	var reset = document.createElement("button");
+	var resetting = false;
+	["low", "mid", "high"].forEach(function (key) {
+		var name = capitalizeFirstLetter(key) + "_EQ";
+		if (UUID && key !== "low") name = key + "EQ";
+		var label = document.createElement("label");
+		label.htmlFor = "constraints_" + name + suffix;
+		label.title = getTranslation("audio-eq-" + key);
+		miniTranslate(label, "audio-band-" + key);
+		var input = document.createElement("input");
+		input.type = "range";
+		input.id = label.htmlFor;
+		input.name = "constraints_" + name;
+		input.min = -50;
+		input.max = 50;
+		input.value = data[key + "EQ"] || 0;
+		input.dataset.audioKey = key;
+		var number = document.createElement("input");
+		number.type = "number";
+		number.id = "label_" + name + suffix;
+		number.className = "manualInput";
+		number.value = input.value;
+		input.dataset.keyname = number.dataset.keyname = name;
+		if (UUID) {
+			input.dataset.UUID = number.dataset.UUID = UUID;
+			input.dataset.track = number.dataset.track = 0;
+		} else {
+			input.dataset.deviceid = track.id;
+		}
+		function apply(value, commit) {
+			data[key + "EQ"] = Number(value);
+			if (UUID) {
+				if (commit || Date.now() - remoteSliderTimeout > 100) {
+					remoteSliderTimeout = Date.now();
+					requestChangeEQ(key, parseInt(value), UUID);
+				}
+			} else {
+				if (key === "low") changeLowEQ(value, track.id);
+				else if (key === "mid") changeMidEQ(value, track.id);
+				else changeHighEQ(value, track.id);
+				if (commit) {
+					pokeIframeAPI("mic-constraint-changed", { name: name, value: value });
+					if (!resetting) sendAudioProcessingSettingsToDirectors();
+				}
+			}
+		}
+		input.oninput = function () {
+			number.value = input.value;
+			apply(input.value, false);
+		};
+		input.onchange = function () {
+			number.value = input.value;
+			apply(input.value, true);
+		};
+		number.onchange = function () {
+			if (number.value === "") {
+				number.value = input.value;
+				return;
+			}
+			input.value = number.value;
+			apply(number.value, true);
+		};
+		appendAudioSlider(fields, label, input, number, "dB", 0);
+	});
+	reset.onclick = function () {
+		resetting = true;
+		fields.querySelectorAll("input[type=range]").forEach(function (input) {
+			input.value = 0;
+			input.dispatchEvent(new Event("change", { bubbles: true }));
+		});
+		resetting = false;
+		if (!UUID) sendAudioProcessingSettingsToDirectors();
+	};
+	appendAudioSection(container, data, UUID, "eq", fields, reset);
+}
+
+// Reflect a director's edit without sending another change back or replacing a slider mid-drag.
+function updateLocalAudioControl(key, value) {
+	var gate = key === "gating";
+	if (gate) {
+		var select = document.getElementById("constraints_noiseGating_0");
+		if (select) select.dataset.chosen = select.value = String(!!session.noisegate);
+	} else {
+		if (key !== "low" && key !== "mid" && key !== "high") return;
+		var name = capitalizeFirstLetter(key) + "_EQ";
+		var input = document.getElementById("constraints_" + name);
+		if (input) {
+			input.value = value;
+			getById("label_" + name).value = input.value;
+			updateAudioSlider(input);
+			var fields = input.closest("fieldset");
+			if (fields && fields.oninput) fields.oninput();
+		}
+	}
+	var modal = document.getElementById("audioCompressorModal");
+	if (modal && modal.dataset.UUID === "local" && modal.dataset.processor === (gate ? "gate" : "eq")) {
+		var settings = listAudioSettingsPrep();
+		if (settings && settings.length) modal.update(settings[0]);
+	}
+}
+
 function appendAudioCompressorControls(container, data, UUID) {
 	if (!UUID && session.roomid !== false && session.roomid !== "" && session.director !== true && session.forceMediaSettings == false) return;
 	var suffix = UUID || "local";
@@ -51440,41 +51693,29 @@ function appendAudioCompressorControls(container, data, UUID) {
 			listAudioSettings();
 		}
 	};
-	row.appendChild(label);
-	row.appendChild(select);
-	container.appendChild(row);
-	if (!expanded) {
-		// Compact rows keep the mode menu; the gear opens the full settings panel.
-		var gear = document.createElement("button");
-		gear.type = "button";
-		gear.id = "audioCompressorExpand_" + suffix;
-		gear.className = "audio-compressor-open";
-		gear.title = getTranslation("audio-compressor-settings");
-		gear.setAttribute("aria-label", gear.title);
-		gear.setAttribute("aria-haspopup", "dialog");
-		gear.innerHTML = '<i class="las la-cog" aria-hidden="true"></i>';
-		gear.onclick = function () { openAudioProcessing(UUID, data); };
-		row.appendChild(gear);
-		var modal = document.getElementById("audioCompressorModal");
-		if (modal && modal.dataset.UUID === suffix && modal.dataset.processor === "compressor") modal.update(data);
-		return;
-	}
-
-	var settings = document.createElement("div");
-	settings.className = "audio-compressor-settings";
-	var note = document.createElement("p");
-	miniTranslate(note, "audio-compressor-scope");
-	settings.appendChild(note);
 	var fields = document.createElement("fieldset");
 	fields.disabled = data.compressor !== 1 && data.compressor !== 2;
-	settings.appendChild(fields);
+	if (expanded) {
+		row.append(label, select);
+		container.appendChild(row);
+		var settings = document.createElement("div");
+		settings.className = "audio-compressor-settings";
+		var note = document.createElement("p");
+		miniTranslate(note, "audio-compressor-scope");
+		settings.append(note, fields);
+		container.appendChild(settings);
+	} else {
+		var modal = document.getElementById("audioCompressorModal");
+		if (modal && modal.dataset.UUID === suffix && modal.dataset.processor === "compressor") modal.update(data);
+		var defaults = getCompressorSettings(data.compressor, true);
+	}
 	var controls = [
-		["threshold", "audio-compressor-threshold", -100, 0, 1, 1],
-		["ratio", "audio-compressor-ratio", 1, 20, 0.1, 1],
-		["attack", "audio-compressor-attack", 0, 1000, 1, 1000],
-		["release", "audio-compressor-release", 0, 1000, 1, 1000],
-		["knee", "audio-compressor-knee", 0, 40, 1, 1],
-		["gain", "audio-compressor-gain", -24, 24, 0.1, 1]
+		["threshold", "audio-compressor-threshold", -100, 0, 1, 1, "dB"],
+		["ratio", "audio-compressor-ratio", 1, 20, 0.1, 1, ":1"],
+		["attack", "audio-compressor-attack", 0, 1000, 1, 1000, "ms"],
+		["release", "audio-compressor-release", 0, 1000, 1, 1000, "ms"],
+		["knee", "audio-compressor-knee", 0, 40, 1, 1, "dB"],
+		["gain", "audio-compressor-gain", -24, 24, 0.1, 1, "dB"]
 	];
 	controls.forEach(function (control) {
 		var key = control[0];
@@ -51483,9 +51724,11 @@ function appendAudioCompressorControls(container, data, UUID) {
 		var label = document.createElement("label");
 		label.htmlFor = "audioCompressor_" + key + "_" + suffix;
 		label.id = label.htmlFor + "_label";
-		miniTranslate(label, control[1]);
+		miniTranslate(label, expanded ? control[1] : "audio-short-" + key);
+		if (!expanded) label.title = getTranslation(control[1]);
 		var input = document.createElement("input");
 		input.type = "range";
+		input.dataset.audioKey = key;
 		input.id = label.htmlFor;
 		input.min = control[2];
 		input.max = control[3];
@@ -51515,6 +51758,7 @@ function appendAudioCompressorControls(container, data, UUID) {
 				if (changeCompressor(key, Number(input.value) / control[5])) {
 					sendAudioProcessingSettingsToDirectors();
 				}
+				if (expanded) listAudioSettings();
 				pokeIframeAPI("mic-constraint-changed", { name: "compressor-" + key, value: Number(input.value) / control[5] });
 			}
 		};
@@ -51526,6 +51770,10 @@ function appendAudioCompressorControls(container, data, UUID) {
 			input.value = Math.max(control[2], Math.min(control[3], Number(number.value)));
 			input.onchange();
 		};
+		if (!expanded) {
+			appendAudioSlider(fields, label, input, number, control[6], defaults[key] * control[5]);
+			return;
+		}
 		row.appendChild(label);
 		row.appendChild(number);
 		var group = document.createElement("div");
@@ -51548,33 +51796,22 @@ function appendAudioCompressorControls(container, data, UUID) {
 			listAudioSettings();
 		}
 	};
-	fields.appendChild(reset);
-	container.appendChild(settings);
+	if (expanded) fields.appendChild(reset);
+	else appendAudioSection(container, data, UUID, "compressor", fields, reset, select);
 }
 
-function appendAudioProcessingButton(container, data, UUID, processor) {
+function appendAudioGateButton(container, data, UUID) {
+	container.className = "audio-gate";
 	if (!UUID && session.roomid !== false && session.roomid !== "" && session.director !== true && session.forceMediaSettings == false) return;
-	var gear = document.createElement("button");
-	gear.type = "button";
-	gear.id = "audioProcessingExpand_" + processor + "_" + (UUID || "local");
-	gear.className = "audio-compressor-open";
-	gear.title = getTranslation("audio-" + processor + "-settings");
-	gear.setAttribute("aria-label", gear.title);
-	gear.setAttribute("aria-haspopup", "dialog");
-	gear.innerHTML = '<i class="las la-cog" aria-hidden="true"></i>';
-	gear.onclick = function () { openAudioProcessing(UUID, data, processor); };
-	if (processor === "eq") {
-		var row = document.createElement("div");
-		row.className = "settings-select-row audio-compressor-mode";
-		var label = document.createElement("label");
-		label.htmlFor = gear.id;
-		miniTranslate(label, "audio-eq-panel");
-		row.appendChild(label);
-		row.appendChild(gear);
-		container.appendChild(row);
-	} else {
-		container.appendChild(gear);
-	}
+	var button = document.createElement("button");
+	button.type = "button";
+	button.id = "audioProcessingExpand_gate_" + (UUID || "local");
+	button.title = getTranslation("audio-gate-settings");
+	button.setAttribute("aria-label", button.title);
+	button.setAttribute("aria-haspopup", "dialog");
+	button.innerHTML = '<i class="las la-chart-line" aria-hidden="true"></i>';
+	button.onclick = function () { openAudioProcessing(UUID, data, "gate"); };
+	container.insertBefore(button, container.querySelector("select"));
 }
 
 function appendAudioEqualizerControls(container, data, UUID) {
@@ -51612,7 +51849,7 @@ function appendAudioEqualizerControls(container, data, UUID) {
 				var inline = document.getElementById("constraints_" + capitalizeFirstLetter(key) + "_EQ");
 				if (inline) {
 					inline.value = input.value;
-					inline.oninput({ target: inline });
+					inline.dispatchEvent(new Event("input", { bubbles: true }));
 				}
 			}
 		};
@@ -51630,7 +51867,7 @@ function appendAudioEqualizerControls(container, data, UUID) {
 				var inline = document.getElementById("constraints_" + capitalizeFirstLetter(key) + "_EQ");
 				if (inline) {
 					inline.value = input.value;
-					inline.onchange({ target: inline });
+					inline.dispatchEvent(new Event("change", { bubbles: true }));
 				}
 			}
 		};
@@ -51650,6 +51887,123 @@ function appendAudioEqualizerControls(container, data, UUID) {
 	});
 	settings.appendChild(fields);
 	container.appendChild(settings);
+}
+
+function createAudioEqualizerFilters(rate) {
+	var OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+	if (!OfflineContext) return null;
+	try {
+		var context = new OfflineContext(1, 1, rate || 48000);
+		var filters = { audioContext: context };
+		applyEqualizer(context.createGain(), filters);
+		return [filters.lowEQ, filters.midEQ, filters.highEQ];
+	} catch (error) { return null; }
+}
+
+function getAudioEqualizerResponse(filters, settings, maxFrequency) {
+	var keys = ["low", "mid", "high"];
+	var frequencies = new Float32Array(256);
+	var magnitude = new Float32Array(256);
+	var phase = new Float32Array(256);
+	var response = new Float32Array(256);
+	for (var i = 0; i < frequencies.length; i++) frequencies[i] = 20 * Math.pow(maxFrequency / 20, i / (frequencies.length - 1));
+	for (var band = 0; band < keys.length; band++) {
+		filters[band].gain.value = settings[keys[band]];
+		filters[band].getFrequencyResponse(frequencies, magnitude, phase);
+		for (var i = 0; i < frequencies.length; i++) response[i] += 20 * Math.log10(magnitude[i]);
+	}
+	return response;
+}
+
+// The inline plots are static until a control or the available space changes.
+function drawAudioResponse(canvas, settings, filters, enabled) {
+	var graph = prepareAudioCompressorGraph(canvas, canvas.clientHeight);
+	var ctx = graph.context;
+	var left = filters ? 32 : 44;
+	var right = graph.width - 15;
+	var bottom = graph.height - 20;
+	var width = right - left;
+	var min = -60, max = 0;
+	var ticks = [];
+	if (filters) {
+		var frequency = Math.min(20000, filters[0].context.sampleRate / 2);
+		var response = getAudioEqualizerResponse(filters, settings, frequency);
+		max = 12;
+		for (var i = 0; i < response.length; i++) {
+			if (Math.abs(response[i]) > max) max = Math.ceil(Math.abs(response[i]) / 12) * 12;
+		}
+		min = -max;
+		[100, 1000, 10000].forEach(function (hz) {
+			if (hz <= frequency) ticks.push([Math.log(hz / 20) / Math.log(frequency / 20), hz < 1000 ? hz + " Hz" : hz / 1000 + " kHz"]);
+		});
+	} else {
+		var curve = getAudioCompressorCurve(settings);
+		if (enabled) {
+			min = Math.min(-60, Math.floor(settings.threshold / 20) * 20);
+			max = Math.max(0, Math.ceil(audioCompressorOutput(curve, 0) / 12) * 12);
+		}
+		var response = new Float32Array(256);
+		for (var i = 0; i < response.length; i++) {
+			var db = min * (1 - i / (response.length - 1));
+			response[i] = enabled ? audioCompressorOutput(curve, db) : db;
+		}
+		var step = Math.round(min / 30) * 10;
+		ticks = [[0, min], [step / min, width >= 195 ? min - step : ""], [1 - step / min, width >= 195 ? step : ""], [1, 0]];
+	}
+	function y(value) { return bottom - (bottom - 10) * (value - min) / (max - min); }
+	function line(x1, y1, x2, y2, opacity) {
+		ctx.globalAlpha = opacity;
+		ctx.beginPath();
+		ctx.moveTo(x1, y1);
+		ctx.lineTo(x2, y2);
+		ctx.stroke();
+		ctx.globalAlpha = 1;
+	}
+	ctx.textBaseline = "middle";
+	ctx.textAlign = "right";
+	var labels = filters ? [max, 0, min] : [max, min / 2, min];
+	if (!filters && max && y(0) >= 22) labels.push(0);
+	labels.forEach(function (value) {
+		line(left, y(value), right, y(value), value === 0 ? 0.42 : 0.15);
+		ctx.fillText((value > 0 ? "+" : "") + value, left - 5, y(value));
+	});
+	ctx.textAlign = "center";
+	ticks.forEach(function (tick) {
+		var x = left + tick[0] * width;
+		line(x, 10, x, bottom, 0.15);
+		ctx.fillText(tick[1], x, bottom + 10);
+	});
+	if (!filters) {
+		ctx.save();
+		ctx.setLineDash([3, 3]);
+		line(left, bottom, right, y(0), 0.42);
+		ctx.fillText(getTranslation("audio-plot-in"), left + width / 2, bottom + 10);
+		ctx.translate(8, (bottom + 10) / 2);
+		ctx.rotate(-Math.PI / 2);
+		ctx.fillText(getTranslation("audio-plot-out"), 0, 0);
+		ctx.restore();
+	}
+	ctx.save();
+	ctx.beginPath();
+	ctx.rect(left - 1, 9, width + 2, bottom - 8);
+	ctx.clip();
+	ctx.strokeStyle = graph.accent;
+	ctx.lineWidth = 2;
+	ctx.beginPath();
+	ctx.moveTo(left, y(response[0]));
+	for (var i = 1; i < response.length; i++) ctx.lineTo(left + width * i / (response.length - 1), y(response[i]));
+	ctx.stroke();
+	if (!filters && enabled) {
+		var x = left + (1 - settings.threshold / min) * width;
+		var point = y(audioCompressorOutput(curve, settings.threshold));
+		ctx.lineWidth = 1;
+		line(x, point, x, bottom, 0.45);
+		ctx.fillStyle = graph.accent;
+		ctx.beginPath();
+		ctx.arc(x, point, 3, 0, Math.PI * 2);
+		ctx.fill();
+	}
+	ctx.restore();
 }
 
 function drawAudioEqualizerCurve(canvas, filters, settings, active) {
@@ -51683,24 +52037,15 @@ function drawAudioEqualizerCurve(canvas, filters, settings, active) {
 	var keys = ["low", "mid", "high"];
 	var handles = {};
 	if (filters) {
-		var frequencies = new Float32Array(256);
-		var magnitude = new Float32Array(256);
-		var phase = new Float32Array(256);
-		var response = new Float32Array(256);
-		for (var i = 0; i < frequencies.length; i++) frequencies[i] = 20 * Math.pow(maxFrequency / 20, i / (frequencies.length - 1));
-		for (var band = 0; band < keys.length; band++) {
-			filters[band].gain.value = settings[keys[band]];
-			filters[band].getFrequencyResponse(frequencies, magnitude, phase);
-			for (var i = 0; i < frequencies.length; i++) response[i] += 20 * Math.log10(magnitude[i]);
-		}
+		var response = getAudioEqualizerResponse(filters, settings, maxFrequency);
 		ctx.save();
 		ctx.beginPath(); ctx.rect(left, top, width, height); ctx.clip();
 		ctx.strokeStyle = graph.accent;
 		ctx.lineWidth = 2;
 		ctx.beginPath();
-		for (var i = 0; i < frequencies.length; i++) {
-			if (i === 0) ctx.moveTo(frequencyX(frequencies[i]), gainY(response[i]));
-			else ctx.lineTo(frequencyX(frequencies[i]), gainY(response[i]));
+		for (var i = 0; i < response.length; i++) {
+			if (i === 0) ctx.moveTo(left, gainY(response[i]));
+			else ctx.lineTo(left + width * i / (response.length - 1), gainY(response[i]));
 		}
 		ctx.stroke();
 		ctx.restore();
@@ -51864,7 +52209,6 @@ function openAudioProcessing(UUID, data, processor = "compressor") {
 	var dragStart = null;
 	var changed = {};
 	var pendingSettings = {};
-	var eqContext = null;
 	var eqFilters = null;
 	var gateMeter = false;
 	var gateReceived = 0;
@@ -51908,7 +52252,6 @@ function openAudioProcessing(UUID, data, processor = "compressor") {
 		cancelAnimationFrame(frame);
 		disconnectMeter();
 		eqFilters = null;
-		eqContext = null;
 		modal.remove();
 		backdrop.remove();
 		// Audio-setting updates may have replaced the original gear button.
@@ -51937,7 +52280,6 @@ function openAudioProcessing(UUID, data, processor = "compressor") {
 		var modeChanged = processor === "compressor" && data.compressor !== latest.compressor;
 		if (processor === "eq" && data.equalizerSampleRate !== latest.equalizerSampleRate) {
 			eqFilters = null;
-			eqContext = null;
 		}
 		data = latest;
 		if (modeChanged) {
@@ -51959,19 +52301,7 @@ function openAudioProcessing(UUID, data, processor = "compressor") {
 
 	function drawCurve() {
 		if (processor === "eq") {
-			if (!eqContext) {
-				// An offline context computes the filter response without processing playback.
-				var OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-				if (OfflineContext) {
-					try {
-						eqContext = new OfflineContext(1, 1, data.equalizerSampleRate || 48000);
-						var filters = {};
-						filters.audioContext = eqContext;
-						applyEqualizer(eqContext.createGain(), filters);
-						eqFilters = [filters.lowEQ, filters.midEQ, filters.highEQ];
-					} catch (error) { eqFilters = null; }
-				}
-			}
+			if (eqFilters === null) eqFilters = createAudioEqualizerFilters(data.equalizerSampleRate) || false;
 			curveLayout = drawAudioEqualizerCurve(curve, eqFilters, settings, dragging || hover);
 		} else if (processor === "gate") {
 			var reading = Date.now() - gateReceived <= 1000 ? gateMeter : false;
@@ -52384,9 +52714,8 @@ function drawAudioCompressorCurve(canvas, curve, enabled, editable, active, leve
 	return layout;
 }
 
-function prepareAudioCompressorGraph(canvas) {
+function prepareAudioCompressorGraph(canvas, height = 210) {
 	var width = Math.max(180, Math.round(canvas.clientWidth));
-	var height = 210;
 	var scale = Math.min(window.devicePixelRatio || 1, 2);
 	var pixelWidth = Math.round(width * scale);
 	var pixelHeight = Math.round(height * scale);
@@ -52572,6 +52901,7 @@ function updateDirectorsAudio(dataN, UUID) {
 	if (!audioEle) {
 		audioEle = document.createElement("div");
 		audioEle.id = "remoteAudioSettings_" + UUID;
+		audioEle.className = "audio-controls";
 		query("#container_" + UUID + " .advancedAudioSettings").prepend(audioEle);
 	} else {
 		audioEle.textContent = "";
@@ -52626,7 +52956,6 @@ function updateDirectorsAudio(dataN, UUID) {
 		if ("micDelay" in data && n == 0) {
 			var label = document.createElement("label");
 			var i = "micDelay";
-			var div = document.createElement("div");
 			label.id = "label_" + i + "_" + UUID;
 			label.htmlFor = "constraints_" + i + "_" + UUID;
 
@@ -52677,10 +53006,8 @@ function updateDirectorsAudio(dataN, UUID) {
 				}
 			};
 
-			audioEle.appendChild(div);
-			div.appendChild(label);
-			div.appendChild(manualInput);
-			audioEle.appendChild(input);
+			miniTranslate(label, "audio-mic-delay");
+			appendAudioSlider(audioEle, label, input, manualInput, "ms", 0);
 		}
 
 		if (data.micPanning !== false && n == 0) {
@@ -52797,169 +53124,8 @@ function updateDirectorsAudio(dataN, UUID) {
 			audioEle.appendChild(input);
 		}
 
-		if (data.equalizer && n == 0) {
-			appendAudioProcessingButton(audioEle, data, UUID, "eq");
-			var label = document.createElement("label");
-			var i = "Low_EQ";
-			//label.id = "label_" + i + "_"+UUID;
-			label.htmlFor = "constraints_" + i + "_" + UUID;
-
-			var input = document.createElement("input");
-			input.min = -50;
-			input.max = 50;
-			input.value = data.lowEQ;
-			input.title = "Previously was: " + input.value;
-			input.type = "range";
-			input.dataset.keyname = i;
-			input.dataset.labelname = "low EQ:";
-
-			label.innerText = capitalizeFirstLetter(i).replace(/([a-z])([A-Z])/g, "$1 $2") + ":";
-
-			var manualInput = document.createElement("input");
-			manualInput.type = "number";
-			manualInput.dataset.keyname = i;
-			manualInput.value = data.lowEQ;
-			manualInput.className = "manualInput";
-			manualInput.id = "label_" + i + "_" + UUID;
-			manualInput.dataset.UUID = UUID;
-			manualInput.dataset.track = n;
-
-			input.dataset.track = n;
-			input.dataset.UUID = UUID;
-			input.id = "constraints_" + i + "_" + UUID;
-			input.style = "display:block; width:100%;";
-			input.name = "constraints_" + i;
-			input.style.margin = "2px 0px 5px";
-
-			manualInput.onchange = function (e) {
-				getById("constraints_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				requestChangeEQ("low", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-			};
-
-			input.onchange = function (e) {
-				getById("label_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				requestChangeEQ("low", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-			};
-
-			input.oninput = function (e) {
-				getById("label_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				if (Date.now() - remoteSliderTimeout > 100) {
-					remoteSliderTimeout = Date.now();
-					requestChangeEQ("low", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-				}
-			};
-
-			audioEle.appendChild(label);
-			audioEle.appendChild(manualInput);
-			audioEle.appendChild(input);
-
-			var label = document.createElement("label");
-			var i = "midEQ";
-			//label.id = "label_" + i + "_"+UUID;
-			label.htmlFor = "constraints_" + i + "_" + UUID;
-
-			var input = document.createElement("input");
-			input.min = -50;
-			input.max = 50;
-			input.value = data.midEQ;
-			input.title = "Previously was: " + input.value;
-			input.type = "range";
-			input.dataset.keyname = i;
-			input.dataset.labelname = "mid EQ:";
-
-			label.innerText = capitalizeFirstLetter(i).replace(/([a-z])([A-Z])/g, "$1 $2") + ":";
-
-			var manualInput = document.createElement("input");
-			manualInput.type = "number";
-			manualInput.dataset.keyname = i;
-			manualInput.value = data.midEQ;
-			manualInput.className = "manualInput";
-			manualInput.id = "label_" + i + "_" + UUID;
-			manualInput.dataset.UUID = UUID;
-			manualInput.dataset.track = n;
-
-			input.dataset.track = n;
-			input.dataset.UUID = UUID;
-			input.id = "constraints_" + i + "_" + UUID;
-			input.style = "display:block; width:100%;";
-			input.name = "constraints_" + i;
-			input.style.margin = "2px 0px 5px";
-
-			manualInput.onchange = function (e) {
-				getById("constraints_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				requestChangeEQ("mid", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-			};
-
-			input.onchange = function (e) {
-				getById("label_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				requestChangeEQ("mid", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-			};
-
-			input.oninput = function (e) {
-				getById("label_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				if (Date.now() - remoteSliderTimeout > 100) {
-					remoteSliderTimeout = Date.now();
-					requestChangeEQ("mid", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-				}
-			};
-
-			audioEle.appendChild(label);
-			audioEle.appendChild(manualInput);
-			audioEle.appendChild(input);
-
-			var label = document.createElement("label");
-			var i = "highEQ";
-			//label.id = "label_" + i + "_"+UUID;
-			label.htmlFor = "constraints_" + i + "_" + UUID;
-
-			var input = document.createElement("input");
-			input.min = -50;
-			input.max = 50;
-			input.value = data.highEQ;
-			input.title = "Previously was: " + input.value;
-			input.type = "range";
-			input.dataset.keyname = i;
-			input.dataset.labelname = "high EQ:";
-
-			label.innerText = capitalizeFirstLetter(i).replace(/([a-z])([A-Z])/g, "$1 $2") + ":";
-
-			var manualInput = document.createElement("input");
-			manualInput.type = "number";
-			manualInput.dataset.keyname = i;
-			manualInput.value = data.highEQ;
-			manualInput.className = "manualInput";
-			manualInput.id = "label_" + i + "_" + UUID;
-			manualInput.dataset.UUID = UUID;
-			manualInput.dataset.track = n;
-
-			input.dataset.track = n;
-			input.dataset.UUID = UUID;
-			input.id = "constraints_" + i + "_" + UUID;
-			input.classList.add("inputConstraint");
-			input.name = "constraints_" + i;
-
-			manualInput.onchange = function (e) {
-				getById("constraints_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				requestChangeEQ("high", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-			};
-
-			input.onchange = function (e) {
-				getById("label_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				requestChangeEQ("high", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-			};
-
-			input.oninput = function (e) {
-				getById("label_" + e.target.dataset.keyname + "_" + e.target.dataset.UUID).value = parseFloat(e.target.value);
-				if (Date.now() - remoteSliderTimeout > 100) {
-					remoteSliderTimeout = Date.now();
-					requestChangeEQ("high", parseInt(e.target.value), e.target.dataset.UUID, parseInt(e.target.dataset.track));
-				}
-			};
-
-			audioEle.appendChild(label);
-			audioEle.appendChild(manualInput);
-			audioEle.appendChild(input);
-		}
+		if (data.equalizer && n == 0) appendInlineEqualizer(audioEle, data, UUID);
+		if (data.compressorSettings && n == 0) appendAudioCompressorControls(audioEle, data, UUID);
 
 		if ("gating" in data && n == 0) {
 			// only show once.
@@ -53003,12 +53169,10 @@ function updateDirectorsAudio(dataN, UUID) {
 			audioEle.appendChild(div);
 			div.appendChild(label);
 			div.appendChild(input);
-			if (data.gateMeter) appendAudioProcessingButton(div, data, UUID, "gate");
+			if (data.gateMeter) appendAudioGateButton(div, data, UUID);
 		}
 
-		if (data.compressorSettings && n == 0) {
-			appendAudioCompressorControls(audioEle, data, UUID);
-		} else if ("compressor" in data && n == 0) {
+		if (!data.compressorSettings && "compressor" in data && n == 0) {
 			var label = document.createElement("label");
 			var i = "compressor";
 			var div = document.createElement("div");
@@ -53767,7 +53931,9 @@ function capitalizeFirstLetter(string) {
 }
 
 function listAudioSettings() {
-	getById("popupSelector_constraints_audio").innerHTML = "";
+	var audioEle = getById("popupSelector_constraints_audio");
+	audioEle.classList.add("audio-controls");
+	audioEle.innerHTML = "";
 
 	var tracks = session.streamSrc.getAudioTracks();
 	if (!tracks.length) {
@@ -53831,7 +53997,6 @@ function listAudioSettings() {
 					if (getById("popupSelector_constraints_audio").style.display == "none") {
 						getById("advancedOptionsAudio").style.display = "inline-flex";
 					}
-					var div = document.createElement("div");
 					var label = document.createElement("label");
 					var i = "masterGain";
 					//label.id = "label_" + i;
@@ -53885,10 +54050,8 @@ function listAudioSettings() {
 						pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
 					};
 
-					getById("popupSelector_constraints_audio").appendChild(div);
-					div.appendChild(label);
-					div.appendChild(manualInput);
-					div.appendChild(input);
+					miniTranslate(label, "audio-master-gain");
+					appendAudioSlider(audioEle, label, input, manualInput, "%", 100);
 					break;
 				}
 			}
@@ -53956,11 +54119,8 @@ function listAudioSettings() {
 				pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
 			};
 
-			var div = document.createElement("div");
-			div.appendChild(label);
-			div.appendChild(manualInput);
-			div.appendChild(input);
-			getById("popupSelector_constraints_audio").appendChild(div);
+			miniTranslate(label, "audio-mic-delay");
+			appendAudioSlider(audioEle, label, input, manualInput, "ms", 0);
 		}
 
 		// Mic Panning - local settings UI
@@ -54095,202 +54255,18 @@ function listAudioSettings() {
 		}
 
 		if (session.equalizer && ii == 0) {
-			// ii==0 implies only track0 is supported by the web audio pipeline currently (or everything after the mixer node)
-			if (getById("popupSelector_constraints_audio").style.display == "none") {
-				getById("advancedOptionsAudio").style.display = "inline-flex";
+			getById("advancedOptionsAudio").style.display = "inline-flex";
+			var eq = {};
+			for (var waid in session.webAudios) {
+				var audio = session.webAudios[waid];
+				if (!audio.lowEQ || !audio.midEQ || !audio.highEQ) continue;
+				eq.equalizerSampleRate = audio.audioContext.sampleRate;
+				eq.lowEQ = audio.lowEQ.gain.value;
+				eq.midEQ = audio.midEQ.gain.value;
+				eq.highEQ = audio.highEQ.gain.value;
+				break;
 			}
-			appendAudioProcessingButton(getById("popupSelector_constraints_audio"), false, false, "eq");
-
-			var label = document.createElement("label");
-			var i = "Low_EQ";
-			//label.id = "label_" + i;
-			label.htmlFor = "constraints_" + i;
-			label.innerHTML = "Low EQ:";
-
-			var input = document.createElement("input");
-			input.min = -50;
-			input.max = 50;
-
-			input.dataset.deviceid = track0.id; // pointless
-
-			input.type = "range";
-			input.dataset.keyname = i;
-			input.dataset.labelname = label.innerHTML;
-			input.id = "constraints_" + i;
-			input.style = "display:block; width:100%;";
-			input.name = "constraints_" + i;
-
-			for (var webAudio in session.webAudios) {
-				if (session.webAudios[webAudio].lowEQ) {
-					input.value = session.webAudios[webAudio].lowEQ.gain.value;
-					label.innerHTML += " " + session.webAudios[webAudio].lowEQ.gain.value;
-					input.title = input.value;
-				}
-			}
-
-			var manualInput = document.createElement("input");
-			manualInput.type = "number";
-			manualInput.dataset.keyname = i;
-			manualInput.dataset.labelname = label.innerHTML;
-			manualInput.value = parseFloat(input.value);
-			manualInput.className = "manualInput";
-			manualInput.id = "label_" + i;
-
-			manualInput.onchange = function (e) {
-				getById("constraints_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeLowEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-				pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
-			};
-
-			input.oninput = function (e) {
-				getById("label_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeLowEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-			};
-
-			input.onchange = function (e) {
-				getById("label_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeLowEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-				pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
-			};
-
-			var div = document.createElement("div");
-			div.appendChild(label);
-			div.appendChild(manualInput);
-			div.appendChild(input);
-			getById("popupSelector_constraints_audio").appendChild(div);
-			//
-			if (getById("popupSelector_constraints_audio").style.display == "none") {
-				getById("advancedOptionsAudio").style.display = "inline-flex";
-			}
-
-			var label = document.createElement("label");
-			var i = "Mid_EQ";
-			//label.id = "label_" + i;
-			label.htmlFor = "constraints_" + i;
-			label.innerHTML = "Mid EQ:";
-
-			var input = document.createElement("input");
-			input.min = -50;
-			input.max = 50;
-
-			input.dataset.deviceid = track0.id; // pointless
-
-			input.type = "range";
-			input.dataset.keyname = i;
-			input.dataset.labelname = label.innerHTML;
-			input.id = "constraints_" + i;
-			input.style = "display:block; width:100%;";
-			input.name = "constraints_" + i;
-
-			for (var webAudio in session.webAudios) {
-				if (session.webAudios[webAudio].midEQ) {
-					input.value = session.webAudios[webAudio].midEQ.gain.value;
-					label.innerHTML += " " + session.webAudios[webAudio].midEQ.gain.value;
-					input.title = input.value;
-				}
-			}
-
-			var manualInput = document.createElement("input");
-			manualInput.type = "number";
-			manualInput.dataset.keyname = i;
-			manualInput.dataset.labelname = label.innerHTML;
-			manualInput.value = parseFloat(input.value);
-			manualInput.className = "manualInput";
-			manualInput.id = "label_" + i;
-
-			manualInput.onchange = function (e) {
-				getById("constraints_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeMidEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-				pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
-			};
-
-			input.oninput = function (e) {
-				getById("label_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeMidEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-			};
-
-			input.onchange = function (e) {
-				getById("label_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeMidEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-				pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
-			};
-
-			var div = document.createElement("div");
-			div.appendChild(label);
-			div.appendChild(manualInput);
-			div.appendChild(input);
-			getById("popupSelector_constraints_audio").appendChild(div);
-			//
-			if (getById("popupSelector_constraints_audio").style.display == "none") {
-				getById("advancedOptionsAudio").style.display = "inline-flex";
-			}
-
-			var label = document.createElement("label");
-			var i = "High_EQ";
-			//label.id = "label_" + i;
-			label.htmlFor = "constraints_" + i;
-			label.innerHTML = "High EQ:";
-
-			var input = document.createElement("input");
-			input.min = -50;
-			input.max = 50;
-
-			input.dataset.deviceid = track0.id; // pointless
-
-			input.type = "range";
-			input.dataset.keyname = i;
-			input.dataset.labelname = label.innerHTML;
-			input.id = "constraints_" + i;
-			input.style = "display:block; width:100%;";
-			input.name = "constraints_" + i;
-
-			for (var webAudio in session.webAudios) {
-				if (session.webAudios[webAudio].highEQ) {
-					input.value = session.webAudios[webAudio].highEQ.gain.value;
-					label.innerHTML += " " + session.webAudios[webAudio].highEQ.gain.value;
-					input.title = input.value;
-				}
-			}
-
-			var manualInput = document.createElement("input");
-			manualInput.type = "number";
-			manualInput.dataset.keyname = i;
-			manualInput.dataset.labelname = label.innerHTML;
-			manualInput.value = parseFloat(input.value);
-			manualInput.className = "manualInput";
-			manualInput.id = "label_" + i;
-
-			manualInput.onchange = function (e) {
-				getById("constraints_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeHighEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-				pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
-			};
-
-			input.oninput = function (e) {
-				getById("label_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeHighEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-			};
-
-			input.onchange = function (e) {
-				getById("label_" + e.target.dataset.keyname).value = parseFloat(e.target.value);
-				changeHighEQ(e.target.value, e.target.dataset.deviceid);
-				e.target.title = e.target.value;
-				pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
-			};
-
-			var div = document.createElement("div");
-			div.appendChild(label);
-			div.appendChild(manualInput);
-			div.appendChild(input);
-			getById("popupSelector_constraints_audio").appendChild(div);
+			appendInlineEqualizer(audioEle, eq, false, track0);
 		}
 
 		if (ii == 0 && !session.disableWebAudio && (session.compressor || urlParams.has("comp") || urlParams.has("compressor") || urlParams.has("limiter"))) {
@@ -54349,13 +54325,14 @@ function listAudioSettings() {
 							changeGatingGain(100);
 							changeGatingGain(100, 3100);
 						}
+						sendAudioProcessingSettingsToDirectors();
 						pokeIframeAPI("mic-constraint-changed", { name: e.target.dataset.keyname, value: e.target.value });
 					};
 
 					getById("popupSelector_constraints_audio").appendChild(div);
 					div.appendChild(label);
 					div.appendChild(input);
-					appendAudioProcessingButton(div, false, false, "gate");
+					appendAudioGateButton(div, false, false);
 					break;
 				}
 			}
@@ -56313,6 +56290,7 @@ function toggleAudioUser(ele) {
 	getById("popupSelector_constraints_loading").style.visibility = "visible";
 	getById("popupSelector_constraints_video").style.display = "none";
 	getById("popupSelector_user_settings").style.display = "none";
+	getById("popupSelector").classList.toggle("audio-visible", getById("popupSelector_constraints_audio").style.display !== "none");
 }
 function toggleVideoUser(ele) {
 	if (!ele) {
@@ -56336,6 +56314,7 @@ function toggleVideoUser(ele) {
 	getById("popupSelector_constraints_loading").style.visibility = "visible";
 	getById("popupSelector_constraints_audio").style.display = "none";
 	getById("popupSelector_user_settings").style.display = "none";
+	getById("popupSelector").classList.remove("audio-visible");
 }
 function toggleUserUser(ele) {
 	ele = ele || getById("advancedOptionsGeneral");
@@ -56347,6 +56326,7 @@ function toggleUserUser(ele) {
 	getById("popupSelector_user_settings").style.visibility = "visible";
 	getById("popupSelector_constraints_video").style.display = "none";
 	getById("popupSelector_constraints_audio").style.display = "none";
+	getById("popupSelector").classList.remove("audio-visible");
 }
 
 async function requestBasicPermissions(constraint = { video: true, audio: true }, callback = setupWebcamSelection, miconly = false) {

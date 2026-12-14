@@ -3739,18 +3739,6 @@ video.packed-alpha-source-hidden {
 	width: 100%;
 	margin: 0;
 }
-.audio-compressor-open {
-	flex: 0 0 auto;
-	/* A gap keeps edge taps from landing on the mode menu. */
-	margin-left: 8px;
-	min-width: 36px;
-	padding: 2px 8px;
-	cursor: pointer;
-}
-.audio-compressor-open i {
-	font-size: 1.3em;
-	vertical-align: middle;
-}
 .audio-compressor-settings label {
 	min-width: 0;
 	margin: 0;
@@ -3850,10 +3838,6 @@ video.packed-alpha-source-hidden {
 }
 /* Finger-sized targets for touch screens. */
 @media (pointer: coarse) {
-	.audio-compressor-open {
-		min-width: 44px;
-		min-height: 40px;
-	}
 	#audioCompressorModal .modalClose {
 		top: -10px;
 		right: 0;
@@ -7576,10 +7560,6 @@ input[type='checkbox'], input[type='radio'] {
 #popupSelector .popupSelector_constraints .manualInput {
 	width: 75px;
 }
-#popupSelector .popupSelector_constraints .audio-compressor-open {
-	flex: 0 0 auto;
-	margin-right: 0;
-}
 #popupSelector .popupSelector_constraints input[type="range"] {
 	flex-basis: 100%;
 	min-width: 0;
@@ -7602,6 +7582,371 @@ input[type='checkbox'], input[type='radio'] {
 #popupSelector_user_settings label {
 	color:white;
 }
+/* Inline microphone controls. Keep the response curves on the settings surface. */
+#popupSelector.audio-visible {
+	background: linear-gradient(175deg, rgba(58,63,76,.93), rgba(23,28,38,.93) 54%, rgba(10,14,22,.93));
+}
+.darktheme #popupSelector.audio-visible {
+	background: linear-gradient(175deg, rgba(47,50,58,.96), rgba(20,22,27,.96) 54%, rgba(7,8,11,.96));
+}
+.whitetheme #popupSelector.audio-visible {
+	background: #f6f7f9;
+}
+.whitetheme .vidcon:has(.advancedAudioSettings:not(.hidden)) .hideDropMenu,
+.whitetheme .vidcon:has(.advancedAudioSettings:not(.hidden)) .streamID,
+.whitetheme .vidcon:has(.advancedAudioSettings:not(.hidden)) .shift { color: #10141b; }
+.whitetheme .vidcon:has(.advancedAudioSettings:not(.hidden)) .pressed { color: white; }
+.audio-controls {
+	--audio-label: 72px;
+	--audio-value: 64px;
+	--audio-mode: 95px;
+	--audio-gap: 6px;
+	--audio-height: 26px;
+	--audio-row: 29px;
+	--audio-thumb: 15px;
+	--audio-chart: 82px;
+	--audio-ink: #070a0e;
+	--audio-muted: #354252;
+	--audio-field: rgba(249,250,252,.73);
+	--audio-border: rgba(2,9,19,.26);
+	--audio-edit: white;
+	--audio-active: #095992;
+	--audio-track: #d6dce3;
+	--audio-graph-line: #00233c;
+}
+#popupSelector .audio-controls, .darktheme .audio-controls {
+	--audio-ink: #f6f7f9;
+	--audio-muted: #e1e6ed;
+	--audio-field: rgba(245,249,255,.068);
+	--audio-border: rgba(224,233,245,.28);
+	--audio-edit: #252b35;
+	--audio-active: #7ac2fc;
+	--audio-track: #858e9b;
+	--audio-graph-line: #82c7ff;
+}
+.whitetheme #popupSelector .audio-controls, .whitetheme .audio-controls {
+	--audio-ink: #10141b;
+	--audio-muted: #415163;
+	--audio-field: white;
+	--audio-border: #b8c1cb;
+	--audio-edit: white;
+	--audio-active: #116aa7;
+	--audio-track: #b1bac4;
+	--audio-graph-line: #0c578d;
+}
+.advancedAudioSettings > div.audio-controls, #popupSelector .audio-controls {
+	color: var(--audio-ink);
+	min-width: 0;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	gap: 0;
+}
+#popupSelector .audio-controls {
+	--audio-label: 98px;
+	--audio-value: 76px;
+	--audio-mode: 132px;
+	--audio-gap: 12px;
+	--audio-height: 32px;
+	--audio-row: 40px;
+	--audio-thumb: 16px;
+	--audio-chart: 98px;
+	font-size: 14px;
+	margin-inline: 0;
+}
+.advancedAudioSettings .audio-controls .settingsLabel {
+	color: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 5px 0 3px;
+	margin: 4px 0 0;
+	border-top: 1px solid var(--audio-border);
+	overflow-wrap: anywhere;
+}
+.audio-processor, .audio-processor fieldset {
+	display: block;
+	min-width: 0;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	flex: none;
+}
+.audio-processor [hidden], #popupSelector .audio-processor [hidden] {
+	display: none !important;
+}
+.audio-slider, .audio-heading, .advancedAudioSettings .audio-controls > div, #popupSelector .audio-controls > div {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	width: 100%;
+	min-height: var(--audio-row);
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	flex: none;
+}
+.audio-controls .audio-slider {
+	display: grid;
+	grid-template-columns: var(--audio-label) minmax(0,1fr) var(--audio-value);
+	column-gap: var(--audio-gap);
+}
+.advancedAudioSettings .audio-controls label, #popupSelector .audio-controls label {
+	color: inherit;
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	line-height: 1.2;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.audio-controls > div > label { flex: 1; }
+.advancedAudioSettings .audio-processor label, #popupSelector .audio-processor label {
+	padding-inline-start: var(--audio-gap);
+}
+.advancedAudioSettings .audio-controls button, #popupSelector .audio-controls button {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	flex: none;
+	height: var(--audio-height);
+	width: auto;
+	margin: 0;
+	padding: 0;
+	gap: 2px;
+	color: inherit;
+	background: none;
+	border: 0;
+	box-shadow: none;
+	font: inherit;
+	text-transform: none;
+	cursor: pointer;
+	white-space: normal;
+}
+.advancedAudioSettings .audio-controls .audio-fold, #popupSelector .audio-controls .audio-fold {
+	flex: 1;
+	text-align: start;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+.audio-fold .chevron { margin: 0 1px 0 0; }
+.audio-fold .chevron.bottom::before { bottom: 2px; }
+.audio-summary {
+	margin-inline-start: auto;
+	font-weight: normal;
+	direction: ltr;
+}
+.advancedAudioSettings .audio-controls .audio-reset, #popupSelector .audio-controls .audio-reset,
+.advancedAudioSettings .audio-gate button, #popupSelector .audio-gate button {
+	min-width: 38px;
+	justify-content: center;
+	font-size: .93em;
+}
+.audio-heading button:hover:not(:disabled) { text-decoration: underline; }
+.audio-controls .audio-gate i { font-size: 16px; }
+.advancedAudioSettings .audio-controls .audio-plot, #popupSelector .audio-controls .audio-plot {
+	display: block;
+	width: 100%;
+	height: var(--audio-chart);
+	margin: 4px 0 3px;
+}
+.audio-plot canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	color: var(--audio-ink);
+}
+.audio-plot:hover { outline: 1px solid var(--audio-border); }
+.advancedAudioSettings .audio-controls select, #popupSelector .audio-controls select,
+.advancedAudioSettings .audio-controls .manualInput, #popupSelector .audio-controls .manualInput {
+	flex: none;
+	width: var(--audio-mode);
+	min-width: 0;
+	max-width: 100%;
+	height: var(--audio-height);
+	border-radius: 4px;
+	padding: 1px 3px;
+	margin: 0;
+	margin-inline-start: var(--audio-gap);
+	font: inherit;
+	line-height: 1.2;
+	background-color: var(--audio-field);
+	border: 1px solid var(--audio-border);
+	color: var(--audio-ink);
+	box-shadow: none;
+	opacity: 1;
+}
+.audio-controls select option { background: var(--audio-edit); color: var(--audio-ink); }
+.advancedAudioSettings .audio-controls select[data-chosen="true"] { border-color: #166a32; }
+.advancedAudioSettings .audio-controls select[data-chosen="false"] { border-color: #a83232; }
+.darktheme .advancedAudioSettings .audio-controls select[data-chosen="true"] { border-color: #45955a; }
+.darktheme .advancedAudioSettings .audio-controls select[data-chosen="false"] { border-color: #cf5c54; }
+.advancedAudioSettings .audio-controls .manualInput, #popupSelector .audio-controls .manualInput {
+	width: var(--audio-value);
+	text-align: right;
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+.audio-controls .manualInput::-webkit-inner-spin-button, .audio-controls .manualInput::-webkit-outer-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+.audio-value, .audio-track {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	direction: ltr;
+}
+.advancedAudioSettings .audio-value .manualInput, #popupSelector .audio-value .manualInput {
+	width: 100%;
+	padding: 0 23px 0 1px;
+	margin: 0;
+}
+.audio-value span {
+	position: absolute;
+	right: 0;
+	width: 19px;
+	pointer-events: none;
+	color: var(--audio-muted);
+	font: 12px/1 "Segoe UI", sans-serif;
+}
+.advancedAudioSettings .audio-controls .manualInput:focus, #popupSelector .audio-controls .manualInput:focus {
+	background: var(--audio-edit);
+	border-color: var(--audio-active);
+}
+.audio-controls :focus-visible { outline: 2px solid var(--audio-active); outline-offset: -1px; }
+.audio-processor :disabled { opacity: .55 !important; cursor: default; }
+.audio-track.audio-center::before {
+	content: "";
+	position: absolute;
+	left: 50%;
+	width: 1px;
+	height: 14px;
+	background: var(--audio-ink);
+	opacity: .7;
+	pointer-events: none;
+}
+.advancedAudioSettings .audio-track input[type=range], #popupSelector .audio-track input[type=range] {
+	--audio-bar: linear-gradient(to right, var(--audio-track) 0 var(--from), var(--audio-active) var(--from) var(--to), var(--audio-track) var(--to) 100%);
+	position: relative;
+	display: block;
+	margin: 0 !important;
+	height: var(--audio-height);
+	padding: 0;
+	min-width: 0;
+	width: 100%;
+	border: none;
+	cursor: pointer;
+}
+.audio-controls .audio-track input[type=range]::-webkit-slider-runnable-track {
+	height: 4px;
+	background: var(--audio-bar);
+	border: 0;
+	box-shadow: none;
+}
+.audio-controls .audio-track input[type=range]::-moz-range-progress { background: none; }
+.audio-controls .audio-track input[type=range]::-moz-range-track {
+	height: 4px;
+	background: var(--audio-bar);
+	border: 0;
+	box-shadow: none;
+}
+.audio-controls .audio-track input[type=range]::-webkit-slider-thumb {
+	margin-top: calc(2px - var(--audio-thumb) / 2);
+	width: var(--audio-thumb);
+	height: var(--audio-thumb);
+	background: #68b6f3;
+	border: 1px solid #1b4f7b;
+	box-shadow: none;
+}
+.audio-controls .audio-track input[type=range]::-moz-range-thumb {
+	box-sizing: border-box;
+	width: var(--audio-thumb);
+	height: var(--audio-thumb);
+	background: #68b6f3;
+	border: 1px solid #1b4f7b;
+	box-shadow: none;
+}
+@media (max-width: 500px) {
+	#popupSelector .audio-controls {
+		--audio-label: 88px;
+		--audio-value: 70px;
+		--audio-mode: 110px;
+		--audio-gap: 9px;
+		--audio-height: 40px;
+		--audio-row: 46px;
+		--audio-thumb: 19px;
+		--audio-chart: 88px;
+	}
+}
+@media (max-width: 520px), (pointer: coarse) {
+	.directorsgrid .advancedAudioSettings { max-height: none; overflow: visible; }
+	#directorlayout:has(.advancedAudioSettings:not(.hidden)) {
+		height: calc(100% - var(--audio-toolbar, 74px));
+	}
+}
+@media (max-width: 344px) {
+	#guestFeeds:has(.advancedAudioSettings:not(.hidden)) {
+		display: block;
+		width: 100%;
+		padding: 4px;
+		margin: 0 auto;
+		max-width: 288px;
+	}
+	#guestFeeds:has(.advancedAudioSettings:not(.hidden)) .vidcon {
+		display: block;
+		width: 100% !important;
+		max-width: 270px;
+		margin: 0 auto 5px;
+	}
+	#popupSelector .audio-controls {
+		--audio-label: 82px;
+		--audio-mode: 96px;
+		--audio-gap: 6px;
+		--audio-value: 66px;
+	}
+}
+@media (max-width: 298px) {
+	#popupSelector .audio-controls, .audio-controls {
+		--audio-mode: 80px;
+		--audio-gap: 4px;
+	}
+	#popupSelector .audio-controls { --audio-label: 76px; font-size: 13px; }
+	.audio-controls { --audio-label: 68px; }
+}
+@media (max-width: 259px) {
+	#guestFeeds:has(.advancedAudioSettings:not(.hidden)) { padding: 2px; }
+	#popupSelector.audio-visible { padding-inline: 6px; }
+	#popupSelector .audio-controls, .audio-controls { --audio-mode: 71px; }
+	.advancedAudioSettings .audio-controls .audio-reset, #popupSelector .audio-controls .audio-reset { min-width: 34px; }
+	.advancedAudioSettings .audio-controls .audio-fold, #popupSelector .audio-controls .audio-fold { font-size: 12px; }
+}
+@media (pointer: coarse) {
+	#popupSelector .audio-controls, .advancedAudioSettings .audio-controls {
+		--audio-height: 42px;
+		--audio-row: 46px;
+		--audio-thumb: 20px;
+		--audio-chart: 86px;
+	}
+	.advancedAudioSettings .audio-controls {
+		--audio-label: 78px;
+		--audio-mode: 83px;
+		--audio-value: 68px;
+		--audio-gap: 5px;
+		font-size: 14px;
+	}
+	.advancedAudioSettings .audio-controls .audio-reset, #popupSelector .audio-controls .audio-reset,
+	.advancedAudioSettings .audio-gate button, #popupSelector .audio-gate button { min-width: 46px; }
+	.advancedAudioSettings .audio-value .manualInput, #popupSelector .audio-value .manualInput { font-size: 16px; }
+}
+@media (max-height: 410px) and (min-width: 510px) {
+	#popupSelector .audio-controls, .advancedAudioSettings .audio-controls {
+		--audio-chart: 72px;
+		--audio-row: 42px;
+		--audio-height: 40px;
+	}
+}
+
 ul#audioSource{
 	background-color: var(--lighttheme-1);
 	margin-top: 7px;

@@ -14441,6 +14441,7 @@ WebRTC.Media = (function () {
 						} else if (msg.keyname == "high") {
 							changeHighEQ(parseFloat(msg.value), msg.track);
 						}
+						if (toggleSettingsState) updateLocalAudioControl(msg.keyname, msg.value);
 					}
 
 					if ("requestChangeGating" in msg) {
@@ -14457,6 +14458,7 @@ WebRTC.Media = (function () {
 						if (session.noisegate !== was) {
 							senderAudioUpdate();
 						}
+						if (toggleSettingsState) updateLocalAudioControl("gating");
 						sendAudioProcessingSettingsToDirectors();
 					}
 
