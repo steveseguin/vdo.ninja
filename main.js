@@ -1291,6 +1291,11 @@ async function main() {
 		getById("mutespeakerbutton").style.setProperty("display", "none", "important");
 	}
 
+	if (urlParams.has("nowebsitebutton") || urlParams.has("nwb")) {
+		// Hide the start button only. Playback and Stop Sharing remain available.
+		getById("websitesharebutton").style.setProperty("display", "none", "important");
+	}
+
 	if (urlParams.has("noscale") || urlParams.has("noscaling")) {
 		session.noScaling = true;
 	}
