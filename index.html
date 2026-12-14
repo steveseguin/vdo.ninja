@@ -17,7 +17,9 @@
 		</script>
 		<script>
 			if (new URLSearchParams(window.location.search).has('podcast')) {
-				document.write('<style>#directorlayout,#controlButtons{display:none!important}</style>');
+				document.write('<style>
+			#gear_screen:focus-visible { outline: 2px solid currentColor; }
+#directorlayout,#controlButtons{display:none!important}</style>');
 			}
 		</script>
 		<style>
@@ -796,9 +798,9 @@
 					<button class='gobutton mainScreenShareButton' class="mainScreenShareButton" alt="clilck to select you screen to share" onclick="publishScreen()">
 						<span data-translate="select-screen-to-share">SELECT SCREEN TO SHARE</span>
 					</button>
-					<span title="Change the capture resolution. This defines what the maximum resolution the video can be encoded at. A lower resolution will be smoother." id="gear_screen" style="display: inline-block; cursor: pointer;" onclick="toggle(document.getElementById('videoSettings2'));">
+					<button type="button" aria-label="Screen share resolution" aria-controls="videoSettings2" aria-expanded="false" title="Change the capture resolution. This defines what the maximum resolution the video can be encoded at. A lower resolution will be smoother." id="gear_screen" style="outline-offset: 2px; display: inline-block; cursor: pointer; background: none; border: none; padding: 0; color: inherit;" onclick="const panel = document.getElementById('videoSettings2'); toggle(panel); this.setAttribute('aria-expanded', String(panel.style.display !== 'none'));">
 						<i class="las la-cog" style="font-size: 170%; vertical-align: middle;" aria-hidden="true"></i>
-					</span>
+					</button>
 					<center>
 						<span id="videoSettings2" style="display: none;">
 							<form id="webcamquality2" autocomplete="off">
