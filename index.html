@@ -2485,9 +2485,9 @@
 						<span id="refreshVideoButton" title="Activate or Reload this video device.">
 							<i class="las la-sync-alt"></i>
 						</span>
-						<span id="gear_webcam3" style="display: none; cursor:pointer;" onclick="toggleQualityGear3();">
+						<button type="button" aria-label="Camera quality" aria-controls="videoSettings3" aria-expanded="false" id="gear_webcam3" style="display: none; cursor:pointer; background:none; border:0; color:inherit; padding:0; outline-offset:2px;" onclick="try { toggleQualityGear3(); } finally { this.setAttribute('aria-expanded', String(document.getElementById('videoSettings3').style.display !== 'none')); }">
 							<i class="las la-cog" style="font-size: 135%; top:1px; vertical-align: middle;" aria-hidden="true"></i>
-						</span>
+						</button>
 					</span>
 					<span id="videoSettings3" style="display: none;">
 						<center>
