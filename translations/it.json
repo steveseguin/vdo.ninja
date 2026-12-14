@@ -1585,7 +1585,7 @@
     "room-name": "Nome stanza",
     "optional-room-password-here": "Password facoltativa",
     "optional": "opzionale",
-    "give-this-media-source-a-name-optional-": "Assegna un nome a questa sorgente multimediale (opzionale)",
+    "give-this-media-source-a-name-optional-": "Nome sorgente (facoltativo)",
     "add-an-optional-password": "Aggiungi una password opzionale",
     "enter-room-name-here": "Inserisci qui il nome della stanza",
     "-alice-email-company-com": "@alice, email:*@company.com",

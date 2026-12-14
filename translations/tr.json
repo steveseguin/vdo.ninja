@@ -852,7 +852,7 @@
     "room-name": "Oda Adı",
     "optional-room-password-here": "İsteğe bağlı şifre",
     "optional": "isteğe bağlı",
-    "give-this-media-source-a-name-optional-": "Bu medya kaynağına bir ad verin (isteğe bağlı)",
+    "give-this-media-source-a-name-optional-": "Kaynak adı (isteğe bağlı)",
     "add-an-optional-password": "İsteğe bağlı şifre ekle",
     "enter-room-name-here": "Oda adını buraya girin",
     "-alice-email-company-com": "@alice, email:*@company.com",

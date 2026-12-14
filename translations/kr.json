@@ -852,7 +852,7 @@
     "room-name": "방 이름",
     "optional-room-password-here": "선택 사항: 방 비밀번호 입력",
     "optional": "선택 사항",
-    "give-this-media-source-a-name-optional-": "이 미디어 소스의 이름 지정 (선택 사항)",
+    "give-this-media-source-a-name-optional-": "소스 이름 (선택 사항)",
     "add-an-optional-password": "선택적으로 비밀번호 추가",
     "enter-room-name-here": "여기에 방 이름을 입력하세요",
     "-alice-email-company-com": "@alice, email:*@company.com",

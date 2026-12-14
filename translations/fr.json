@@ -1040,7 +1040,7 @@
     "room-name": "Nom de salle",
     "optional-room-password-here": "Mot de passe facultatif",
     "optional": "Optionnel",
-    "give-this-media-source-a-name-optional-": "Donner un nom à cette source média (optionnel)",
+    "give-this-media-source-a-name-optional-": "Nom de la source (facultatif)",
     "add-an-optional-password": "Ajouter un mot de passe optionnel",
     "enter-room-name-here": "Saisir le nom de la salle ici",
     "-alice-email-company-com": "@alice, email:*@company.com",

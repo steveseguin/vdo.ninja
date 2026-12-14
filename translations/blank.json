@@ -837,7 +837,7 @@
     "room-name": "Room name",
     "optional-room-password-here": "Optional room password here",
     "optional": "optional",
-    "give-this-media-source-a-name-optional-": "Give this media source a name (optional)",
+    "give-this-media-source-a-name-optional-": "Source name (optional)",
     "add-an-optional-password": "Add an optional password",
     "enter-room-name-here": "Enter Room name here",
     "-alice-email-company-com": "@alice, email:*@company.com",

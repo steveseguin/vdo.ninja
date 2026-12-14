@@ -875,7 +875,7 @@
     "room-name": "ルーム名",
     "optional-room-password-here": "パスワード（任意）",
     "optional": "任意",
-    "give-this-media-source-a-name-optional-": "このメディアソースに名前を付けます(任意)",
+    "give-this-media-source-a-name-optional-": "ソース名（任意）",
     "add-an-optional-password": "任意のパスワードを追加",
     "enter-room-name-here": "ここにルーム名を入力してください",
     "-alice-email-company-com": "@alice, email:*@company.com",

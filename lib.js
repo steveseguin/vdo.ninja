@@ -287,12 +287,13 @@ var miscTranslations = {
 	"open-co-mixer": "Open co-Mixer",
 	"mixer-wait-for-main": "Waiting for the main Mixer. Enable co-directors in the main Mixer and use its co-Mixer invite.",
 	"mixer-shared-layouts": "Shared layouts. General Mixer settings are managed in the main Mixer.",
+	"mixer-replace-layouts": "Another tab saved different Mixer layouts. Replace them with this tab's layouts?",
 	"mixer-layout-changed": "Another operator changed this layout. Reopen it to use their changes, or duplicate your draft to keep both.",
 	"meshcast-publish-connecting": "Connecting to Meshcast",
 	"meshcast-publish-connected": "Connected to Meshcast",
-	"meshcast-publish-failed": "Meshcast publishing interrupted",
 	"meshcast-publish-no-audio": "Meshcast started without audio",
 	"meshcast-publish-share-audio": "No audio captured. Close the publisher and share its tab again with audio enabled.",
+	"meshcast-publish-failed": "Meshcast publishing interrupted",
 	"meshcast-publish-retry": "Retry publishing",
 	"meshcast-publish-limit": "Meshcast's concurrent stream limit has been reached. Stop another stream in Meshcast, then retry.",
 	"meshcast-publish-busy": "Meshcast is still using this stream key. Close any other publisher using it. Publishing will retry automatically.",
@@ -3170,7 +3171,7 @@ var checkStrengthRoom = function () {
 		if (/[^\w ]/.test(roomname)) {
 			hint.innerHTML = "<span data-translate='allowed-chars'>" + getTranslation("allowed-chars") + "</span>: <i>A-Z, a-z, 0-9, _</i>";
 		} else if (!hasPassword && !passwordInput.disabled) {
-			hint.innerHTML = "<span data-translate='pass-recommended' style='color:#e67202;'>" + getTranslation("pass-recommended") + "</span>";
+			hint.innerHTML = "<span data-translate='pass-recommended'>" + getTranslation("pass-recommended") + "</span>";
 		} else if (hasPassword && checkStrength(roomname)) {
 			hint.innerHTML = "<span data-translate='share-with-trusted' style='color:green'>" + getTranslation("share-with-trusted") + "</span>";
 		}
@@ -21795,7 +21796,7 @@ session.sendFile = function (UUID, fileid, chunksize = 16384) {
 	};
 
 	transferchannel.onmessage = event => {
-		// console.log(event.data);
+		if (event.data === "EOF2" && transferchannel) transferchannel.close();
 	};
 
 	session.hostedTransfers.push(transferchannel);
@@ -21808,7 +21809,7 @@ session.sendFile = function (UUID, fileid, chunksize = 16384) {
 	};
 
 	fr.onload = function () {
-		if (sharedFile.state == 0) {
+		if (sharedFile.state == 0 || !transferchannel || (transferchannel.readyState && transferchannel.readyState !== "open")) {
 			return;
 		}
 		var arrayBuffer = fr.result;
@@ -27212,7 +27213,6 @@ async function publishScreen() {
 				//getById("mutespeakerbutton").className="float";
 				getById("chatbutton").className = "float";
 				getById("sharefilebutton").classList.remove("hidden"); // we won't override "display:none", if set, though.
-				if (session.roomid && !session.iframeSrc) getById("websitesharebutton").classList.remove("hidden");
 				getById("mutevideobutton").className = "float";
 				getById("hangupbutton").className = "float";
 				if (session.showSettings) {
@@ -27760,7 +27760,6 @@ function publishWebcam(btn = false, miconly = false) {
 		//getById("mutespeakerbutton").className="float";
 		getById("chatbutton").className = "float";
 		getById("sharefilebutton").classList.remove("hidden"); // we won't override "display:none", if set, though.
-		if (session.roomid && !session.iframeSrc) getById("websitesharebutton").classList.remove("hidden");
 		getById("mutevideobutton").className = "float";
 		getById("hangupbutton").className = "float";
 		if (session.showSettings) {
@@ -40650,10 +40649,10 @@ function stopPrimaryScreenShare(restoreCamera = true) {
 		beforeScreenShare = null;
 	}
 	session.screenShareState = !!session.screenStream;
-	pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
 	if (video && video.vdoScreenShare && isMeshcastStudioPublish() && !session.streamSrc.getVideoTracks().length) {
 		setMeshcastStudioPublishStatus("failed", "meshcast-publish-capture-ended");
 	}
+	pokeIframeAPI("screen-share-state", session.screenShareState, null, session.streamID);
 	notifyOfScreenShare();
 	if (!session.screenStream) {
 		getById("screensharebutton").classList.remove("green");
@@ -47108,6 +47107,7 @@ function resolveDrawingPermissionRequest(ele, approved) {
 
 function cancelFile(ele) {
 	var idx = ele.dataset.tid;
+	if (transferList[idx].cancel) return transferList[idx].cancel();
 	try {
 		transferList[idx].dc.close();
 	} catch (e) { }
@@ -47433,7 +47433,6 @@ session.hostFile = function (ele, event = false) {
 	if (!session.cleanOutput) {
 		getById("chatbutton").className = "float";
 		getById("sharefilebutton").classList.remove("hidden"); // we won't override "display:none", if set, though.
-		if (session.roomid && !session.iframeSrc) getById("websitesharebutton").classList.remove("hidden");
 		// getById("mediafileshare").classList.remove("hidden");
 		getById("hangupbutton").className = "float";
 		getById("controlButtons").classList.remove("hidden");
@@ -48631,7 +48630,6 @@ session.publishFrameSource = function (ele, event) {
 	if (!session.cleanOutput) {
 		getById("chatbutton").className = "float";
 		getById("sharefilebutton").classList.remove("hidden"); // we won't override "display:none", if set, though.
-		if (session.roomid && !session.iframeSrc) getById("websitesharebutton").classList.remove("hidden");
 		getById("hangupbutton").className = "float";
 		getById("controlButtons").classList.remove("hidden");
 		// getById("legal").classList.remove("hidden");
@@ -56303,6 +56301,7 @@ function toggleAudioUser(ele) {
 	getById("popupSelector_constraints_loading").style.visibility = "visible";
 	getById("popupSelector_constraints_video").style.display = "none";
 	getById("popupSelector_user_settings").style.display = "none";
+	getById("popupSelector").classList.remove("video-visible");
 	getById("popupSelector").classList.toggle("audio-visible", getById("popupSelector_constraints_audio").style.display !== "none");
 }
 function toggleVideoUser(ele) {
@@ -56328,6 +56327,7 @@ function toggleVideoUser(ele) {
 	getById("popupSelector_constraints_audio").style.display = "none";
 	getById("popupSelector_user_settings").style.display = "none";
 	getById("popupSelector").classList.remove("audio-visible");
+	getById("popupSelector").classList.toggle("video-visible", getById("popupSelector_constraints_video").style.display !== "none");
 }
 function toggleUserUser(ele) {
 	ele = ele || getById("advancedOptionsGeneral");
@@ -56339,7 +56339,7 @@ function toggleUserUser(ele) {
 	getById("popupSelector_user_settings").style.visibility = "visible";
 	getById("popupSelector_constraints_video").style.display = "none";
 	getById("popupSelector_constraints_audio").style.display = "none";
-	getById("popupSelector").classList.remove("audio-visible");
+	getById("popupSelector").classList.remove("audio-visible", "video-visible");
 }
 
 async function requestBasicPermissions(constraint = { video: true, audio: true }, callback = setupWebcamSelection, miconly = false) {
@@ -57244,8 +57244,18 @@ async function shareWebsite(autostart = false, evt = false) {
 	if (autostart === false) {
 		if (document.getElementById("websiteShareType")) return;
 		window.focus();
-		var message = getTranslation("enter-website") + '<br /><select id="websiteShareType" aria-label="' + getTranslation("shared-link-type") + '"><option value="auto" data-translate="shared-link-auto">Automatic</option><option value="website" data-translate="shared-link-website">Website</option><option value="whep" data-translate="shared-link-whep">WHEP video</option></select><br /><label><span data-translate="shared-link-token">WHEP bearer token (optional; shared with viewers)</span><input id="websiteShareToken" type="password" autocomplete="off" /></label>';
+		var message = getTranslation("enter-website") +
+			'<details id="websiteShareOptions" style="margin:0 5% 10px;font-size:0.8em;">' +
+			'<summary data-translate="advanced" style="cursor:pointer;">Advanced</summary>' +
+			'<label>' + getTranslation("shared-link-type") + ' <select id="websiteShareType">' +
+			'<option value="auto" data-translate="shared-link-auto">Automatic</option>' +
+			'<option value="website" data-translate="shared-link-website">Website</option>' +
+			'<option value="whep" data-translate="shared-link-whep">WHEP video</option></select></label><br />' +
+			'<label><span data-translate="shared-link-token">WHEP bearer token (optional; shared with viewers)</span> ' +
+			'<input id="websiteShareToken" type="password" autocomplete="off" /></label></details>';
 		var pending = promptAlt(message, false, false, session.defaultIframeSrc);
+		var options = getById("websiteShareOptions");
+		options.closest(".promptModalInner").querySelector(".largeTextEntry").after(options);
 		getById("websiteShareType").onchange = function () { linkType = this.value; };
 		getById("websiteShareToken").oninput = function () { token = this.value; };
 		var iframeURL = await pending;
@@ -57260,6 +57270,10 @@ async function shareWebsite(autostart = false, evt = false) {
 	}
 	session.defaultIframeSrc = iframeURL;
 
+	if (/^\s*whep:\/\//i.test(iframeURL)) {
+		if (linkType === "auto") linkType = "whep";
+		iframeURL = iframeURL.trim().replace(/^whep:/i, "https:");
+	}
 	var parsedURL = false;
 	try {
 		parsedURL = new URL(iframeURL.indexOf("://") === -1 ? "https://" + iframeURL.trim() : iframeURL.trim());
@@ -58146,15 +58160,15 @@ function generateQRPageCallback(hash) {
 		getById("gencontent2").className = "container-inner";
 
 		getById("gencontent2").innerHTML =
-			'<br /><div id="qrcode" style="background-color:white;display:inline-block;color:black;max-width:380px;padding:35px 40px 40px 40px;">\
-			<h2 style="margin:0 0 8px 0;color:black"  data-translate="invite-link">Guest Invite Link:</h2>\
+			'<br /><div id="qrcode">\
+			<h2 data-translate="invite-link">Guest Invite Link:</h2>\
 			<a class="task grabLinks" title="Click to copy guest invite link to clipboard" onclick="copyFunction(this,event)"   \
-			style="word-break: break-all;cursor:copy;background-color:#CFC;border: 2px solid black;width:300px;padding:8px;margin:0px;color:#000;"  href="' +
+			style="cursor:copy;background-color:#CFC;" href="' +
 			sendstr +
 			'" >' +
 			sendstr +
 			' <i class="las la-paperclip" style="cursor:pointer"></i></a><br /><br /></div>\
-			<br /><br />and don\'t forget the<h2 style="color:black">OBS Browser Source Link:</h2><a class="task grabLinks" title="Click to copy or just Drag the link directly into OBS" data-drag="1" onclick="copyFunction(this,event)"  style="word-break: break-all;margin:0px;cursor:grab;background-color:#FCC;width:380px;padding:10px;border:2px solid black;margin:5px;color:#000;" href="' +
+			<br /><br />and don\'t forget the<h2>OBS Browser Source Link:</h2><a class="task grabLinks" title="Click to copy or just Drag the link directly into OBS" data-drag="1" onclick="copyFunction(this,event)"  style="cursor:grab;background-color:#FCC;" href="' +
 			viewstr +
 			'" >' +
 			viewstr +
@@ -58162,7 +58176,7 @@ function generateQRPageCallback(hash) {
 			';
 
 		if (hoststr) {
-			getById("gencontent2").innerHTML += '<br /><br /><h2 style="color:black">Host Chat Link:</h2><a class="task" title="Click to copy"  onclick="copyFunction(this,event)"  style="font-weight: bold;display: inline-flex;word-break: break-all;margin:0px;cursor:grab;background-color:#cce1ff;width:380px;padding:10px;border:2px solid black;margin:5px;color:#000;" href="' + hoststr + '" >' + hoststr + ' <i class="las la-paperclip" style="cursor:pointer"></i></a>';
+			getById("gencontent2").innerHTML += '<br /><br /><h2>Host Chat Link:</h2><a class="task" title="Click to copy"  onclick="copyFunction(this,event)"  style="cursor:grab;background-color:#cce1ff;" href="' + hoststr + '" >' + hoststr + ' <i class="las la-paperclip" style="cursor:pointer"></i></a>';
 		}
 
 		getById("gencontent2").innerHTML +=
@@ -60201,6 +60215,19 @@ function showCustomizer(arg, ele) {
 		getById("customizeLinks3").style.display = "none";
 		getById("customizeLinks").style.display = "block";
 		getById("customizeLinks" + arg).style.display = "block";
+
+		// Reveal the options above the toolbar without scrolling the embedding page.
+		var layout = getById("directorlayout");
+		var bounds = layout.getBoundingClientRect();
+		var panel = getById("customizeLinks").getBoundingClientRect();
+		var toolbar = getById("subControlButtons").getBoundingClientRect();
+		var bottom = Math.min(window.innerHeight, bounds.bottom);
+		if (toolbar.height && toolbar.top > bounds.top && toolbar.left < panel.right && toolbar.right > panel.left) {
+			bottom = Math.min(bottom, toolbar.top);
+		}
+		if (panel.bottom > bottom && panel.top > bounds.top) {
+			layout.scrollTop += Math.min(panel.bottom - bottom + 10, panel.top - bounds.top);
+		}
 	}
 }
 
@@ -69574,8 +69601,6 @@ function isMeshcastStudioPublish() {
 
 function setMeshcastStudioPublishStatus(state, messageKey) {
 	if (!isMeshcastStudioPublish()) return;
-	document.title = getTranslation("meshcast-publish-" + state);
-	var panel = document.getElementById("meshcastPublishError");
 	// A late peer connection event can arrive after the publisher tab stopped sharing.
 	if (session.streamSrc && !session.streamSrc.getVideoTracks().length) {
 		state = "failed";
@@ -69585,6 +69610,8 @@ function setMeshcastStudioPublishStatus(state, messageKey) {
 		state = "no-audio";
 	}
 	document.documentElement.dataset.meshcastPublish = state;
+	document.title = getTranslation("meshcast-publish-" + state);
+	var panel = document.getElementById("meshcastPublishError");
 	if (!messageKey) {
 		if (panel) panel.remove();
 		return;

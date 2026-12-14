@@ -7106,7 +7106,7 @@ WebRTC.Media = (function () {
 							if (msg.scene) { // scene 0 shoud auto load everyone, so ignore that case
 								if (session.scene === msg.scene) {
 									if (msg.action == "display") {
-										if (msg.value && msg.target) { // this is so we know what is added or not to the scene.  Useful for knowing what to load and what to load on demand.
+										if (msg.value && msg.value !== "0" && msg.target) { // The director sends "0" when a scene button is turned off.
 											if (!session.activatedStreams.has(msg.target)) {
 
 												// Keep only the latest pending add; this queue is just a lazy connection bridge.
@@ -21076,144 +21076,93 @@ WebRTC.Media = (function () {
 		session.hostedTransfers.push(session.chunkedTransferChannels[UUID]);
 	};
 
-	session.recieveFile = async function (pc, UUID, channel) {
-		log("Created transfer channel");
+	session.recieveFile = function (pc, UUID, channel) {
+		channel.binaryType = "arraybuffer";
+		var idx = -1;
+		var transfer;
+		var writer;
+		var received = 0;
+		var lastWrite = Promise.resolve();
+		var ended = false;
+		var finished = false;
+		var closeTimer;
 
-		var transferchannel = channel;
-		transferchannel.binaryType = "arraybuffer";
-
-		var receivedBuffers = "";
-		var receivedBuffersSize = 0;
-		var details = false;
-		var idx = false;
-		//readable.pipeTo(streamSaver.createWriteStream(transferchannel.label.toString()));
-		var writing = 0;
-		var file = {};
-		//file.writer =  writable.getWriter();;
-		/* var downloadFile = (blob, fileName) => {
-		  var a = document.createElement('a');
-		  var url = window.URL.createObjectURL(blob);
-		  a.href = url;
-		  a.download = fileName;
-		  a.click();
-		  window.URL.revokeObjectURL(url);
-		  a.remove()
-		}; */
-
-		transferchannel.onopen = e => {
-			log("Opened transfer channel");
-		};
-
-		transferchannel.onmessage = e => {
-			if (!details) {
+		function finish(status) {
+			finished = true;
+			if (transfer && transfer.dc === channel) {
+				delete transfer.cancel;
+				transfer.status = status;
+				updateDownloadLink(idx);
+			}
+			if (status === 5 && !ended && channel.readyState === "open") {
+				// Let the sender close first so Firefox drains queued packets before reusing the channel ID.
 				try {
-					details = JSON.parse(e.data);
-					if (details.type == "filetransfer") {
-						var { readable, writable } = new TransformStream({
-							transform: (chunk, ctrl) => chunk.arrayBuffer().then(b => ctrl.enqueue(new Uint8Array(b)))
-						});
-						file.writer = writable.getWriter();
-						readable.pipeTo(streamSaver.createWriteStream(details.filename));
-
-						for (var i = 0; i < transferList.length; i++) {
-							if (transferList[i].id == details.id) {
-								transferList[i].dc = transferchannel;
-								idx = i;
-								transferList[idx].status = 2;
-								updateDownloadLink(idx);
-								break;
-							}
-						}
-					} else {
-						errorlog("Not supported; expected 'filetransfer'");
-					}
-					warnlog(details);
+					channel.send("EOF2");
+					closeTimer = setTimeout(function () { channel.close(); }, 1500); // Older senders ignore EOF2.
 					return;
-				} catch (e) {
-					errorlog(e);
-				}
+				} catch (e) {}
 			}
+			channel.close();
+		}
+
+		function cancel() {
+			if (finished) return;
+			finish(5);
+			if (writer) writer.abort().catch(errorlog);
+		}
+
+		channel.onmessage = function (event) {
+			if (finished || ended) return;
+			var data = event.data;
 			try {
-				var data = e.data;
-				if (data == "EOF1") {
-					log("Transfer was completed successfully");
-					try {
-						transferchannel.close();
-					} catch (e) { }
-					transferList[idx].status = 3;
+				if (!transfer) {
+					var details = JSON.parse(data);
+					if (details.type !== "filetransfer") return cancel();
+					// Repeated offers can have the same file ID. Update the one requested.
+					idx = transferList.findIndex(function (file) {
+						return file.id === details.id && file.UUID === UUID && file.status === 1;
+					});
+					if (idx === -1) return cancel();
+					transfer = transferList[idx];
+					transfer.dc = channel;
+					if (!Number.isSafeInteger(details.size) || details.size < 0 || details.size !== transfer.size) return cancel();
+					transfer.status = 2;
+					transfer.cancel = cancel;
+					writer = streamSaver.createWriteStream(details.filename, cancel).getWriter();
+					writer.closed.catch(cancel);
 					updateDownloadLink(idx);
-					return;
-				} else if (data == "EOF2") {
-					warnlog("Transfer was cnacelled by remote user; parital file saved.");
-					try {
-						transferchannel.close();
-					} catch (e) { }
-					transferList[idx].status = 5;
-					updateDownloadLink(idx);
-					return;
-				} else {
-					// saving the data chunk. must STREAM to disk, rather than keep in memory; or should.
-					try {
-						writing += 1;
-						try {
-							var ab = [new Uint8Array(data)];
-							if (file.writer) {
-								file.writer.write(new Blob(ab));
-							} else {
-								//if (transferList[idx].buffer){ // disabling the ability to buffer for now.
-								//	transferList[idx].buffer.push(ab[0]);
-								//} else {
-								//	transferList[idx].buffer = ab;
-								//}
-							}
-						} catch (e) {
-							errorlog(e);
-						}
-						writing -= 1;
-						receivedBuffersSize += data.byteLength;
-						var completion = receivedBuffersSize / details.size;
-						transferList[idx].completed = completion;
-						updateDownloadLink(idx);
-					} catch (e) {
-						errorlog(e);
-					}
 					return;
 				}
-			} catch (err) {
-				errorlog(err);
+
+				if (data === "EOF1") {
+					if (received !== transfer.size) return cancel();
+					// The sender closes its channel immediately after EOF. Let queued writes drain.
+					ended = true;
+					lastWrite.then(function () {
+						if (!finished) return writer.close();
+					}).then(function () {
+						if (!finished) finish(3);
+					}).catch(cancel);
+					return;
+				}
+				if (data === "EOF2" || !(data instanceof ArrayBuffer) || received + data.byteLength > transfer.size) return cancel();
+
+				lastWrite = writer.write(new Uint8Array(data));
+				lastWrite.catch(cancel);
+				received += data.byteLength;
+				transfer.completed = transfer.size ? received / transfer.size : 0;
+				updateDownloadLink(idx);
+			} catch (error) {
+				errorlog(error);
+				cancel();
 			}
 		};
 
-		transferchannel.onclose = e => {
-			if (writing <= 0) {
-				if (file.writer) {
-					setTimeout(
-						function (writer, writing) {
-							if (writing <= 0) {
-								writer.close();
-								writer = null;
-							} else {
-								setTimeout(
-									function (writer, writing) {
-										writer.close();
-										writer = null;
-									},
-									5000,
-									writer
-								);
-							}
-						},
-						1000,
-						file.writer,
-						writing
-					);
-				}
-			}
-
-			transferchannel = null;
-			return;
+		channel.onerror = cancel;
+		channel.onclose = function () {
+			clearTimeout(closeTimer);
+			if (!ended) cancel();
 		};
-		return;
 	};
 
 	async function playoutBuffer(dbq, start = false) {

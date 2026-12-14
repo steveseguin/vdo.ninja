@@ -896,7 +896,7 @@
     "room-name": "Имя комнаты",
     "optional-room-password-here": "Пароль (необязательно)",
     "optional": "По желанию",
-    "give-this-media-source-a-name-optional-": "Подписать данный источник (по желанию)",
+    "give-this-media-source-a-name-optional-": "Имя источника (необязательно)",
     "add-an-optional-password": "Добавить пароль для комнаты",
     "enter-room-name-here": "Введите название комнаты",
     "-": "Введите пароль комнаты",

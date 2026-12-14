@@ -2363,7 +2363,13 @@
 	
 	$(function(){
 		$( "#containermenu" ).sortable({
-			stop: function( event, ui ) {saveSession();},
+			update: function() {
+				if (!canSaveMixerLayouts()) {
+					$(this).sortable("cancel");
+					return;
+				}
+				saveSession(true);
+			},
 			disabled: mixerRemote,
 			distance: 20
 		});
@@ -3380,9 +3386,11 @@
 	}
 	
 	var savedSession = mixerRemote ? false : getStorage("savedSession");
+	var lastMixerLayouts = "";
 	
 	if (savedSession){
 		savedSession = JSON.parse(savedSession);
+		lastMixerLayouts = JSON.stringify([savedSession.layouts, savedSession.obsScenes]);
 		applySettings();
 	} else {
 		savedSession = mixerRemote ? {layouts: [], obsScenes: [], settings: {}} : initialLayouts;
@@ -3405,6 +3413,9 @@
 	
 	var guestPositions = {};
 	
+	var lastMixerSettings = getMixerSettings();
+	var lastMixerSlots = JSON.stringify(normalizeMixerSlotReservations(reservedSlots));
+
 	function submitChange(element){
 		if (element.checked){
 			updateOnSlotChange=true;
@@ -3507,7 +3518,7 @@
 			}
 			if ("layouts" in obj){
 				var yes = confirm("Are you sure? This will clear the current session");
-				if (!yes){return;}
+				if (!yes || !canSaveMixerLayouts()){return;}
 				savedSession = obj;
 				applySettings();
 				document.getElementById("containermenu").innerHTML = "";
@@ -3521,7 +3532,7 @@
 						drawLayout(savedSession.layouts[i]);
 					}
 				}
-				saveSession();
+				saveSession(true, true);
 				alert("The saved session has been imported and loaded.");
 			} else {
 				alert("File contains no valid session information");
@@ -3534,7 +3545,7 @@
 	function resetLayouts(){
 		if (mixerRemote){return;}
 		var yes = confirm("Are you sure? This will reset all the layouts.");
-		if (!yes){return;}
+		if (!yes || !canSaveMixerLayouts()){return;}
 	
 		document.getElementById("containermenu").innerHTML = "";
 	
@@ -3547,7 +3558,7 @@
 		for (var i in savedSession.layouts){
 			drawLayout(savedSession.layouts[i]);
 		}
-		saveSession();
+		saveSession(true);
 	}
 	
 	function updateLayouts(layoutNames=false){
@@ -3593,7 +3604,7 @@
 		if (mixerRemote){return;}
 	
 		var yes = confirm("Are you sure? This will delete all the layouts.");
-		if (!yes){return;}
+		if (!yes || !canSaveMixerLayouts()){return;}
 	
 		document.getElementById("containermenu").innerHTML = "";
 	
@@ -3604,7 +3615,7 @@
 		for (var i in savedSession.layouts){
 			drawLayout(savedSession.layouts[i]);
 		}
-		saveSession();
+		saveSession(true);
 	}
 	
 	var injectCSS = `
@@ -3979,7 +3990,7 @@
 		}
 		if (data.action !== "save" && data.action !== "remove"){return;}
 		// Compare the edited preset, so simultaneous edits to other presets remain valid.
-		if (data.name && (!canvas || canvas.layout !== data.original || (canvas.obsSceneName || "") !== data.originalOBS)){
+		if (!canSaveMixerLayouts(false) || (data.name && (!canvas || canvas.layout !== data.original || (canvas.obsSceneName || "") !== data.originalOBS))){
 			sendMixerState(UUID, {conflict: true, requestId: data.requestId});
 			return;
 		}
@@ -3993,7 +4004,7 @@
 			return;
 		}
 		result.requestId = data.requestId;
-		saveSession();
+		saveSession(true);
 		sendMixerState(UUID, result);
 	}
 
@@ -4411,6 +4422,13 @@
 			}
 		}
 		
+		if (!mixerRemote && !lastMixerLayouts){
+			// The default layouts acquire their slot numbers when drawn.
+			var defaults = {};
+			readMixerLayouts(defaults);
+			lastMixerLayouts = JSON.stringify([defaults.layouts, defaults.obsScenes]);
+		}
+
 		document.getElementById("chatModule").classList.remove("hidden");
 		if (window.innerWidth <= 700){
 			toggleChat();
@@ -7359,6 +7377,7 @@ function settings() {
 			return false;
 		}
 		
+		if (!canSaveMixerLayouts()){return false;}
 		if (makenew){
 			var canvasContainer = drawLayout(scene); 
 			var savedCanvas = canvasContainer.querySelector("canvas");
@@ -7394,7 +7413,7 @@ function settings() {
 			popupMessage(event, "Layout saved");
 		}
 		
-		saveSession();
+		saveSession(true);
 		var savedPreset = findMixerLayout(editor.sceneName);
 		if (savedPreset){
 			editor.mixerOriginalLayout = savedPreset.layout;
@@ -7417,6 +7436,7 @@ function settings() {
 			requestMixerControl({action: "remove", name: editor.sceneName, original: editor.mixerOriginalLayout, originalOBS: editor.mixerOriginalOBS}, true);
 			return;
 		}
+		if (!canSaveMixerLayouts()){return;}
 		var sceneName = document.getElementById("canvas").sceneName || false;
 		if (sceneName){
 			var eles = document.getElementById("containermenu").children;
@@ -7430,39 +7450,43 @@ function settings() {
 		}
 		popupMessage(event, "Layout removed");
 		closeScene();
-		saveSession();
+		saveSession(true);
 	}
 	
-	function saveSession(){ 
-		if (mixerRemote){return;}
+	function canSaveMixerLayouts(promptUser=true){
+		var stored = JSON.parse(getStorage("savedSession") || "null");
+		if (!stored || JSON.stringify([stored.layouts, stored.obsScenes]) === lastMixerLayouts){return true;}
+		if (!promptUser){return false;}
+		return confirm(iframe.contentWindow.getTranslation("mixer-replace-layouts"));
+	}
+
+	function getMixerSettings(){
+		return {
+			updateOnSlotChange: updateOnSlotChange,
+			assignSlotToGuest: assignSlotToGuest,
+			slotReservationsEnabled: slotReservationsEnabled,
+			toggleLabel: toggleLabel,
+			toggleBroadcast: toggleBroadcast,
+			obfuscateInvites: obfuscateInvites,
+			additionalParams: additionalParams,
+			syncOBS: syncOBS,
+			remoteSyncOBS: remoteSyncOBS,
+			aspectRatio: aspectRatio,
+			pixelDensity: pixelDensity,
+			absolutePixel: absolutePixel,
+			showDirector: showDirector,
+			showRecordingLabels: showRecordingLabels,
+			toggleEchoInvite: toggleEchoInvite,
+			toggleDenoiseInvite: toggleDenoiseInvite,
+			toggleAutogainInvite: toggleAutogainInvite,
+			advancedMode: advancedMode
+		};
+	}
+
+	function readMixerLayouts(target){
 		var layouts = document.querySelectorAll(".canvasContainer>canvas");
-		savedSession.layouts = [];
-		savedSession.settings = {};
-		savedSession.settings.updateOnSlotChange = updateOnSlotChange;
-		savedSession.settings.assignSlotToGuest = assignSlotToGuest;
-		savedSession.settings.slotReservationsEnabled = slotReservationsEnabled;
-		savedSession.reservedSlots = normalizeMixerSlotReservations(reservedSlots);
-		savedSession.settings.toggleLabel = toggleLabel;
-		savedSession.settings.toggleBroadcast = toggleBroadcast;
-		savedSession.settings.obfuscateInvites = obfuscateInvites;
-		savedSession.settings.additionalParams = additionalParams;
-		savedSession.settings.syncOBS = syncOBS;
-		savedSession.settings.remoteSyncOBS = remoteSyncOBS;
-		savedSession.settings.aspectRatio = aspectRatio;
-		savedSession.settings.pixelDensity = pixelDensity;
-		savedSession.settings.absolutePixel = absolutePixel;
-		savedSession.settings.showDirector = showDirector;
-		savedSession.settings.showRecordingLabels = showRecordingLabels;
-		//savedSession.settings.autoMixerSceneName = autoMixerSceneName;
-		savedSession.settings.toggleEchoInvite = toggleEchoInvite;
-		savedSession.settings.toggleDenoiseInvite = toggleDenoiseInvite;
-		savedSession.settings.toggleAutogainInvite = toggleAutogainInvite;
-		
-		
-		savedSession.settings.advancedMode = advancedMode;
-		
-		savedSession.version = 1;
-		savedSession.obsScenes = [];
+		target.layouts = [];
+		target.obsScenes = [];
 		
 		for (var i=0;i<layouts.length;i++){
 			if (!layouts[i].layout){
@@ -7470,14 +7494,47 @@ function settings() {
 				continue;
 			}
 			try {
-				savedSession.layouts.push(JSON.parse(layouts[i].layout));
+				target.layouts.push(JSON.parse(layouts[i].layout));
 				var obs = layouts[i].obsSceneName || false;
-				savedSession.obsScenes.push(obs);
+				target.obsScenes.push(obs);
 			} catch(e){
 				errorlog(e);
 			}
 		}
-		setStorage("savedSession", JSON.stringify(savedSession));
+	}
+
+	function saveSession(saveLayouts=false, importing=false){
+		if (mixerRemote){return;}
+		readMixerLayouts(savedSession);
+		savedSession.settings = getMixerSettings();
+		savedSession.reservedSlots = normalizeMixerSlotReservations(reservedSlots);
+		savedSession.version = 1;
+
+		// Keep this room's live layout unchanged when another tab saves its own session.
+		var stored = JSON.parse(getStorage("savedSession") || "null");
+		if (!stored || importing){
+			stored = savedSession;
+		} else {
+			if (saveLayouts){
+				stored.layouts = savedSession.layouts;
+				stored.obsScenes = savedSession.obsScenes;
+			}
+			stored.settings = stored.settings || {};
+			for (var key in savedSession.settings){
+				if (savedSession.settings[key] !== lastMixerSettings[key] || !(key in stored.settings)){
+					stored.settings[key] = savedSession.settings[key];
+				}
+			}
+			if (JSON.stringify(savedSession.reservedSlots) !== lastMixerSlots){
+				stored.reservedSlots = savedSession.reservedSlots;
+			}
+		}
+		setStorage("savedSession", JSON.stringify(stored));
+		if (stored === savedSession || saveLayouts){
+			lastMixerLayouts = JSON.stringify([stored.layouts, stored.obsScenes]);
+		}
+		lastMixerSettings = savedSession.settings;
+		lastMixerSlots = JSON.stringify(savedSession.reservedSlots);
 		
 		if (iframe){
 			if (remoteSyncOBS){

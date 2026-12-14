@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4074" />
+		<link rel="stylesheet" href="./main.css?ver=4075" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -87,7 +87,7 @@
 		<span itemprop="thumbnail" itemscope itemtype="http://schema.org/ImageObject">
 			<link itemprop="url" href="./media/vdoNinja_logo_full.png" />
 		</span>
-		<script type="text/javascript" crossorigin="anonymous"  src="./thirdparty/CodecsHandler.js?ver=38"></script>
+		<script type="text/javascript" crossorigin="anonymous"  src="./thirdparty/CodecsHandler.js?ver=39"></script>
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/aes.js"></script>
 		<script>
 			var startupCdnRedirecting = false;
@@ -98,7 +98,7 @@
 				}
 			}
 		</script>
-		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1002" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1003" onerror="retryStartupOnBackup()"></script>
 		<input id="zoomSlider" type="range" style="display: none;" />
 		<span id="electronDragZone" style="display:none;pointer-events: none; z-index:-10; position:absolute;top:0;left:0;width:100%;height:2%;min-height:20px;"></span>
 		<div id="header">
@@ -882,7 +882,7 @@
 				<h2>
 					<span data-translate="create-reusable-invite">Create Reusable Invite</span>
 				</h2>
-				<div id="gencontent2" style="display:none; max-height: 100%;min-height: 90%;"></div>
+				<div id="gencontent2" style="display:none;min-height: 90%;"></div>
 				<div id="gencontent" class="container-inner">
 					
 					<br />
@@ -891,11 +891,11 @@
 					<br />
 					<br />
 					<p>
-						<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" style="padding: 5px; font-size: 120%;" id="videoname4" onkeyup="enterPressed(event, generateQRPage);" placeholder="Give this media source a name (optional)" size="35" maxlength="70" />
+						<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" id="videoname4" onkeyup="enterPressed(event, generateQRPage);" placeholder="Source name (optional)" data-placeholder-key="give-this-media-source-a-name-optional-" size="35" maxlength="70" />
 						<br />
 						<br />
 					</p>
-					<button style="padding: 20px;" class='gobutton' onclick="generateQRPage()">
+					<button class='gobutton' onclick="generateQRPage()">
 						<span data-translate="generate-invite-link">GENERATE THE INVITE LINK</span>
 					</button>
 					<br />
@@ -1401,38 +1401,38 @@
 					<h2 title="Invite a guest or camera source to publish into the group room" style="margin-top: 5px;"><i class="las la-video director-link-icons" ></i><span data-translate="invite-a-guest">INVITE A GUEST</span></h2>
 					<span style="margin:5px; line-height: 1.6;" data-translate='invite-users-to-join'>Guests can use the link to join the group room</span>
 					<a onclick='copyFunction(this,event)' id="director_block_1" class='task grabLinks' data-menu="context-menu" style='cursor:copy;background-color: #0003;'></a>
-					<span style="display:block;">
-						<span style="bottom: 0; margin: 22px 0 0 10px;  position: relative; display:inline-block; max-width:40%;">
+					<span class="director-link-actions">
+						<span class="director-link-option">
 							<label class="switch" title="If disabled, the invited guest will not be able to see or hear anyone in the room.">
 							<input type="checkbox" checked autocomplete="off" data-param="&do" onchange="updateLinkInverse(1,this);saveDirectorSettings();">
 							<span class="slider"></span>
 						</label>
-							<span data-translate="guests-hear-others" style="line-height:0;position:relative;top:-3px;">Guests hear others</span>
+							<span data-translate="guests-hear-others">Guests hear others</span>
 						</span>
 						<button class='pull-right' onclick='copyFunction(getById("director_block_1"),event)'><i class='las la-copy'></i><span data-translate="copy-link">Copy link</span></button>
 						<button class='pull-right' id="showCustomizerButton1"  onclick='showCustomizer(1,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
-					<span>
+					</span>
 				</div>
 			</div><div class='directorContainer half' id='directorLinks2' style='display:none;margin-top:0;'>
 				<div class='directorBlock' style="background-color: var(--green-accent);" >
 					<h2 title="Use this link in the OBS Browser Source to capture the video or audio" style="margin-left: 1px;margin-top: 5px;"><i class="las la-th-large director-link-icons" style="margin-right: 6px;" ></i> <span data-translate="capture-a-group-scene">CAPTURE A GROUP SCENE</span></h2>
 					<span style="margin:5px; line-height: 1.6;" data-translate='this-is-obs-browser-source-link'>Use in OBS or other studio software to capture the group video mix</span>
 					<a onclick='copyFunction(this,event)'  data-drag="1" draggable="true"  id="director_block_3" data-menu="context-menu" class='task grabLinks publish' style='cursor:grab;background-color: #0003;'></a>
-					<span style="display:block;">
-						<span style="bottom: 0; margin: 22px 0 0 10px;  position: relative; display:inline-block; max-width:40%;">
+					<span class="director-link-actions">
+						<span class="director-link-option">
 							<label class="switch" title="If disabled, you must manually add a video to a scene for it to appear.">
 							<input type="checkbox" checked autocomplete="off" data-param="&scene" onchange="updateLinkScene(3,this);saveDirectorSettings();">
 							<span class="slider"></span>
 						</label>
-							<span data-translate="auto-add-guests" style="line-height:0;position:relative;top:-3px;">Auto-add guests</span>
+							<span data-translate="auto-add-guests">Auto-add guests</span>
 						</span>
 						<button class='pull-right' style='font-size:1.15em' onclick='copyFunction(getById("director_block_3"),event)'><i class='las la-copy'></i><span data-translate="copy-link">Copy link</span></button>
 						<button class='pull-right' style='font-size:1.15em' id="showCustomizerButton3"  onclick='showCustomizer(3,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
-					<span>
+					</span>
 				</div>
-			</div><div class='directorContainer' id="customizeLinks" style='display:none;margin-top:0;padding-top:15px'>
-				<div class='directorBlock director-customizer-scroll' id="customizeLinks1" style='display:none;margin-top:5px;padding-bottom:0;'>
-					<div class="guest-customizer-stretch" style="display:inline-block;margin-top: 12px;   position: relative;  margin-right:10px;">
+			</div><div class='directorContainer' id="customizeLinks" style='display:none;'>
+				<div class='directorBlock director-customizer-scroll' id="customizeLinks1" style='display:none;'>
+					<div class="guest-customizer-stretch">
 						<label class="switch" title="Disables Echo Cancellation and improves audio quality">
 						<input type="checkbox" autocomplete="off" data-param="&s" onchange="updateLink(1,this);">
 						<span class="slider"></span>
@@ -1496,7 +1496,7 @@
 						<span data-translate="hide-file-sharing">Hide file sharing</span>
 						
 					</div>
-					<div  style="display:inline-block;margin-top: 12px; position: relative; margin-right:10px;">
+					<div>
 						<label class="switch" title="Request 1080p60 from the Guest instead of 720p60, if possible">
 						  <input type="checkbox" autocomplete="off" data-param="&q" onchange="updateLink(1,this);">
 						  <span class="slider"></span>
@@ -1567,7 +1567,7 @@
 						<span data-translate="screen-share-bitrate">Screen share bitrate</span>
 						
 					</div>
-					<div class="guest-customizer-stretch" style="display:inline-block;margin-top: 12px; position: relative; margin-right:10px;">
+					<div class="guest-customizer-stretch">
 						<label class="switch" title="Increase video quality that guests in room see.">
 						  <input type="checkbox" autocomplete="off" data-param="&trb=2000" onchange="updateLink(1,this);">
 						  <span class="slider"></span>
@@ -1628,7 +1628,7 @@
 						</label>
 						<span data-translate="screen-share-only">Screen share only</span>
 					</div>
-					<div  style="display:inline-block;margin-top: 12px; position: relative; ">
+					<div>
 
 						<label class="switch" title="Use Meshcast servers to restream video data from this guest to its viewers, reducing the CPU and upload load in some cases. Will increase latency a bit.">
 						  <input type="checkbox" autocomplete="off" data-param="&meshcast" onchange="updateLink(1,this);">
@@ -1700,9 +1700,9 @@
 						</label>
 						<span data-translate="camera-muted-on-join">Camera muted on join</span>
 					</div>
-				</div><div class='directorBlock director-customizer-scroll' id="customizeLinks3" style='display:none;margin-top:5px;padding-bottom:0;'>
-					<div  style="display:inline-block; position: relative; margin-right:10px; ">
-						<div style="display:inline-block;margin-top: 12px; position: relative; margin-right:10px; ">
+				</div><div class='directorBlock director-customizer-scroll' id="customizeLinks3" style='display:none;'>
+					<div>
+						<div>
 						
 						<label class="switch">
 							<input type="checkbox" autocomplete="off" data-param="&st" onchange="updateLink(3,this, true);">
@@ -1760,7 +1760,7 @@
 							<span data-translate="show-muted-status">Show muted status</span>
 							
 						</div>
-						<div style="display:inline-block;margin-top: 12px; position: relative; margin-right:10px; ">
+						<div>
 							
 							<label class="switch" title="The active speakers are made visible automatically">
 							  <input type="checkbox" autocomplete="off" data-param="&sas" onchange="updateLink(3,this);">
@@ -1819,7 +1819,7 @@
 							
 						</div>
 						
-						<div  style="display:inline-block;margin-top: 12px; position: relative; margin-right:10px;">
+						<div>
 							<label class="switch">
 							  <input type="checkbox" autocomplete="off" data-param="&sl" onchange="updateLink(3,this, true);">
 							  <span class="slider"></span>
@@ -1878,7 +1878,7 @@
 							<span data-translate="randomize-tile-order">Randomize tile order</span>
 						</div>
 						
-						<div  style="display:inline-block;margin-top: 12px; position: relative; ">
+						<div>
 						
 							<label class="switch" title="Playback the video with mono-channel audio">
 							  <input type="checkbox" autocomplete="off" data-param="&mono" onchange="updateLink(3,this, true);">
@@ -1938,7 +1938,7 @@
 					</div>
 				</div>
 				<a href="https://params.vdo.ninja" style="color:#888;" target="_blank" >
-					<div style="display: block;float:right;font-size:70%;z-index:30;bottom:6px;right:10px;position:relative;color:#d8d8d8;" ><span data-translate="learn-more-about-params">Learn more about URL parameters at </span><span style="text-decoration: underline;">params.vdo.ninja</span>
+					<div style="float:right;text-align:right;font-size:70%;z-index:30;position:relative;color:#d8d8d8;"><span data-translate="learn-more-about-params">Learn more about URL parameters at </span><span style="text-decoration: underline;">params.vdo.ninja</span>
 					</div>
 				</a>
 			</div>
@@ -2239,7 +2239,7 @@
 					
 					<!-- Row of MIDI Buttons -->
 					<div class="row hidden advanced midi-controls" title="Remote guest plays out MIDI events. Toggles. Hold CTRL(cmd) to replay instead of toggle.">
-						<span style="flex: 1 21%; color: lightgreen; margin: auto 0;">MIDI Ctrls</span>
+						<span style="flex: 1 21%; color: var(--monitor-label, lightgreen); margin: auto 0;">MIDI Ctrls</span>
 						<button class="btn-HL-peach" data-action-type="midi-button" data-midi-note="C1" data-midi-mode="toggle" title="Toggle MIDI C1" onclick="buttonMIDI(this);">
 							<span>C1</span>
 						</button>
@@ -2260,7 +2260,7 @@
 						</button>
 					</div>
 					<div class="row hidden advanced midi-controls" title="Remote guest plays out MIDI events on Ch 1only.">
-						<span style="flex: 1 21%; color: lightgreen; margin: auto 0;">MIDI Ch 1</span>
+						<span style="flex: 1 21%; color: var(--monitor-label, lightgreen); margin: auto 0;">MIDI Ch 1</span>
 						<button class="btn-HL-purple" data-action-type="midi-button" data-midi-note="C3" data-midi-channel="1" title="Send MIDI C3 on Channel 1" onclick="buttonMIDI(this);">
 							<span>C3</span>
 						</button>
@@ -2283,7 +2283,7 @@
 					
 					<!-- Row of Channels -->
 					<div class="row advanced">
-						<span style="flex: 1 21%;color: lightgreen; margin: auto 0;">Monitor Mix</span>
+						<span style="flex: 1 21%;color: var(--monitor-label, lightgreen); margin: auto 0;">Monitor Mix</span>
 						<button class="btn-HL-paleblue" style="flex: 1 17%;" data-action-type="add-channel" title="Listen to this guest via your left audio speaker (Audio Channel 1)" onclick="changeChannelOffset(this.dataset.UUID, 0);">
 							<span>Your Left</span>
 						</button>
@@ -2292,7 +2292,7 @@
 						</button>
 					</div>
 					<div class="row advanced" title="This guest will only hear audio from your left or right mic channel. Make everyone has &stereo=1 added to their URL to enable two-channel audio.">
-						<span style="flex: 1 27%; color: #F44; margin:auto 0;">PGM / Mic</span>
+						<span style="flex: 1 27%; color: var(--program-label, #F44); margin:auto 0;">PGM / Mic</span>
 						<button class="btn-HL-paleblue" style="flex: 1 11%;" data-action-type="isolate-channel" title="This guest will only hear audio your channel 1 mic source. Make everyone has &stereo=1 added to their URL to enable two-channel audio." data-channel="1" onclick="directIsolateChannel(this.dataset.UUID, 1);">
 							<span>Ch 1</span>
 						</button>
@@ -3004,7 +3004,7 @@
 					<label for="highlightMuteFollow">Mute follows Highlight</label>
 				</span>
 				
-				<span style="margin: 20px 0 0 0;display:block" id='globalTimerDirectorSpan'>
+				<span class="room-action-pair" style="margin-top:20px" id='globalTimerDirectorSpan'>
 					<button data-action-type="create-timer-global" id="globalTimerDirectorToggle" title="Set a countdown timer that this guest sees. CTRL (cmd) + click to pause, or hold ALT to have show in scenes also." onclick="directRoomTimer(this, event);">
 						<i class="las la-clock"></i>
 						<span data-translate="create-global-timer">Create Global Count-down Timer</span>
@@ -3056,7 +3056,7 @@
 				</span>
 				
 				
-				<span style="margin: 5px 0 0 0;display:block">
+				<span class="room-action-pair">
 					<button data-action-type="local-global-record" title="Record all the guests" onclick="localGlobalRecordStart();">
 						<i class="las la-compact-disc"></i>
 						<span data-translate="local-global-record-start">Local record - start all</span>
@@ -3066,7 +3066,7 @@
 						<span data-translate="local-global-record-stop">Local record - stop all</span>
 					</button>
 				</span>
-				<span style="margin: 5px 0 0 0;display:block">	
+				<span class="room-action-pair">
 					<button data-action-type="remote-global-record" title="Record all the guests" onclick="remoteGlobalRecordStart();">
 						<i class="las la-compact-disc"></i>
 						<span data-translate="remote-global-record-start">Remote record - start all</span>
@@ -3619,8 +3619,8 @@
 			
 		</script>
 		
-		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14287" onerror="retryStartupOnBackup()"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1121" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14288" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1122" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.
 			function showStartupError(error) {
