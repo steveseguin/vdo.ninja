@@ -167,13 +167,17 @@ var miscTranslations = {
 	"press-ok-to-record": " - Keep this browser tab active when recording.\n\n - This recording option will record to your local download folder.\n\n - Quality may depend on the Internet connection between you and the guest.\n\n - Recordings may possibly fail; have a backup option!",
 	"no-streamID-provided": "No streamID was provided; one will be generated randomily.\n\nStream ID: ",
 	"alphanumeric-only": "Info: Only AlphaNumeric characters should be used for the stream ID.\n\nThe offending characters have been replaced by an underscore",
-	"stream-id-too-long": "The Stream ID should be less than 64 alPhaNuMeric characters long.\n\nWe will trim it to length.",
+	"stream-id-length-warning": "Use 64 characters or fewer for the stream ID.",
+	"room-name-too-long": "Room names can have up to 30 characters.\n\nWe will trim it to length.",
+	"stream-id-too-long": "Use 64 characters or fewer for the stream ID.\n\nWe will trim it to length.",
 	"share-with-trusted": "Share only with those you trust",
 	"pass-recommended": "A password is recommended",
 	"insecure-room-name": "Insecure room name.",
 	"allowed-chars": "Allowed chars",
 	"transfer": "transfer",
 	"armed": "armed",
+	"countdown-timer": "Countdown timer",
+	"timer-in-scenes": "This timer will also appear in scenes.",
 	"transfer-guest-to-room": "Transfer guests to room:\n\n(Please note: rooms must share the same password)",
 	"transfer-guest-to-url": "Transfer guests to new website URL.\n\nGuests will be prompted to accept unless they are using &consent",
 	"change-url": "change URL",
@@ -1878,6 +1882,7 @@ function enhanceDialogAccessibility(modal, isModal = true) {
 		if (modal.isConnected) return;
 		removal.disconnect();
 		document.removeEventListener("focusin", trackFocus);
+		if (modal.classList.contains("link-qr")) watchSettingsPanels();
 		function cancelRestore() {
 			document.removeEventListener("keyup", restoreAfterKey);
 			window.removeEventListener("blur", cancelRestore);
@@ -1929,20 +1934,22 @@ async function promptAlt(inputText, block = false, asterix = false, value = fals
 		}
 
 		if (time) {
-			modalTemplate = `<div id="modal_${promptID}" class="promptModal" style="z-index:${zindex + 2}">
+			modalTemplate = `<div id="modal_${promptID}" class="promptModal countdown-prompt" style="z-index:${zindex + 2}">
 					<div class="promptModalInner">
 						<span id="close_${promptID}" class='modalClose' data-pid="${promptID}">×</span>
-						<span class='promptModalMessage' style='margin:20px'>${inputText}</span>
-						<span style="margin:20px";>
-							<input id="input_${promptID}" title="minutes" autocorrect="off" autocapitalize="none" data-pid="${promptID}" value="0" style="width:50px;padding:4px;margin:4px;" min="0" type="number" /> minutes,
-							<input id="input_${promptID}_sec"  title="seconds" autocorrect="off" autocapitalize="none" data-pid="${promptID}" value="0"  style="width:50px;padding:4px;margin:4px;" max="59" min="0" type="number" /> seconds
-							<br /><br />
-							<input type='checkbox' id="countup_${promptID}" style="margin-left:30px" title="Count up from 0 instead" data-pid="${promptID}" /> Count up from zero instead
-						</span>
-						<br /><br />
-						<button id="submit_${promptID}" data-pid="${promptID}" style="width:120px; background-color: #fff; position: relative;border: 1px solid #999; margin: 0 0 0 30px" data-translate='ok'>✔ OK</button>
-						<button id="cancel_${promptID}" data-pid="${promptID}" style="width:120px; background-color: #fff; position: relative;border: 1px solid #999; margin: 0;" data-translate='cancel'>❌ Cancel</button>
-						<br /><br />
+						<span class="promptModalMessage">${inputText}</span>
+						<label><span data-translate="minutes">Minutes</span>
+							<input id="input_${promptID}" title="minutes" data-pid="${promptID}" value="0" min="0" type="number" />
+						</label>
+						<label><span data-translate="seconds">Seconds</span>
+							<input id="input_${promptID}_sec" title="seconds" data-pid="${promptID}" value="0" max="59" min="0" type="number" />
+						</label>
+						<label class="count-up">
+							<input type="checkbox" id="countup_${promptID}" title="Count up from 0 instead" data-pid="${promptID}" />
+							<span data-translate="count-up-from-zero">Count up from zero instead</span>
+						</label>
+						<button id="submit_${promptID}" data-pid="${promptID}" data-translate="ok">OK</button>
+						<button id="cancel_${promptID}" data-pid="${promptID}" data-translate="cancel">Cancel</button>
 					</div>
 				</div>
 				<div id="modalBackdrop_${promptID}" class="${backdropClass}" style="z-index:${zindex + 1}"></div>`;
@@ -2173,8 +2180,10 @@ async function promptAlt(inputText, block = false, asterix = false, value = fals
 			return false;
 		});
 		miniTranslate(getById("modal_" + promptID));
+		if (time) watchSettingsPanels();
 		return;
 	});
+	if (time) watchSettingsPanels();
 	return result;
 }
 
@@ -2736,16 +2745,16 @@ async function promptTransfer(value = null, bcmode = null, updateurl = null, que
 		var inputText = "<span style='font-size:1.2em'>" + getTranslation("transfer-guest-to-room").replace("\n", "</span><br /><span>") + "</span>";
 		inputText = inputText.replace(/\n/g, "<br />");
 
-		modalTemplate = `<div id="modal_${promptID}" class="promptModal" style="z-index:${zindex + 2}">
-				<div class="promptModalInner">
+		modalTemplate = `<div id="modal_${promptID}" class="promptModal transfer-dialog" style="z-index:${zindex + 2}">
+				<div class="promptModalInner transfer-prompt">
 					<span id="close_${promptID}" class='modalClose' data-pid="${promptID}">×</span>
 					<span class='promptModalMessage'>${inputText}</span>
 					<input id="input_${promptID}" data-pid="${promptID}"  type="text" autocorrect="off" autocapitalize="none" class="largeTextEntry" />
 					<span class='promptModalLabel'><input id="private_${promptID}" data-pid="${promptID}"  type="checkbox" title="Note: this won't work fully if using obfuscated links" /> Allow the guest to rejoin the transfer room on their own</span>
 					<span class='promptModalLabel'><input id="broadcast_${promptID}" data-pid="${promptID}"  type="checkbox" /> Guest will arrive in the new room in <i>broadcast</i> mode</span>
 					<span class='promptModalLabel'><input id="queued_${promptID}" data-pid="${promptID}"  type="checkbox" /> Guest will arrive in the new room in <i>queue</i> mode</span>
-					<button id="submit_${promptID}" data-pid="${promptID}" style="width:120px; background-color: #fff; position: relative;border: 1px solid #999; margin: 0 0 0 55px;" data-translate='ok'>✔ OK</button>
-					<button id="cancel_${promptID}" data-pid="${promptID}" style="width:120px; background-color: #fff; position: relative;border: 1px solid #999; margin: 0;" data-translate='cancel'>❌ Cancel</button>
+					<button id="submit_${promptID}" data-pid="${promptID}" data-translate='ok'>✔ OK</button>
+					<button id="cancel_${promptID}" data-pid="${promptID}" data-translate='cancel'>❌ Cancel</button>
 				</div>
 			</div>
 			<div id="modalBackdrop_${promptID}" class="${backdropClass}" style="z-index:${zindex + 1}"></div>`;
@@ -2815,8 +2824,10 @@ async function promptTransfer(value = null, bcmode = null, updateurl = null, que
 			return false;
 		});
 		miniTranslate(getById("modal_" + promptID));
+		watchSettingsPanels();
 		return;
 	});
+	watchSettingsPanels();
 	return result;
 }
 
@@ -3138,10 +3149,10 @@ var sanitizeStreamID = function (streamID) {
 		}
 	}
 	if (streamID_sanitized.length > 64) {
-		streamID_sanitized = streamID_sanitized.substring(0, 70); // leave room for salting
 		if (!session.cleanOutput) {
-			warnUser(getTranslation("stream-id-too-long"), false, false);
+			warnUser(getTranslation(streamID_sanitized.length > 70 ? "stream-id-too-long" : "stream-id-length-warning"), false, false);
 		}
+		streamID_sanitized = streamID_sanitized.substring(0, 70); // leave room for salting
 	}
 	return streamID_sanitized;
 };
@@ -4013,7 +4024,7 @@ var sanitizeRoomName = function (roomid) {
 	if (sanitized.length > 30) {
 		sanitized = sanitized.substring(0, 30);
 		if (!session.cleanOutput) {
-			warnUser("The Room name should be less than 31 alPhaNuMeric characters long.\n\nWe will trim it to length.");
+			warnUser(getTranslation("room-name-too-long"));
 		}
 	}
 	return sanitized;
@@ -5682,6 +5693,7 @@ function makeDraggableElement(element) {
 		document.removeEventListener("onmouseenter", dragEnd);
 
 		element.isDragging = false;
+		if (element.id === "subControlButtons") fitRoomSettings();
 	}
 
 	function drag(e) {
@@ -6053,6 +6065,7 @@ function toggleJoinRequestPanel(force = null) {
 	} else {
 		panel.classList.toggle("hidden");
 	}
+	if (!panel.classList.contains("hidden")) fitRoomSettings();
 }
 
 function addPendingJoinRequest(request) {
@@ -11276,12 +11289,18 @@ function loadQR(callback = false, value = false) {
 	}
 }
 
-function showInviteQR() {
-	var inviteURL = getById("inviteLinkURL").href;
-	warnUser("Loading QR Code...");
-	loadQR(function(url) {
-		getById("alertModalMessage").innerHTML = "";
-		var qrcode = new QRCode(getById("alertModalMessage"), {
+function showInviteQR(link = false) {
+	var inviteURL = link ? link.href : getById("inviteLinkURL").href;
+	warnUser(link ? "Loading QR Code" : "Loading QR Code...");
+	if (!link || link.id === "inviteLinkURL" || session.director) {
+		getById("alertModal").classList.add("link-qr");
+		watchSettingsPanels();
+	}
+	var message = getById("alertModalMessage");
+	loadQR(function (url) {
+		if (!message.isConnected) return;
+		message.innerHTML = "";
+		var qrcode = new QRCode(message, {
 			width: 300,
 			height: 300,
 			colorDark: "#000000",
@@ -11289,12 +11308,11 @@ function showInviteQR() {
 			useSVG: false
 		});
 		qrcode.makeCode(url);
-		getById("alertModalMessage").title = "";
-		setTimeout(function() {
-			getById("alertModalMessage").title = "";
-			if (getById("alertModalMessage").getElementsByTagName("img").length) {
-				getById("alertModalMessage").getElementsByTagName("img")[0].style.cursor = "none";
-			}
+		message.title = "";
+		setTimeout(function () {
+			message.title = "";
+			var image = message.querySelector("img");
+			if (image) image.style.cursor = "none";
 		}, 100);
 	}, inviteURL);
 }
@@ -14405,7 +14423,7 @@ function updateUserList() {
 			if (!added) {
 				getById("connectUsers").style.display = "none";
 			} else {
-				getById("connectUsers").style.display = "block";
+				getById("connectUsers").style.display = "flex";
 			}
 		} catch (e) { }
 		updateUserListActive = false;
@@ -21507,6 +21525,16 @@ function toggleFileshare(UUID = false, event = null) {
 
 	warnUser(string, false, false);
 
+	// Chat floats above ordinary alerts. Keep the file picker and its backdrop together.
+	const chat = document.getElementById("chatModule");
+	if (UUID === false && chat && chat.offsetWidth) {
+		const layer = parseInt(getComputedStyle(chat).zIndex, 10);
+		if (layer >= parseInt(getById("modalBackdrop").style.zIndex, 10)) {
+			getById("modalBackdrop").style.zIndex = layer + 1;
+			getById("alertModal").style.zIndex = layer + 2;
+		}
+	}
+
 	updateFileShare();
 }
 
@@ -21570,6 +21598,8 @@ function updateFileShare() {
 	if (session.cleanOutput) return;
 
 	const activeSharesDiv = document.getElementById('activeShares');
+	const previousList = activeSharesDiv.querySelector(".file-list");
+	const scrollTop = previousList && previousList.scrollTop;
 	activeSharesDiv.innerHTML = '';
 
 	const container = document.createElement('div');
@@ -21602,9 +21632,10 @@ function updateFileShare() {
 	fileInput.onchange = (e) => session.shareFile(e.target, false, e);
 	container.appendChild(fileInput);
 
+	let fileList = null;
 	if (!isFileManagerMinimized) {
 		// File list
-		const fileList = document.createElement('div');
+		fileList = document.createElement("div");
 		fileList.className = 'file-list';
 
 		if (!(session.hostedFiles && session.hostedFiles.length)) {
@@ -21664,6 +21695,11 @@ function updateFileShare() {
 	}
 
 	activeSharesDiv.appendChild(container);
+	if (Boolean(previousList) !== Boolean(fileList)) {
+		watchSettingsPanels();
+	}
+	// Progress updates rebuild the list while the user may be scrolling it.
+	if (fileList && scrollTop) fileList.scrollTop = scrollTop;
 }
 function getLabelForUUID(UUID) {
 	if (!UUID) return 'Unknown';
@@ -22085,15 +22121,11 @@ function directorSendMessage(ele) {
 
 	var overlayMsg = target.querySelector("[data-action-type='messaging-box-toggle']");
 	if (overlayMsg) {
-		overlayMsg.onclick = function (e) {
-			log(e.target.parentNode.parentNode);
-			if (e.target.parentNode.parentNode.overlay === true) {
-				e.target.parentNode.parentNode.overlay = false;
-				e.target.parentNode.innerHTML = "<i class='las la-bell-slash' style='font-size:170%; color:#DDD; cursor:pointer;'></i>";
-			} else {
-				e.target.parentNode.parentNode.overlay = true;
-				e.target.parentNode.innerHTML = "<i class='las la-bell' style='font-size:170%; color:#FFF; cursor:pointer;'></i>";
-			}
+		overlayMsg.onclick = function () {
+			target.overlay = !target.overlay;
+			var icon = overlayMsg.querySelector("i");
+			icon.classList.toggle("la-bell", target.overlay);
+			icon.classList.toggle("la-bell-slash", !target.overlay);
 		};
 	}
 }
@@ -24682,7 +24714,7 @@ async function directTimer(ele, event = false, manualSetTime = false) {
 			if (manualSetTime !== false) {
 				var getTime = parseFloat(manualSetTime) || 0;
 			} else {
-				var getTime = await promptAlt("Time to set count down timer", false, false, parseInt(getById("overlayClockContainer").dataset.initial), true);
+				var getTime = await promptAlt(getTranslation("countdown-timer"), false, false, parseInt(getById("overlayClockContainer").dataset.initial), true);
 			}
 			if (getTime === null) {
 				return;
@@ -24860,7 +24892,7 @@ async function directRoomTimer(ele, event = false, preSetTime = false) {
 			if (preSetTime !== false) {
 				var getTime = preSetTime;
 			} else {
-				var getTime = await promptAlt("Time to set count down timer", false, false, parseInt(getById("overlayClockContainer").dataset.initial), true);
+				var getTime = await promptAlt(getTranslation("countdown-timer"), false, false, parseInt(getById("overlayClockContainer").dataset.initial), true);
 			}
 			if (getTime === null) {
 				return;
@@ -24939,7 +24971,7 @@ async function directRoomTimer(ele, event = false, preSetTime = false) {
 			if (preSetTime !== false) {
 				var getTime = preSetTime;
 			} else {
-				var getTime = await promptAlt("Time to set count down timer .\n(This alt-timer will show in scenes-also)", false, false, parseInt(getById("overlayClockContainer").dataset.initial), true);
+				var getTime = await promptAlt(getTranslation("countdown-timer") + "\n" + getTranslation("timer-in-scenes"), false, false, parseInt(getById("overlayClockContainer").dataset.initial), true);
 			}
 			if (getTime === null) {
 				return;
@@ -27890,6 +27922,7 @@ function parseURL4Iframe(iframeURL) {
 		}
 	}
 
+	// The Electron app provides electronApi. Its absence in a regular browser is expected.
 	if (iframeURL.startsWith("http://") && !electronApi && (location.hostname !== "insecure.vdo.ninja")) {
 		try {
 			iframeURL = "https://" + iframeURL.split("http://")[1];
@@ -31944,6 +31977,7 @@ async function createRoomCallback(passAdd, passAdd2) {
 		getById("directorLinks2").style.display = "inline-block";
 
 		getById("calendarButton").style.display = "inline-block";
+		watchSettingsPanels();
 	} else {
 		getById("guestFeeds").innerHTML = "";
 	}
@@ -41942,6 +41976,7 @@ async function grabScreen(quality = 0, audio = true, videoOnEnd = false) {
 function toggleBufferSettings(UUID) {
 	getById("bufferSettings").dataset.UUID = UUID;
 	toggle(getById("bufferSettings"));
+	watchSettingsPanels();
 	if (getById("bufferSettings").style.display == "none") {
 		getById("modalBackdrop").innerHTML = ""; // Delete modal
 		getById("modalBackdrop").remove();
@@ -42018,6 +42053,7 @@ function togglePTZControls(UUID) {
 		modal.dataset.UUID = UUID;
 	}
 	toggle(modal);
+	watchSettingsPanels();
 
 	if (modal.style.display == "none") {
 		if (getById("modalBackdrop")) {
@@ -42092,12 +42128,76 @@ function togglePTZControls(UUID) {
 	}
 }
 
+function fitRoomSettings() {
+	var toolbar;
+	function fitPanel(panel) {
+		if (panel.style.display === "none" || !panel.firstElementChild) return;
+
+		var transfer = panel.classList.contains("transfer-dialog");
+		if (transfer) panel.classList.remove("compact-transfer");
+		if (!toolbar) toolbar = getById("subControlButtons").getBoundingClientRect();
+		var files = panel.id === "activeShares";
+		var bounds = (files ? panel.firstElementChild : panel).getBoundingClientRect();
+		var overlaps = toolbar.left < bounds.right && toolbar.right > bounds.left;
+		var bottom = Math.floor(toolbar.top) - 8;
+		var centered = (panel.id === "roomSettings" && !panel.classList.contains("pinToSide")) || panel.classList.contains("countdown-prompt") || transfer;
+		var fits = centered && (window.innerHeight + panel.firstElementChild.offsetHeight) / 2 <= bottom;
+		if (panel.id === "miniTaskBar") {
+			fits = toolbar.bottom <= window.innerHeight - panel.offsetHeight;
+		} else if (panel.id === "calendar") {
+			bottom = Math.min(bottom, Math.floor(getById("miniTaskBar").getBoundingClientRect().top) - 5);
+		}
+		var aboveToolbar = !fits && overlaps && toolbar.height && toolbar.top > window.innerHeight / 2 && toolbar.top < window.innerHeight;
+		if (files) {
+			var available = (aboveToolbar ? bottom : window.innerHeight) - Math.ceil(bounds.top);
+			panel.style.setProperty("--file-available", available + "px");
+		} else if (aboveToolbar) {
+			panel.style.setProperty("--room-available", bottom + "px");
+			panel.classList.add("above-toolbar");
+			if (transfer && panel.firstElementChild.offsetHeight > bottom - 8) panel.classList.add("compact-transfer");
+		} else {
+			panel.classList.remove("above-toolbar");
+			panel.style.removeProperty("--room-available");
+		}
+	}
+	fitPanel(getById("roomSettings"));
+	fitPanel(getById("bufferSettings"));
+	fitPanel(getById("ptzControlsModal"));
+	fitPanel(getById("activeShares"));
+	document.querySelectorAll(".countdown-prompt, .transfer-dialog, #alertModal.link-qr").forEach(fitPanel);
+	if (session.director) {
+		if (getById("calendarButton").offsetWidth) {
+			fitPanel(getById("miniTaskBar"));
+			fitPanel(getById("calendar"));
+		}
+		var requests = getById("joinRequestPanel");
+		if (!requests.classList.contains("hidden")) fitPanel(requests);
+	}
+}
+
+function watchSettingsPanels() {
+	var room = getById("roomSettings");
+	if (!session.director && room.style.display === "none" && getById("bufferSettings").style.display === "none" && getById("ptzControlsModal").style.display === "none" && !document.querySelector(".countdown-prompt, .transfer-dialog, #alertModal.link-qr, #activeShares .file-list")) {
+		window.removeEventListener("resize", fitRoomSettings);
+		if (room.resizeObserver) room.resizeObserver.disconnect();
+		return;
+	}
+	window.addEventListener("resize", fitRoomSettings);
+	if (window.ResizeObserver) {
+		if (!room.resizeObserver) room.resizeObserver = new ResizeObserver(fitRoomSettings);
+		room.resizeObserver.observe(getById("subControlButtons"));
+		if (room.firstElementChild) room.resizeObserver.observe(room.firstElementChild);
+	}
+	fitRoomSettings();
+}
+
 function toggleRoomSettings() {
 	var panel = getById("roomSettings");
 	var launcher = getById("roomsettingsbutton");
 	var returnFocus = document.hasFocus() && panel.contains(document.activeElement);
 	toggle(panel);
-	if (getById("roomSettings").style.display == "none") {
+	watchSettingsPanels();
+	if (panel.style.display === "none") {
 		if (returnFocus && launcher.getClientRects().length) launcher.focus({ preventScroll: true });
 		//getById("modalBackdrop").innerHTML = ''; // Delete modal
 		//getById("modalBackdrop").remove();
@@ -56301,7 +56401,7 @@ function toggleAudioUser(ele) {
 	getById("popupSelector_constraints_loading").style.visibility = "visible";
 	getById("popupSelector_constraints_video").style.display = "none";
 	getById("popupSelector_user_settings").style.display = "none";
-	getById("popupSelector").classList.remove("video-visible");
+	getById("popupSelector").classList.remove("video-visible", "user-visible");
 	getById("popupSelector").classList.toggle("audio-visible", getById("popupSelector_constraints_audio").style.display !== "none");
 }
 function toggleVideoUser(ele) {
@@ -56326,7 +56426,7 @@ function toggleVideoUser(ele) {
 	getById("popupSelector_constraints_loading").style.visibility = "visible";
 	getById("popupSelector_constraints_audio").style.display = "none";
 	getById("popupSelector_user_settings").style.display = "none";
-	getById("popupSelector").classList.remove("audio-visible");
+	getById("popupSelector").classList.remove("audio-visible", "user-visible");
 	getById("popupSelector").classList.toggle("video-visible", getById("popupSelector_constraints_video").style.display !== "none");
 }
 function toggleUserUser(ele) {
@@ -56340,6 +56440,7 @@ function toggleUserUser(ele) {
 	getById("popupSelector_constraints_video").style.display = "none";
 	getById("popupSelector_constraints_audio").style.display = "none";
 	getById("popupSelector").classList.remove("audio-visible", "video-visible");
+	getById("popupSelector").classList.toggle("user-visible", getById("popupSelector_user_settings").style.display !== "none");
 }
 
 async function requestBasicPermissions(constraint = { video: true, audio: true }, callback = setupWebcamSelection, miconly = false) {
@@ -58489,6 +58590,7 @@ function pauseVideo(videoEle, update = true) {
 				getById(lastMenu).classList.remove("context-menu--active");
 
 				document.removeEventListener("click", menuClickListener);
+				window.removeEventListener("resize", fitMenu);
 				menu.querySelectorAll("input").forEach(ele => {
 					ele.removeEventListener("input", handleInputElement);
 				});
@@ -58500,6 +58602,7 @@ function pauseVideo(videoEle, update = true) {
 			menuState = 1;
 			menu.classList.add("context-menu--active");
 			document.addEventListener("click", menuClickListener);
+			if (menu.id === "context-menu-video") window.addEventListener("resize", fitMenu);
 			menu.querySelectorAll("input").forEach(ele => {
 				ele.addEventListener("input", handleInputElement);
 			});
@@ -58517,6 +58620,7 @@ function pauseVideo(videoEle, update = true) {
 			menu.classList.remove("context-menu--active");
 
 			document.removeEventListener("click", menuClickListener);
+			window.removeEventListener("resize", fitMenu);
 			menu.querySelectorAll("input").forEach(ele => {
 				ele.removeEventListener("input", handleInputElement);
 			});
@@ -58533,12 +58637,25 @@ function pauseVideo(videoEle, update = true) {
 			errorlog(e);
 			return;
 		}
+		fitMenu();
+		if (menu.id === "context-menu-video") menu.scrollTop = 0;
+	}
 
-		menuWidth = menu.offsetWidth + 4;
-		menuHeight = menu.offsetHeight + 4;
-
+	function fitMenu() {
 		windowWidth = window.innerWidth;
 		windowHeight = window.innerHeight;
+
+		if (menu.id === "context-menu-video") {
+			// Measure the visible commands at their normal spacing first.
+			menu.classList.remove("context-menu--compact", "context-menu--scroll");
+			if (menu.offsetHeight > windowHeight) {
+				menu.classList.add("context-menu--compact");
+				if (menu.offsetHeight > windowHeight) menu.classList.add("context-menu--scroll");
+			}
+		}
+		menuWidth = menu.offsetWidth + 4;
+		menuHeight = menu.offsetHeight + 4;
+		if (menu.id === "context-menu-video") menuHeight = Math.min(menuHeight, windowHeight);
 
 		if (windowWidth - clickCoordsX < menuWidth) {
 			menu.style.left = windowWidth - menuWidth + "px";
@@ -58713,25 +58830,7 @@ function pauseVideo(videoEle, update = true) {
 				taskItemInContext.textContent = response;
 			}
 		} else if (link.getAttribute("data-action") === "QRCode") {
-			warnUser("Loading QR Code");
-			loadQR(function tt(url) {
-				getById("alertModalMessage").innerHTML = "";
-				var qrcode = new QRCode(getById("alertModalMessage"), {
-					width: 300,
-					height: 300,
-					colorDark: "#000000",
-					colorLight: "#FFFFFF",
-					useSVG: false
-				});
-				qrcode.makeCode(url);
-				getById("alertModalMessage").title = "";
-				setTimeout(function () {
-					getById("alertModalMessage").title = "";
-					if (getById("alertModalMessage").getElementsByTagName("img").length) {
-						getById("alertModalMessage").getElementsByTagName("img")[0].style.cursor = "none";
-					}
-				}, 100);
-			}, taskItemInContext.href);
+			showInviteQR(taskItemInContext);
 		} else if (link.getAttribute("data-action") === "ShowStats") {
 			if (session.statsMenu === false) {
 				// &nostats / &stats=0; opening the panel here would just leave an empty box
@@ -66845,6 +66944,8 @@ async function effectsDynamicallyUpdate(event, ele) {
 	getById("selectImageOverlay3").style.display = "none";
 	getById("selectEffectAmount").style.display = "none";
 	getById("selectEffectAmount3").style.display = "none";
+	getById("effectsDiv").classList.toggle("digital-zoom", session.effect === "7");
+	getById("effectsDiv3").classList.toggle("digital-zoom", session.effect === "7");
 
 	if (session.longpipe && !isLongpipeBackedEffect(session.effect)) {
 		destroyLongpipePipeline();
@@ -68695,6 +68796,15 @@ async function startPublishing() {
 		session.whipOutAudioBitrate = parseInt(getById("whipoutaudiobitrate").value);
 	}
 
+	var codecSelect = getById("whipoutcodecGroupFlag");
+	var previousCodec = session.whipOutCodec;
+	if (!codecSelect.classList.contains("hidden")) {
+		var codec = codecSelect.value;
+		if (codec && codec !== "default") {
+			session.whipOutCodec = Firefox && codec === "h264" ? false : [codec];
+		}
+	}
+
 	var ret = await publishScreen();
 	if (ret) {
 		getById("publishSettings").classList.add("hidden");
@@ -68707,6 +68817,7 @@ async function startPublishing() {
 			document.title = "PUBLISHING🔴" + document.title;
 		}
 	} else {
+		session.whipOutCodec = previousCodec;
 		getById("publishSettings").classList.remove("hidden");
 	}
 	return ret;

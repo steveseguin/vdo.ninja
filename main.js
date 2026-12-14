@@ -2671,10 +2671,18 @@ async function main() {
 		session.publish = true;
 		getById("publishSettings").style.display = "block";
 		
-		if (session.recordLocal !== false){
+		if (session.recordLocal !== false) {
 			getById("startRecordingButton").classList.remove("hidden");
-			//session.autorecord = true;
-			//getById("startPublishingButton").classList.add("hidden");
+			var publishPanel = getById("publishSettings");
+			if (getById("startPublishingButton").classList.contains("hidden")) {
+				// These selectors configure WHIP. Local recording uses its own codec and bitrate.
+				publishPanel.classList.add("record-only");
+				miniTranslate(publishPanel.querySelector("h3"), "record-window", "Record as a Window");
+				miniTranslate(publishPanel.querySelector("small"), "record-window-instructions", "Choose this window in the browser picker. Include audio if needed.");
+			} else {
+				miniTranslate(publishPanel.querySelector("h3"), "publish-settings", "Publishing setup");
+				miniTranslate(publishPanel.querySelector("small"), "publish-record-instructions", "Choose this window in the browser picker. The settings below apply to WHIP publishing.");
+			}
 		}
 	}
 	

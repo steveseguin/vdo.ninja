@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4075" />
+		<link rel="stylesheet" href="./main.css?ver=4078" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -87,7 +87,7 @@
 		<span itemprop="thumbnail" itemscope itemtype="http://schema.org/ImageObject">
 			<link itemprop="url" href="./media/vdoNinja_logo_full.png" />
 		</span>
-		<script type="text/javascript" crossorigin="anonymous"  src="./thirdparty/CodecsHandler.js?ver=39"></script>
+		<script type="text/javascript" crossorigin="anonymous"  src="./thirdparty/CodecsHandler.js?ver=40"></script>
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/aes.js"></script>
 		<script>
 			var startupCdnRedirecting = false;
@@ -98,7 +98,7 @@
 				}
 			}
 		</script>
-		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1003" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1004" onerror="retryStartupOnBackup()"></script>
 		<input id="zoomSlider" type="range" style="display: none;" />
 		<span id="electronDragZone" style="display:none;pointer-events: none; z-index:-10; position:absolute;top:0;left:0;width:100%;height:2%;min-height:20px;"></span>
 		<div id="header">
@@ -133,7 +133,7 @@
 				<i class="las la-paperclip" style="color: #DDD;" title="Copy link to clipboard" onclick="copyFunction(document.getElementById('reshare'), event);" onmouseover="this.style.cursor='pointer'"></i>
 				<span title="Save and ask to reload the current page on next site visit" style='font-size:92%;' onclick="saveRoom(this);" onmouseover="this.style.cursor='pointer'">💾</span>
 			</div>
-			<div id="head9" style="display: inline-block;" class="hidden">
+			<div id="head9" class="hidden">
 			
 				<span id="copythisurl2"  tabindex="1" > &nbsp; 
 					<span data-translate="invite-others-to-room">Invite others with</span> <i style="color: #CCC;" class="las la-long-arrow-alt-right"></i> &nbsp; 
@@ -360,7 +360,7 @@
 			<span title="Language options" onclick="toggle(document.getElementById('languages'));" tabindex="3" role="button" aria-label="language options" aria-pressed="false" id="translateButton" onkeydown="enterPressedClick(event,this);" onkeyup="enterPressedClick(event,this);">
 				<i style="cursor: pointer;color: #d9e4eb; padding: 2px; margin: 2px 2px 0 0; font-size: 140%;" class="las la-language" aria-hidden="true"></i>
 			</span>
-			<span title="Add to Calendar" onclick="toggle(document.getElementById('calendar'));" tabindex="3" role="button" id="calendarButton" onkeydown="enterPressedClick(event,this);" onkeyup="enterPressedClick(event,this);">
+			<span title="Add to Calendar" onclick="toggle(document.getElementById('calendar')); fitRoomSettings();" tabindex="3" role="button" id="calendarButton" onkeydown="enterPressedClick(event,this);" onkeyup="enterPressedClick(event,this);">
 				<i style="cursor: pointer;  color: #d9e4eb; padding: 2px; margin: 2px 2px 0 0; font-size: 140%;" class="las la-calendar" aria-hidden="true"></i>
 			</span>
 		</span>
@@ -601,12 +601,12 @@
 								<input type="radio" checked id="fullhd" alt="1080p60 video capture" name="resolution" value="0" />
 								<label for="fullhd">
 									<span data-translate="max-resolution">High Resolution</span>
-								</label> |
+								</label> <span class="quality-separator">|</span>
 								
 								<input type="radio" id="halfhd" alt="720p60 video capture"  name="resolution" value="1" />
 								<label for="halfhd">
 									<span data-translate="balanced">Balanced</span>
-								</label> |
+								</label> <span class="quality-separator">|</span>
 								
 								<input type="radio" id="nothd" name="resolution" alt="360p30 video capture"  value="2" />
 								<label for="nothd">
@@ -805,17 +805,17 @@
 								<input type="radio" id="maxres2" name="resolution2" value="-1" />
 								<label style="cursor:help" for="maxres2" title="Attempts to capture the same resolution that the window/display is displayed at">
 									<span data-translate="highest-resolution">Highest</span>
-								</label> &nbsp;&nbsp;|&nbsp;&nbsp;
+								</label> <span class="quality-separator">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
 							
 								<input type="radio" checked id="fullhd2" name="resolution2" value="0" />
 								<label style="cursor:help" for="fullhd2" title="This will capture at up to 1920x1080 resolution, but it will use up more CPU and may reduce frame rate.">
 									<span data-translate="1080p-resolution">Full HD</span>
-								</label> &nbsp;&nbsp;|&nbsp;&nbsp;
+								</label> <span class="quality-separator">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
 								
 								<input type="radio" id="halfhd2" name="resolution2" value="1" />
 								<label style="cursor:help" for="halfhd2" title="This will capture at a medium resolution; suitable for gaming where frame rates matter more than resolution" >
 									<span data-translate="720p-balanced">Balanced</span>
-								</label> &nbsp;&nbsp;|&nbsp;&nbsp;
+								</label> <span class="quality-separator">&nbsp;&nbsp;|&nbsp;&nbsp;</span>
 								
 								<input type="radio" id="nothd2" name="resolution2" value="2" />
 								<label style="cursor:help" for="nothd2" title="This will capture at a low resolution, suitable for low powered computers or computers on poor networks">
@@ -1998,7 +1998,7 @@
 						<textarea data-action-type="messaging-box-text" autocomplete="off" placeholder="Enter your message here"></textarea>
 						
 						<span data-action-type="messaging-box-toggle" title="Toggle between the message appearing as a large overlay and as normal chat">
-							<i class="las la-bell" style="font-size:170%; color:#FFF; cursor:pointer;"></i>
+							<i class="las la-bell"></i>
 						</span>
 						<button class="message-close" data-action-type="messaging-box-close">
 							<i class="las la-times"></i>
@@ -2104,8 +2104,8 @@
 						<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="3" title="Isolate to audio channel 3" onclick="directAudioChannel(this, event);">
 							<span>C3</span>
 						</button>
-						<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="4" title="Isolate to audio channel 4" onclick="directAudioChannel(this, event);">
-							<span style="color:orange">C4</span>
+						<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="4" data-key="isolate-to-audio-channel-4" title="Channel 4 carries bass (LFE) in OBS 7.1. Use another channel for voice." onclick="directAudioChannel(this, event);">
+							<span>C4</span>
 						</button>
 						<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="5" title="Isolate to audio channel 5" onclick="directAudioChannel(this, event);">
 							<span>C5</span>
@@ -2406,8 +2406,8 @@
 					<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="3" title="Isolate to audio channel 3" onclick="directAudioChannel(this, event, true);">
 						<span>C3</span>
 					</button>
-					<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="4" title="Isolate to audio channel 4" onclick="directAudioChannel(this, event, true);">
-						<span style="color:orange">C4</span>
+					<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="4" data-key="isolate-to-audio-channel-4" title="Channel 4 carries bass (LFE) in OBS 7.1. Use another channel for voice." onclick="directAudioChannel(this, event, true);">
+						<span>C4</span>
 					</button>
 					<button class="btn-HL-paleblue" data-action-type="sceneAudioChannel" data-channel="5" title="Isolate to audio channel 5" onclick="directAudioChannel(this, event, true);">
 						<span>C5</span>
@@ -2510,12 +2510,12 @@
 							<input type="radio" checked id="fullhd3" name="resolution" value="0" />
 							<label for="fullhd3">
 								<span data-translate="max-resolution">High Resolution</span>
-							</label> |
+							</label> <span class="quality-separator">|</span>
 							
 							<input type="radio" id="halfhd3" name="resolution" value="1" />
 							<label for="halfhd3">
 								<span data-translate="balanced">Balanced</span>
-							</label> |
+							</label> <span class="quality-separator">|</span>
 							
 							<input type="radio" id="nothd3" name="resolution" value="2" />
 							<label for="nothd3">
@@ -2978,7 +2978,7 @@
 		<div id="roomSettings" role="region" aria-labelledby="roomsettingsbutton" tabindex="-1" onkeydown="if (event.key === 'Escape' &amp;&amp; !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); toggleRoomSettings(); }" class="customModelPopup" style="display:none; user-select: none;">
 			<div class="promptModalInner">
 				<span class='modalClose' onclick="toggleRoomSettings();">×</span>
-				<span class='modalClose' style="right:25px;" onclick="this.parentNode.parentNode.classList.toggle('pinToSide');getById('main').classList.toggle('makeSmallerDirectorRoom');">📌</span>
+				<span class='modalClose' style="right:25px;" onclick="this.parentNode.parentNode.classList.toggle('pinToSide');getById('main').classList.toggle('makeSmallerDirectorRoom');fitRoomSettings();">📌</span>
 				<span></span>
 				<h3 data-translate="change-room-settings">Change room settings</h3><br />
 				
@@ -2994,17 +2994,17 @@
 					<input id="ltbSettingInputManual" autocomplete="off" min="1" value="10000" onchange="getById('ltbSettingInput').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" style="width:42px;display:inline-block;text-align: center;" />
 				</span>
 				
-				<span style="margin: 20px 0 0 0;display:block" id='highlightDirectorSpan' title="Only the director's video will be visible to guests and within group scenes. (Hold CTRL/CMD to just make video larger)">
+				<span style="display:block" id='highlightDirectorSpan' title="Only the director's video will be visible to guests and within group scenes. (Hold CTRL/CMD to just make video larger)">
 					<input id="highlightDirector" style="width: 15px; height: 15px; margin:10px;" name="highlightDirector"  data-action-type="solo-video" type="checkbox" autocomplete="off" onchange="requestInfocus(this, event);" />
 					<label for="highlightDirector" data-translate="highlight-director-only-video-guests-will-see">Highlight Director (only video guests will see)</label> 
 				</span>
 
-				<span style="margin: 10px 0 0 0;display:block" id='highlightMuteFollowSpan' title="When enabled, Highlight will unmute the highlighted guest and mute the other guests. Manual unmute changes can still be made afterwards.">
+				<span style="display:block" id='highlightMuteFollowSpan' title="When enabled, Highlight will unmute the highlighted guest and mute the other guests. Manual unmute changes can still be made afterwards.">
 					<input id="highlightMuteFollow" style="width: 15px; height: 15px; margin:10px;" name="highlightMuteFollow" type="checkbox" autocomplete="off" onchange="toggleHighlightMuteFollow(this);" />
 					<label for="highlightMuteFollow">Mute follows Highlight</label>
 				</span>
 				
-				<span class="room-action-pair" style="margin-top:20px" id='globalTimerDirectorSpan'>
+				<span class="room-action-pair" id='globalTimerDirectorSpan'>
 					<button data-action-type="create-timer-global" id="globalTimerDirectorToggle" title="Set a countdown timer that this guest sees. CTRL (cmd) + click to pause, or hold ALT to have show in scenes also." onclick="directRoomTimer(this, event);">
 						<i class="las la-clock"></i>
 						<span data-translate="create-global-timer">Create Global Count-down Timer</span>
@@ -3122,10 +3122,10 @@
 			<div class="promptModalInner">
 				<span class='modalClose' onclick="toggleBufferSettings();">×</span>
 				<span></span>
-				<h3 data-translate="buffer-settings">Buffer Settings</h3><br />
+				<h3 data-translate="buffer-settings">Buffer Settings</h3>
 				<div>
-					<span data-translate="buffer-ms-label" title="Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer.">Buffer (ms): </span><input data-buffer-value='0' autocomplete="off" title="Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer." style='margin-left: 3px;padding: 2px;width: 60px;' type='number' min='0' max='180000' /><br />
-					<input type='range' autocomplete="off" min='0' max='180000' data-buffer-value='0' title="Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer." /><br />
+					<span data-translate="buffer-ms-label" title="Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer.">Buffer (ms): </span><input data-buffer-value='0' autocomplete="off" title="Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer." type='number' min='0' max='180000' />
+					<input type='range' autocomplete="off" min='0' max='180000' data-buffer-value='0' title="Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer." />
 				</div>
 			</div>
 		</div>
@@ -3153,7 +3153,7 @@
 					<label data-translate="focus">Focus:</label>
 					<input type="range" class="ptz-slider" id="ptzFocusSlider" min="-100" max="100" value="0" />
 					<span class="ptz-value" id="ptzFocusValue">0</span>
-					<button type="button" id="ptzResetAutofocusBtn" style="margin-left:10px;" data-translate="reset-autofocus">Reset Autofocus</button>
+					<button type="button" id="ptzResetAutofocusBtn" data-translate="reset-autofocus">Reset Autofocus</button>
 				</div>
 				<div class="ptz-shortcuts">
 					<p><strong data-translate="keyboard-shortcuts">Keyboard Shortcuts:</strong></p>
@@ -3168,27 +3168,17 @@
 
 		<div id="publishSettings" style="display:none; user-select: none;">
 			<div class="promptModalInner">
-				<h3 data-translate="publish-settings">Publishing setup</h3>
-				<br />
-				<small>To publish this browser window, click the start publishing button below and then select the current browser window, with audio-selected if desired.  The stream will go live afterwards, automatically.</small>
+				<h3 data-translate="publish-url">Publish via WHIP</h3>
+				<small data-translate="publish-window-instructions">Choose this window in the browser picker. Publishing starts when you share.</small>
 				<form autocomplete="off">
 					<div id="publishOutURL" class="hidden">
-						<br />
-						<span style="min-width: 85px; display: inline-block;">
-						WHIP URL
-						</span>
-						<input type="text" size="40" autocomplete="off" placeholder="➡️ WHIP URL to publish to goes here">
-						<br /><br />
+						<span>WHIP URL</span>
+						<input type="text" size="40" autocomplete="off" placeholder="https://">
 					</div>
 					
 					<div id="publishOutToken" class="hidden">
-						<span style="min-width: 85px; display: inline-block;">
-						Auth Token
-						</span>
-						
-						<input type="password" id="changeText1a" autocomplete="off" size="40" placeholder="🗝️ Authentication Bearer Token (optional)" />
-						
-						<br /><br />
+						<span>Auth Token</span>
+						<input type="password" id="changeText1a" autocomplete="off" size="40" placeholder="Optional" />
 					</div>
 					
 					<div id="advanced" style="margin: 10px 0;">
@@ -3233,13 +3223,9 @@
 						</select >
 					</div>
 				</form>
-				<br />
 				<button class="gobutton green hidden" id="startPublishingButton" onclick='startPublishing();'>⬆️ Select window and start publishing</button>
 				<button class="gobutton green hidden" id="startRecordingButton" onclick='startRecording();'>🔴 Select window and start recording</button>
-				<br />
-				<br /><br />
-				
-				<i>note: To stop the stream, simply close this browser window.</i>
+				<i data-translate="close-to-stop-publishing">Close this window to stop publishing.</i>
 			</div>
 		</div>
 		
@@ -3619,8 +3605,8 @@
 			
 		</script>
 		
-		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14288" onerror="retryStartupOnBackup()"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1122" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14291" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1124" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.
 			function showStartupError(error) {
@@ -3645,7 +3631,7 @@
 			if (new URLSearchParams(window.location.search).has("podcast")) {
 				var podcastScript = document.createElement("script");
 				podcastScript.type = "module";
-				podcastScript.src = "./podcast/bootstrap.js?v=13";
+				podcastScript.src = "./podcast/bootstrap.js?v=14";
 				podcastScript.onerror = function () { console.warn("Podcast studio could not load."); };
 				document.head.appendChild(podcastScript);
 			}

@@ -582,7 +582,7 @@
     "isolate-to-audio-channel-1": "Isolate to audio channel 1",
     "isolate-to-audio-channel-2": "Isolate to audio channel 2",
     "isolate-to-audio-channel-3": "Isolate to audio channel 3",
-    "isolate-to-audio-channel-4": "Isolate to audio channel 4",
+    "isolate-to-audio-channel-4": "Channel 4 carries bass (LFE) in OBS 7.1. Use another channel for voice.",
     "isolate-to-audio-channel-5": "Isolate to audio channel 5",
     "isolate-to-audio-channel-6": "Isolate to audio channel 6",
     "isolate-to-audio-channel-7": "Isolate to audio channel 7",
