@@ -7700,6 +7700,13 @@ input[type='checkbox'], input[type='radio'] {
 	overflow-wrap: anywhere;
 }
 .audio-controls > div > label { flex: 1; }
+#popupSelector .audio-controls > div > label { flex: 0 1 auto; margin-inline-end: auto; }
+#popupSelector .audio-controls > div > input[type=range] {
+	flex: 1 1 40px;
+	margin: 0 0 0 var(--audio-gap);
+	height: var(--audio-height);
+}
+#popupSelector .audio-controls > div > .manualInput { order: 1; }
 .advancedAudioSettings .audio-processor label, #popupSelector .audio-processor label {
 	padding-inline-start: var(--audio-gap);
 }
@@ -7882,10 +7889,14 @@ input[type='checkbox'], input[type='radio'] {
 @media (max-width: 520px), (pointer: coarse) {
 	.directorsgrid .advancedAudioSettings { max-height: none; overflow: visible; }
 	#directorlayout:has(.advancedAudioSettings:not(.hidden)) {
+		scroll-padding-top: 4px;
 		height: calc(100% - var(--audio-toolbar, 74px));
 	}
 }
 @media (max-width: 344px) {
+	/* Leave room for the original card margins on browsers without :has(). */
+	.advancedAudioSettings > div.audio-controls { max-width: calc(100vw - 42px); }
+	#guestFeeds:has(.advancedAudioSettings:not(.hidden)) .audio-controls { max-width: 100%; }
 	#guestFeeds:has(.advancedAudioSettings:not(.hidden)) {
 		display: block;
 		width: 100%;

@@ -32373,10 +32373,14 @@ function requestAudioSettings(ele) {
 	var toolbar = document.getElementById("subControlButtons");
 	if (toolbar && window.ResizeObserver && !toolbar.audioResizeObserver) {
 		toolbar.audioResizeObserver = new ResizeObserver(function () {
+			var layout = getById("directorlayout");
 			var height = toolbar.getBoundingClientRect().height;
-			getById("directorlayout").style.setProperty("--audio-toolbar", height + 14 + "px");
+			var top = Math.max(0, layout.getBoundingClientRect().top);
+			layout.style.setProperty("--audio-toolbar", Math.ceil(top + height + (height ? 14 : 0)) + "px");
 		});
 		toolbar.audioResizeObserver.observe(toolbar);
+		var header = document.getElementById("header");
+		if (header) toolbar.audioResizeObserver.observe(header);
 	}
 	var UUID = ele.dataset.UUID;
 
@@ -51455,6 +51459,15 @@ function appendAudioSlider(container, label, input, number, unit, resetValue) {
 	if (!label.id) label.id = input.id + "_label";
 	number.setAttribute("aria-labelledby", label.id);
 	number.title = label.title || label.textContent + " (" + unit + ")";
+	var previousValue;
+	number.onfocus = function () { previousValue = number.value; };
+	number.onkeydown = function (event) {
+		if (event.key === "Escape") number.value = previousValue;
+		if (event.key === "Escape" || event.key === "Enter") {
+			event.stopPropagation();
+			number.blur();
+		}
+	};
 	if (resetValue !== undefined) {
 		input.title = getTranslation("audio-slider-reset");
 		input.ondblclick = function () {
@@ -51809,7 +51822,7 @@ function appendAudioGateButton(container, data, UUID) {
 	button.title = getTranslation("audio-gate-settings");
 	button.setAttribute("aria-label", button.title);
 	button.setAttribute("aria-haspopup", "dialog");
-	button.innerHTML = '<i class="las la-chart-line" aria-hidden="true"></i>';
+	button.innerHTML = '<i class="las la-signal" aria-hidden="true"></i>';
 	button.onclick = function () { openAudioProcessing(UUID, data, "gate"); };
 	container.insertBefore(button, container.querySelector("select"));
 }
@@ -53135,7 +53148,7 @@ function updateDirectorsAudio(dataN, UUID) {
 			var label = document.createElement("label");
 			label.id = "label_" + i + "_" + n + "_" + UUID;
 			label.htmlFor = "constraints_" + i + "_" + n + "_" + UUID;
-			label.innerText = capitalizeFirstLetter(i).replace(/([a-z])([A-Z])/g, "$1 $2") + ":";
+			miniTranslate(label, "audio-gate-panel");
 			label.style = "display:inline-block; padding:0;";
 			label.dataset.keyname = i;
 			label.dataset.track = n;
@@ -54026,7 +54039,7 @@ function listAudioSettings() {
 					manualInput.dataset.keyname = i;
 					manualInput.dataset.deviceid = track0.id;
 					manualInput.dataset.labelname = label.innerHTML;
-					manualInput.value = session.webAudios[webAudio].gainNode.gain.value * 100;
+					manualInput.value = Math.round(session.webAudios[webAudio].gainNode.gain.value * 10000) / 100;
 					manualInput.className = "manualInput";
 					manualInput.id = "label_" + i;
 
@@ -54285,7 +54298,7 @@ function listAudioSettings() {
 
 					label.id = "label_" + i + "_" + ii;
 					label.htmlFor = "constraints_" + i + "_" + ii;
-					label.innerText = capitalizeFirstLetter(i).replace(/([a-z])([A-Z])/g, "$1 $2") + ":";
+					miniTranslate(label, "audio-gate-panel");
 					label.style = "display:inline-block;";
 					label.dataset.keyname = i;
 					label.title = "This will reduce the gain ~80% when there is no one talking loudly";
