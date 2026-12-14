@@ -1404,10 +1404,10 @@
 					<span class="director-link-actions">
 						<span class="director-link-option">
 							<label class="switch" title="If disabled, the invited guest will not be able to see or hear anyone in the room.">
-							<input type="checkbox" checked autocomplete="off" data-param="&do" onchange="updateLinkInverse(1,this);saveDirectorSettings();">
+							<input type="checkbox" checked autocomplete="off" data-param="&do" aria-labelledby="director-link-guests-hear-others-label" onchange="updateLinkInverse(1,this);saveDirectorSettings();">
 							<span class="slider"></span>
 						</label>
-							<span data-translate="guests-hear-others">Guests hear others</span>
+							<span id="director-link-guests-hear-others-label" data-translate="guests-hear-others">Guests hear others</span>
 						</span>
 						<button class='pull-right' onclick='copyFunction(getById("director_block_1"),event)'><i class='las la-copy'></i><span data-translate="copy-link">Copy link</span></button>
 						<button class='pull-right' id="showCustomizerButton1"  onclick='showCustomizer(1,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
@@ -1421,10 +1421,10 @@
 					<span class="director-link-actions">
 						<span class="director-link-option">
 							<label class="switch" title="If disabled, you must manually add a video to a scene for it to appear.">
-							<input type="checkbox" checked autocomplete="off" data-param="&scene" onchange="updateLinkScene(3,this);saveDirectorSettings();">
+							<input type="checkbox" checked autocomplete="off" data-param="&scene" aria-labelledby="director-link-auto-add-guests-label" onchange="updateLinkScene(3,this);saveDirectorSettings();">
 							<span class="slider"></span>
 						</label>
-							<span data-translate="auto-add-guests">Auto-add guests</span>
+							<span id="director-link-auto-add-guests-label" data-translate="auto-add-guests">Auto-add guests</span>
 						</span>
 						<button class='pull-right' style='font-size:1.15em' onclick='copyFunction(getById("director_block_3"),event)'><i class='las la-copy'></i><span data-translate="copy-link">Copy link</span></button>
 						<button class='pull-right' style='font-size:1.15em' id="showCustomizerButton3"  onclick='showCustomizer(3,this)'><i class='las la-tools'></i><span data-translate="customize">Customize</span></button>
