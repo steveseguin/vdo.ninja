@@ -78,6 +78,12 @@
 		<style id="lightbox-animations" type="text/css"></style>
 		
 
+	<style>
+			#gear_webcam:focus-visible, #saveRoom:focus-visible, #togglePreviewMode:focus-visible {
+				outline: 3px solid currentColor;
+				outline-offset: 3px;
+			}
+		</style>
 	</head>
 	<body id="main" class="main hidden">
 		<span itemprop="image" itemscope itemtype="http://schema.org/ImageObject">
@@ -156,8 +162,8 @@
 					<span data-translate="you-are-in-the-control-center">Control center for room:</span>
 					
 					<div id="dirroomid" style="font-size: 140%; color: #99c; display: inline-block;"></div>
-					<span id="saveRoom" onclick="saveRoom(this)" style='cursor:pointer;margin-left:10px;' title="Will remember the room, prompting you the next time you visit if you wish to load this director's room again">💾</span>
-					<span id="togglePreviewMode" onclick="switchModes()" style='cursor:pointer;margin-left:2px;' title="Toggle between the director control-room view and a scene preview-mode.">🪟</span>
+					<button type="button" id="saveRoom" aria-label="Save room" onclick="const focused = document.activeElement === this; saveRoom(this); if (focused) document.getElementById('togglePreviewMode').focus();" style='background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;margin-left:10px;' title="Will remember the room, prompting you the next time you visit if you wish to load this director's room again"><span aria-hidden="true">💾</span></button>
+					<button type="button" id="togglePreviewMode" aria-label="Toggle scene preview" aria-pressed="false" onclick="switchModes(); this.setAttribute('aria-pressed', String(!!session.switchMode));" style='background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;margin-left:2px;' title="Toggle between the director control-room view and a scene preview-mode."><span aria-hidden="true">🪟</span></button>
 					<i id="meshDebugBtn" class="las la-project-diagram" role="button" tabindex="0" aria-label="Open mesh network debug" onclick="openMeshVisualization()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMeshVisualization();}" title="Open mesh network debug visualization to see P2P connections between guests"></i>
 				</span>
 			</div>
@@ -567,15 +573,15 @@
 							<li class="guest-tip-item" data-tip-id="6"><i class="las la-sun"></i><span data-translate="face-good-lighting">Face a light source</span></li>
 						</ul>
 					</div>
-					<div id="videoMenu" class="videoMenu" aria-hidden="true">
+					<div id="videoMenu" class="videoMenu">
 						<div class="title">
                             <i class="las la-video"></i><span data-translate="video-source"> Video Source </span>
                         </div>
 						<span style="display:inline-block;padding-top: 5px;">
 							<select id="videoSourceSelect" tabindex="1" autocomplete="off" title="Video source list"></select>
-							<span id="gear_webcam" onclick="toggle(document.getElementById('videoSettings'));">
+							<button type="button" id="gear_webcam" aria-label="Camera settings" aria-controls="videoSettings" aria-expanded="false" style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;" onclick="event.stopPropagation(); const settings = document.getElementById('videoSettings'); toggle(settings); this.setAttribute('aria-expanded', String(settings.style.display !== 'none'));">
 								<i class="las la-cog" style="font-size: 140%; vertical-align: middle;" aria-hidden="true"></i>
-							</span>
+							</button>
 						</span>
 						<div id="cameraTip1" class="cameraTip hidden">
 							<i class="las la-info-circle"></i>
@@ -584,7 +590,7 @@
 					</div>
 					<br />
 					<center>
-						<div id="videoSettings" style="display: none;" aria-hidden="true">
+						<div id="videoSettings" style="display: none;">
 							<form id="webcamquality" autocomplete="off">
 								<span class="hidden">
 									<input type="radio" id="4kquality" alt="2160p60 video capture" name="resolution" value="-2" />
