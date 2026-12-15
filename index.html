@@ -1365,9 +1365,9 @@
 						<i class="las la-caret-down"></i><span data-translate="hide-the-links"> LINKS (GUEST INVITES & SCENES)</span>
 					</span>
 					<button type="button" id="saveTranscriptButton" class="hidden" onclick="saveDirectorTranscript()"><i class="las la-download" aria-hidden="true"></i> <span data-translate="save-transcript">Save Transcript</span></button>
-					<span id="help_directors_room" style='float: right;color:white;text-align: right;' onclick="toggle(getById('roomnotes2'),this,false);">
-						<i class="las la-question-circle"></i> <span data-translate="click-here-for-help">Click Here for a quick overview and help</span>
-					</span>
+					<button type="button" id="help_directors_room" style='float: right;color:white;text-align: right;' aria-controls="roomnotes2" aria-expanded="false" onclick="var notes = getById('roomnotes2'); toggle(notes,this,false); this.setAttribute('aria-expanded',String(notes.style.display !== 'none'));">
+						<i class="las la-question-circle" aria-hidden="true"></i> <span data-translate="click-here-for-help">Click Here for a quick overview and help</span>
+					</button>
 				</div>
 				<div id='roomnotes2' style='max-width:1191px;display:none;padding:0 0 0 10px;' >
 					<span style='color:#CCC;' data-translate='welcome-to-control-room'>

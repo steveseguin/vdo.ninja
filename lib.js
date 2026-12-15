@@ -31476,8 +31476,7 @@ function hideDirectorinvites(ele, skip = true) {
 	} else {
 		ele.innerHTML = '<i class="las la-caret-right"></i><span data-translate="hide-the-links"> LINKS (GUEST INVITES & SCENES)</span>';
 		getById("directorLinks2").style.display = "none";
-		getById("help_directors_room").style.display = "none";
-		getById("roomnotes2").style.display = "none";
+		closeDirectorHelp();
 		getById("customizeLinks").classList.add("hidden");
 	}
 	if (getById("directorLinks1").style.display == "none") {
@@ -31485,9 +31484,15 @@ function hideDirectorinvites(ele, skip = true) {
 		getById("customizeLinks").classList.remove("hidden");
 	} else {
 		getById("directorLinks1").style.display = "none";
-		getById("help_directors_room").style.display = "none";
-		getById("roomnotes2").style.display = "none";
+		closeDirectorHelp();
 		getById("customizeLinks").classList.add("hidden");
+	}
+	function closeDirectorHelp() {
+		var help = getById("help_directors_room");
+		var notes = getById("roomnotes2");
+		if (notes.style.display !== "none") toggle(notes, help, false);
+		help.setAttribute("aria-expanded", "false");
+		help.style.display = "none";
 	}
 	if (skip) {
 		saveDirectorSettings();
