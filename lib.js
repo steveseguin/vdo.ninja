@@ -31470,11 +31470,9 @@ async function registerToken() {
 
 function hideDirectorinvites(ele, skip = true) {
 	if (getById("directorLinks2").style.display == "none") {
-		ele.innerHTML = '<i class="las la-caret-down"></i><span data-translate="hide-the-links"> LINKS (GUEST INVITES & SCENES)</span>';
 		getById("directorLinks2").style.display = "inline-block";
 		getById("customizeLinks").classList.remove("hidden");
 	} else {
-		ele.innerHTML = '<i class="las la-caret-right"></i><span data-translate="hide-the-links"> LINKS (GUEST INVITES & SCENES)</span>';
 		getById("directorLinks2").style.display = "none";
 		getById("help_directors_room").style.display = "none";
 		getById("roomnotes2").style.display = "none";
@@ -31492,6 +31490,7 @@ function hideDirectorinvites(ele, skip = true) {
 	if (skip) {
 		saveDirectorSettings();
 	}
+	ele.setAttribute("aria-expanded", String(getById("directorLinks2").style.display !== "none"));
 }
 
 function toggleCoDirector_changeurl(ele) {
@@ -31976,6 +31975,7 @@ async function createRoomCallback(passAdd, passAdd2) {
 		getById("directorLinks1").style.display = "inline-block";
 		getById("directorLinks2").style.display = "inline-block";
 
+		getById("directorLinksButton").setAttribute("aria-expanded", "true");
 		getById("calendarButton").style.display = "inline-block";
 		watchSettingsPanels();
 	} else {
