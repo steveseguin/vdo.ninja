@@ -633,7 +633,35 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "audio-compressor-short": "Compresseur",
+    "audio-reset": "Réinitialiser",
+    "audio-eq-reset": "Réinitialiser l'égaliseur",
+    "audio-slider-reset": "Double-clic pour réinitialiser",
+    "audio-eq-flat": "Plat",
+    "audio-band-low": "Graves",
+    "audio-band-mid": "Médiums",
+    "audio-band-high": "Aigus",
+    "audio-short-threshold": "Seuil",
+    "audio-short-ratio": "Rapport",
+    "audio-short-attack": "Attaque",
+    "audio-short-release": "Relâchement",
+    "audio-short-knee": "Coude",
+    "audio-short-gain": "Compensation",
+    "audio-plot-in": "Entrée (dB)",
+    "audio-plot-out": "Sortie",
+    "audio-master-gain": "Gain général",
+    "audio-mic-delay": "Retard du micro",
+    "mixer-replace-layouts": "Un autre onglet a enregistré des dispositions Mixer différentes. Les remplacer par celles de cet onglet ?",
+    "countdown-timer": "Compte à rebours",
+    "timer-in-scenes": "Ce minuteur apparaîtra aussi dans les scènes.",
+    "minutes": "Minutes",
+    "seconds": "Secondes",
+    "count-up-from-zero": "Compter plutôt à partir de zéro",
+    "publish-window-instructions": "Choisissez cette fenêtre dans le sélecteur du navigateur. La diffusion démarre dès le partage.",
+    "record-window-instructions": "Choisissez cette fenêtre dans le sélecteur du navigateur. Incluez l'audio si nécessaire.",
+    "publish-record-instructions": "Choisissez cette fenêtre dans le sélecteur du navigateur. Les réglages ci-dessous s'appliquent à la diffusion WHIP.",
+    "close-to-stop-publishing": "Fermez cette fenêtre pour arrêter la diffusion."
   },
   "titles": {
     "studio-director-controls": "Ouvrir les commandes du réalisateur pour partager OBS Virtual Camera",
@@ -1194,6 +1222,8 @@
     "whep-test-preview-starting": "Starting WHEP test preview (muted)...",
     "whep-test-preview-stopped": "WHEP test preview stopped.",
     "whep-test-preview-stopped-before-share": "Test preview stopped before sharing.",
-    "whep-test-preview-stopped-url-change": "Test preview stopped because the URL changed."
+    "whep-test-preview-stopped-url-change": "Test preview stopped because the URL changed.",
+    "stream-id-length-warning": "L'ID de flux doit comporter 64 caractères au maximum.",
+    "room-name-too-long": "Les noms de salle peuvent comporter jusqu'à 30 caractères.\n\nIl sera tronqué à cette longueur."
   }
 }
