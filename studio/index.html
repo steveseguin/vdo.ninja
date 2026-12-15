@@ -6,7 +6,7 @@
 		<title>VDO.Ninja Live Studio</title>
 		<link rel="icon" href="../media/favicon.ico" />
 		<link rel="stylesheet" href="../lineawesome/css/line-awesome.min.css" />
-		<link rel="stylesheet" href="./styles.css?ver=20261214-2" />
+		<link rel="stylesheet" href="./styles.css?ver=20261215-1" />
 	</head>
 	<body>
 		<div id="studio-root" class="studio-shell" data-state="setup">
@@ -97,8 +97,9 @@
 						</div>
 						<div class="box-inspector" id="box-inspector" data-empty="true" aria-label="Selected source controls">
 							<div class="box-inspector__summary">
-								<span class="box-inspector__eyebrow" data-translate="studio-selected-source">Selected source</span>
+								<span class="box-inspector__eyebrow" id="box-picker-label" data-translate="studio-selected-source">Selected source</span>
 								<strong id="box-inspector-title">No source selected</strong>
+								<select id="box-picker" aria-labelledby="box-picker-label" hidden></select>
 							</div>
 							<div class="box-inspector__actions">
 								<button type="button" class="icon-button" id="box-backward" title="Send backward" aria-label="Send backward"><i class="las la-step-backward"></i></button>
@@ -321,6 +322,6 @@
 		</div>
 
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
-		<script type="module" src="./app.js?ver=20261214-2"></script>
+		<script type="module" src="./app.js?ver=20261215-1"></script>
 	</body>
 </html>

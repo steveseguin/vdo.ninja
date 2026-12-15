@@ -795,7 +795,7 @@ button {
 }
 
 .box-inspector[data-empty="true"] .box-inspector__actions > :not(#toggle-guides):not(#restore-layout),
-.box-inspector[data-empty="true"] .box-inspector__eyebrow,
+.box-inspector[data-empty="true"]:not([data-can-select="true"]) .box-inspector__eyebrow,
 .box-inspector[data-empty="true"] .box-inspector__fields {
 	display: none;
 }
@@ -812,6 +812,22 @@ button {
 	font-size: 0.68rem;
 	font-weight: 800;
 	text-transform: uppercase;
+}
+
+#box-picker {
+	min-width: 0;
+	width: 100%;
+	min-height: 32px;
+	border: 1px solid var(--line-strong);
+	border-radius: 5px;
+	background: #080a0f;
+	color: var(--text);
+	padding: 5px 7px;
+}
+
+#box-picker:focus-visible {
+	outline: 2px solid var(--text);
+	outline-offset: 2px;
 }
 
 .box-inspector__summary strong {
@@ -1736,6 +1752,7 @@ button {
 	}
 
 	.box-inspector[data-empty="false"],
+	.box-inspector[data-can-select="true"],
 	.box-inspector[data-can-restore="true"] {
 		grid-template-columns: minmax(0, 1fr);
 	}
