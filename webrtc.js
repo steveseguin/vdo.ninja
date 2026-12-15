@@ -9334,6 +9334,7 @@ WebRTC.Media = (function () {
 
 
 				if (session.director) {
+					if (session.audioFX && session.audioFX.receive && (msg.audioFXSettings || msg.audioFXMeter)) session.audioFX.receive(UUID, msg);
 					if ("audioGateMeter" in msg) {
 						var audioPanel = document.getElementById("audioCompressorModal");
 						if (audioPanel && audioPanel.dataset.processor === "gate" && audioPanel.dataset.UUID === UUID) audioPanel.updateGateMeter(msg.audioGateMeter);
@@ -12533,6 +12534,7 @@ WebRTC.Media = (function () {
 				msg = {};
 				msg.info = {};
 				msg.info.label = session.label;
+				if (session.audioFX && !session.disableWebAudio) msg.info.audioFX = true;
 				if (session.translation && session.translation.enabled && session.translation.language) {
 					msg.info.language = session.translation.language;
 				}
@@ -14427,6 +14429,9 @@ WebRTC.Media = (function () {
 						}
 					}
 
+					if (session.audioFX && !session.disableWebAudio && ("getAudioFX" in msg || msg.getAudioFXMeter || msg.requestChangeAudioFX)) {
+						session.audioFX.request(UUID, msg);
+					}
 					if ("getAudioGateMeter" in msg) {
 						var data = {};
 						data.audioGateMeter = getAudioGateMeter();

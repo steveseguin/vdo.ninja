@@ -1547,6 +1547,15 @@ async function main() {
 	if (urlParams.has("pagezoom")) {
 		enableFullscreenZoom();
 	}
+	// &audiofx enables the optional rack on this page and in new guest invitations.
+	if (urlParams.has("audiofx") && ["false", "off", "0", "no"].indexOf(urlParams.get("audiofx").toLowerCase()) === -1) {
+		try {
+			await loadScript("./audiofx/controller.js?v=1");
+		} catch (e) {
+			warnlog(e);
+		}
+	}
+
 	if (urlParams.has("callin")) {
 		session.callinRequested = urlParams.get("callin") || "sip";
 		loadScript("./callin.js?v=1", function () {

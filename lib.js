@@ -29283,6 +29283,7 @@ function setupMultiTrackAudio(audioTracks, webAudio) {
 				webAudio.subGainNodes[trackId].gain.value = audioTracks[i].vdoMicrophoneGain;
 			}
 			trackAudioSourceNode.connect(webAudio.subGainNodes[trackId]);
+			if (session.audioFX && !session.disableWebAudio) session.audioFX.input(webAudio, audioTracks[i], trackAudioSourceNode, webAudio.subGainNodes[trackId]);
 
 			if (maxChannelCount == 2) {
 				var individualSplitter = webAudio.audioContext.createChannelSplitter(2);
@@ -29409,6 +29410,7 @@ function applyAudioProcessing(webAudio, streamSrc) {
 		}
 
 		session.webAudios[webAudio.id] = webAudio;
+		if (session.audioFX && !session.disableWebAudio) session.audioFX.attach(webAudio, streamSrc);
 	} catch (e) {
 		console.error(e);
 		return webAudio;
@@ -31954,9 +31956,10 @@ async function createRoomCallback(passAdd, passAdd2) {
 	}
 
 	var cloudflareInviteParam = getCloudflareInviteParam();
-	getById("director_block_1").dataset.raw = "https://" + location.host + location.pathname + "?room=" + session.roomid + broadcastString + passAdd + wss + queue + token + authParams + cloudflareInviteParam;
-	getById("director_block_1").href = "https://" + location.host + location.pathname + "?room=" + session.roomid + broadcastString + passAdd + wss + queue + token + authParams + cloudflareInviteParam;
-	getById("director_block_1").innerText = "https://" + location.host + location.pathname + "?room=" + session.roomid + broadcastString + passAdd + wss + queue + token + authParams + cloudflareInviteParam;
+	var guestInviteURL = "https://" + location.host + location.pathname + "?room=" + session.roomid + broadcastString + passAdd + wss + queue + token + authParams + cloudflareInviteParam + (session.audioFX ? "&audiofx" : "");
+	getById("director_block_1").dataset.raw = guestInviteURL;
+	getById("director_block_1").href = guestInviteURL;
+	getById("director_block_1").innerText = guestInviteURL;
 
 	// For scene links, use universal token if available
 	var sceneAuthParams = "";
@@ -49496,6 +49499,7 @@ function dropDownButtonAction(ele) {
 function updateConstraintSliders() {
 	log("updateConstraintSliders");
 	if (session.roomid !== false && session.roomid !== "" && session.director !== true && session.forceMediaSettings == false) {
+		if (session.audioFX && !session.disableWebAudio) session.audioFX.guestButton();
 		if (session.controlRoomBitrate !== false) {
 			listCameraSettings();
 		}
@@ -50407,6 +50411,7 @@ function listAudioSettingsPrep(UUID = false) {
 		}
 
 		if (i == 0 && !session.disableWebAudio) {
+			if (session.audioFX) trackSet.audioFX = true;
 			// if web audio is disabled, don't show them
 			trackSet.gating = session.noisegate;
 			trackSet.gateMeter = true;
@@ -53043,6 +53048,7 @@ function updateDirectorsAudio(dataN, UUID) {
 
 	query('[data-action-type="refresh-mic"][data--u-u-i-d="' + UUID + '"]').disabled = false;
 
+	if (session.audioFX && dataN[0].audioFX) session.audioFX.button(audioEle, UUID);
 	for (var n = 0; n < dataN.length; n += 1) {
 		var data = dataN[n];
 
@@ -54103,6 +54109,7 @@ function listAudioSettings() {
 
 		//////
 		if (ii == 0) {
+			if (session.audioFX && !session.disableWebAudio && (!session.roomid || session.director === true || session.forceMediaSettings)) session.audioFX.button(audioEle, false);
 			for (var webAudio in session.webAudios) {
 				if (session.webAudios[webAudio].gainNode) {
 					if (getById("popupSelector_constraints_audio").style.display == "none") {
