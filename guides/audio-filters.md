@@ -73,3 +73,5 @@ To see the audio bitrate\
 `Control (Command) + Left-Click`\
 on a video source
 {% endhint %}
+
+For live EQ and compressor controls on each microphone, see [`&audiofx`](../advanced-settings/audio-parameters/and-audiofx.md).

@@ -27,3 +27,7 @@ It cannot be used along with the [`&compressor`](and-compressor.md) option.
 {% content-ref url="and-compressor.md" %}
 [and-compressor.md](and-compressor.md)
 {% endcontent-ref %}
+
+{% content-ref url="../advanced-settings/audio-parameters/and-audiofx.md" %}
+[../advanced-settings/audio-parameters/and-audiofx.md](../advanced-settings/audio-parameters/and-audiofx.md)
+{% endcontent-ref %}

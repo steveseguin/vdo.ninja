@@ -22,3 +22,5 @@ The main site now runs VDO.Ninja 31.6. Use your usual [vdo.ninja](https://vdo.ni
 * **Serverless calls.** Pair devices with QR Connect when you need a direct connection without the VDO.Ninja signaling service. [QR Connect setup](../steves-helper-apps/qr-connect.md)
 
 See [VDO.Ninja announcements](https://updates.vdo.ninja/) for more release news.
+
+Try the [`&audiofx` microphone controls](../advanced-settings/audio-parameters/and-audiofx.md) on Alpha for live EQ, compression and WebCLAP effects.

@@ -387,3 +387,5 @@ The fixes that help most often:
 {% content-ref url="audio-clicking-popping-distortion.md" %}
 [audio-clicking-popping-distortion.md](audio-clicking-popping-distortion.md)
 {% endcontent-ref %}
+
+If you use [`&audiofx`](../advanced-settings/audio-parameters/and-audiofx.md), try **Bypass** on the guest's rack during a test recording to rule out microphone effects in VDO.Ninja.

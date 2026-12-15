@@ -668,3 +668,5 @@ If you are self-hosting VDO.Ninja, often these URL parameters can be hard-coded 
 6. Some parameters may require specific hardware, browser support, or other parameters to function
 
 For the most current and detailed information, please refer to the official VDO.Ninja documentation.
+
+For per-microphone EQ and compression, see [`&audiofx` link examples](audio-parameters/and-audiofx.md).

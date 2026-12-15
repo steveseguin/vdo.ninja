@@ -33,3 +33,7 @@ Enables the audio processing pipeline.
 {% content-ref url="and-limiter.md" %}
 [and-limiter.md](and-limiter.md)
 {% endcontent-ref %}
+
+{% content-ref url="../advanced-settings/audio-parameters/and-audiofx.md" %}
+[../advanced-settings/audio-parameters/and-audiofx.md](../advanced-settings/audio-parameters/and-audiofx.md)
+{% endcontent-ref %}

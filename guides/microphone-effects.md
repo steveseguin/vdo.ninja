@@ -10,7 +10,7 @@ To change only what you hear in your headphones, use the volume slider on the gu
 
 ## Open a guest's rack
 
-1. Add [`&audiofx`](../advanced-settings/audio-parameters/and-audiofx.md) to your director link and open it.\
+1. [Open Alpha with audio effects](https://vdo.ninja/alpha/?audiofx) and choose **Create a Room**. For an existing room on Alpha, add `&audiofx` to the director link.\
    `?director=YOURROOM&audiofx`
 2. Send the new **Invite a guest** link. It includes `&audiofx`. Guests with an older invite can add `&audiofx` to their link and rejoin.
 3. Once the guest's microphone is active, open **Audio settings** on their card and select **FX rack**.
@@ -85,3 +85,5 @@ To add a plugin to **your own microphone**, open **Settings > Audio > FX rack** 
 * If **FX rack** is missing, check that both devices have a version with the rack, both links include `&audiofx` and the guest's microphone is active. Remove [`&noap`](../general-settings/noaudioprocessing.md) from the sending link if present.
 * If **Import WebCLAP** is missing, open the rack on the device sending the audio.
 * If a plugin won't load, check that the file is at most 32 MB. If the browser can't unpack the archive, extract it and select `module.wasm`.
+
+See [`&audiofx` link examples and options](../advanced-settings/audio-parameters/and-audiofx.md).
