@@ -186,7 +186,7 @@
 			<div class="chat-input-area">
 				<input type="text" id="chatInput" autocomplete="off" placeholder="Enter chat message to send" onkeypress="EnterButtonChat(event)" />
 				<button class="chatBarInputButton" onclick="sendChatMessage()">Send</button>
-				<button onclick="toggleFileshare()"><i class="las la-file-upload"></i></button>
+				<button type="button" aria-label="Transfer any file to the group" data-translate-aria="transfer-any-file-to-the-group" onclick="toggleFileshare()"><i class="las la-file-upload" aria-hidden="true"></i></button>
 			</div>
 			<div class="resizer"></div>
 		</div>
