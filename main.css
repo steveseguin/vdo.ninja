@@ -3161,6 +3161,20 @@ label {
 	box-shadow: 0 5px 10px 0 rgba(0, 0, 0, .2);
 }
 
+#container-7 .speed-test-card-link {
+	color: inherit;
+	text-decoration: none;
+}
+#container-7 .speed-test-card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+#container-7 .speed-test-card-link:focus-visible::after {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+	border-radius: 12px;
+}
 .column>h2 {
 	color: black;
 }
