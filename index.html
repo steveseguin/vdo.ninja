@@ -1005,10 +1005,10 @@
 				</div>
 			</div>
 			
-			<div id="dropButton" onclick="dropDownButtonAction()" title="More Options" aria-hidden="true"><i class="las la-chevron-down" ></i></div>
+			<button type="button" id="dropButton" aria-label="Show more options" data-translate-aria="show-more-options" title="More Options" onclick="dropDownButtonAction(); getById('streamMediaFileHeading').focus();"><i class="las la-chevron-down" aria-hidden="true"></i></button>
 			
 			<div id="container-5" class="column columnfade pointer card hidden" style=" overflow-y: auto;">
-				<h2><span data-translate="share-local-video-file">Stream Media File</span></h2>
+				<h2 id="streamMediaFileHeading" tabindex="-1"><span data-translate="share-local-video-file">Stream Media File</span></h2>
 				<div class="container-inner fileshare-panel">
 					<p class="fileshare-intro" data-translate="select-the-video-files-to-share">Select a video, audio, or image file to stream to viewers.</p>
 					<input id="fileselector" onchange="session.publishFile(this,event);" type="file" accept="video/*,audio/*,image/*" alt="Hold CTRL (or CMD) to select multiple files" title="Hold CTRL (or CMD) to select multiple files" multiple/>
