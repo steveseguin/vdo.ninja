@@ -10,6 +10,8 @@ const directorFrame = document.getElementById("director-frame");
 const stage = document.getElementById("stage");
 const stageOverlay = document.getElementById("stage-overlay");
 const guidesButton = document.getElementById("toggle-guides");
+const restoreButton = document.getElementById("restore-layout");
+let previousPreset = null;
 const stageEmpty = document.getElementById("stage-empty");
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
@@ -1435,6 +1437,9 @@ function renderSceneLink() {
 	syncPreviewGuides();
 	const transparent = sceneParams.has("transparent") || sceneParams.has("transparency");
 	document.getElementById("scene-transparent").checked = transparent;
+	stage.dataset.transparent = String(transparent);
+	const chroma = sceneParams.has("chroma") ? sceneParams.get("chroma") || "0f0" : "";
+	stage.style.setProperty("--scene-bg", /^([a-f\d]{3}|[a-f\d]{6})$/i.test(chroma) ? "#" + chroma : "#141926");
 	const background = document.getElementById("scene-background");
 	background.disabled = transparent;
 	background.checked = !transparent && !!state.sceneOptions.useBackground;
@@ -1493,6 +1498,13 @@ function getSelectedLayoutItem() {
 }
 
 function renderBoxInspector() {
+	if (previousPreset && !canRestoreLayout()) previousPreset = null;
+	restoreButton.classList.toggle("hidden", !previousPreset);
+	boxInspector.dataset.canRestore = String(!!previousPreset);
+	if (previousPreset) {
+		restoreButton.textContent = tr("Restore layout") + " (" + previousPreset.layout.length + ")";
+		restoreButton.title = previousPreset.layout.map(sourceLabelForItem).join(", ");
+	}
 	const item = getSelectedLayoutItem();
 	if (!item) {
 		boxInspector.dataset.empty = "true";
@@ -1893,14 +1905,65 @@ function assignSourceToLayoutItem(sourceId, targetBoxId) {
 	applySceneToFrame();
 }
 
+// A smaller preset can temporarily take sources off stage. Only the operator
+// can restore them. Keep the previous arrangement out of saved shows and links.
+function presetSourceId(item) {
+	const source = sourceForLayoutItem(item);
+	if (!source || source.disconnected || source.queued) return "";
+	return source.streamID;
+}
+
+function setPresetLayout(scene, layout, name) {
+	if (layout.length < scene.layout.length) {
+		previousPreset = {
+			scene,
+			layout: scene.layout,
+			before: scene.layout.map(presetSourceId),
+			after: layout.map(presetSourceId),
+			name: scene.name,
+			soloName: name
+		};
+	} else if (name && layout.length === 1 && canRestoreLayout() && previousPreset.before.includes(presetSourceId(layout[0]))) {
+		// Switching speakers within the same panel should keep the way back.
+		if (scene.name !== previousPreset.soloName) previousPreset.name = scene.name;
+		previousPreset.soloName = name;
+		previousPreset.after = layout.map(presetSourceId);
+	}
+	scene.layout = layout;
+	if (name) scene.name = name;
+}
+
+function canRestoreLayout() {
+	const scene = getActiveScene();
+	if (!previousPreset || previousPreset.scene !== scene || scene.auto) return false;
+	function sameSources(layout, ids) {
+		if (layout.length !== ids.length) return false;
+		for (let i = 0; i < layout.length; i++) {
+			if (!ids[i] || presetSourceId(layout[i]) !== ids[i]) return false;
+		}
+		return true;
+	}
+	return sameSources(previousPreset.layout, previousPreset.before) && sameSources(scene.layout, previousPreset.after);
+}
+
+function restoreLayout() {
+	if (!canRestoreLayout()) return;
+	const scene = getActiveScene();
+	scene.layout = previousPreset.layout;
+	if (scene.name === previousPreset.soloName) scene.name = previousPreset.name;
+	previousPreset = null;
+	state.selectedBoxId = null;
+	finishLayoutEdit();
+}
+
 function soloSource(sourceId) {
 	const source = getSourceById(sourceId);
 	if (!source) {
 		return;
 	}
 	const scene = ensureEditableScene();
-	scene.name = source.label ? `Solo: ${source.label}` : "Solo";
-	scene.layout = [
+	const name = source.label ? `Solo: ${source.label}` : "Solo";
+	const layout = [
 		{
 			id: createId("box"),
 			streamID: source.placeholder ? "" : source.streamID,
@@ -1914,8 +1977,9 @@ function soloSource(sourceId) {
 			cover: true
 		}
 	];
-	renderAll();
-	applySceneToFrame();
+	setPresetLayout(scene, layout, name);
+	state.selectedBoxId = null;
+	finishLayoutEdit();
 }
 
 function spotlightSource(sourceId) {
@@ -2098,7 +2162,7 @@ function applyPreset(name) {
 	const items = prioritizePresetItems(currentLayoutItemsForPreset(limit), name);
 	const count = Math.max(1, Math.min(items.length, limit));
 	const rects = getPresetRects(name, count);
-	scene.layout = items.slice(0, rects.length).map((item, index) => ({
+	const layout = items.slice(0, rects.length).map((item, index) => ({
 		...item,
 		id: item.id || createId("box"),
 		x: rects[index].x,
@@ -2108,8 +2172,8 @@ function applyPreset(name) {
 		z: index + 1,
 		cover: true
 	}));
-	renderAll();
-	applySceneToFrame();
+	setPresetLayout(scene, layout);
+	finishLayoutEdit();
 }
 
 function getPresetLimit(name) {
@@ -2766,6 +2830,7 @@ function bindEvents() {
 		});
 	});
 
+	restoreButton.addEventListener("click", restoreLayout);
 	guidesButton.addEventListener("click", () => {
 		if (state.dragOperation) return;
 		stage.dataset.guides = stage.dataset.guides === "hidden" ? "visible" : "hidden";

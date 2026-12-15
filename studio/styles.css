@@ -603,6 +603,19 @@ button {
 	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
 }
 
+/* Match the scene link in clean preview. A checkerboard represents alpha here only. */
+.stage-aspect[data-layout-mode="custom"][data-guides="hidden"] {
+	background: var(--scene-bg, #141926);
+}
+
+.stage-aspect[data-layout-mode="custom"][data-guides="hidden"][data-transparent="true"] {
+	background-color: #252b34;
+	background-image: linear-gradient(45deg, #383f49 25%, transparent 25%, transparent 75%, #383f49 75%),
+		linear-gradient(45deg, #383f49 25%, transparent 25%, transparent 75%, #383f49 75%);
+	background-position: 0 0, 8px 8px;
+	background-size: 16px 16px;
+}
+
 #director-frame {
 	color-scheme: normal;
 	position: absolute;
@@ -674,6 +687,7 @@ button {
 	color: var(--soft);
 }
 
+.stage-aspect[data-layout-mode="custom"][data-guides="hidden"] .stage-empty,
 .stage-aspect[data-has-layout="true"] .stage-empty {
 	display: none;
 }
@@ -780,7 +794,7 @@ button {
 	align-items: center;
 }
 
-.box-inspector[data-empty="true"] .box-inspector__actions > :not(#toggle-guides),
+.box-inspector[data-empty="true"] .box-inspector__actions > :not(#toggle-guides):not(#restore-layout),
 .box-inspector[data-empty="true"] .box-inspector__eyebrow,
 .box-inspector[data-empty="true"] .box-inspector__fields {
 	display: none;
@@ -1721,7 +1735,8 @@ button {
 		max-width: none;
 	}
 
-	.box-inspector[data-empty="false"] {
+	.box-inspector[data-empty="false"],
+	.box-inspector[data-can-restore="true"] {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
