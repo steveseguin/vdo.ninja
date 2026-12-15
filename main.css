@@ -3165,6 +3165,21 @@ label {
 	color: black;
 }
 
+#container-8 .mixer-card-link {
+	color: inherit;
+	text-decoration: none;
+}
+#container-8 .mixer-card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+#container-8 .mixer-card-link:focus::after {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+	border-radius: 12px;
+}
+
 /* Keep the size rules on .column so custom styles can still override them. */
 @media (min-width: 1180px) and (max-width: 1460px) {
 	#container-1.pointer,
