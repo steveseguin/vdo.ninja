@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 184" width="680" height="184" role="img" aria-labelledby="title desc">
+  <title id="title">Effects for one person's microphones</title>
+  <desc id="desc">Mic 1 and Mic 2 have separate effects. They feed the microphone mix, where a second rack can adjust both together. OBS and viewers hear the result.</desc>
+  <rect width="680" height="184" rx="16" fill="#101927"/>
+  <g fill="none" stroke="#8da7c6" stroke-width="3" stroke-linejoin="round">
+    <path d="M184 49 H217 Q227 49 227 59 V125 Q227 135 217 135 H184 M227 92 H252 M477 92 H519"/>
+  </g>
+  <path d="M250 84 L262 92 250 100Z M517 84 L529 92 517 100Z" fill="#8da7c6"/>
+  <g fill="#1d2c41" stroke="#405776" stroke-width="1.5">
+    <rect x="19" y="18" width="166" height="62" rx="12"/>
+    <rect x="19" y="104" width="166" height="62" rx="12"/>
+    <rect x="264" y="34" width="212" height="116" rx="12"/>
+    <rect x="531" y="45" width="130" height="94" rx="12"/>
+  </g>
+  <g fill="#133f40" stroke="#67dfc4" stroke-width="2">
+    <rect x="119" y="29" width="54" height="40" rx="8"/>
+    <rect x="119" y="115" width="54" height="40" rx="8"/>
+    <rect x="343" y="92" width="54" height="40" rx="8"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="23" font-weight="bold" text-anchor="middle" fill="#f2f6ff">
+    <text x="69" y="57">Mic 1</text>
+    <text x="69" y="143">Mic 2</text>
+    <text x="370" y="72">Microphone mix</text>
+    <text x="596" y="85">OBS</text>
+    <text x="596" y="116">Viewers</text>
+    <g fill="#85f6d7">
+      <text x="146" y="57">FX</text>
+      <text x="146" y="143">FX</text>
+      <text x="370" y="120">FX</text>
+    </g>
+  </g>
+</svg>

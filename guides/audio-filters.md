@@ -4,6 +4,8 @@ description: A guide on how to use Audio Filters & Bitrate in VDO.Ninja
 
 # Audio Filters & Bitrate
 
+To adjust a guest's microphone during a call, see [Microphone effects and WebCLAP plugins](microphone-effects.md).
+
 ## Filter Options
 
 There are several Audio Filters in VDO.Ninja. Some of them are turned on by default, some are not. To activate these Audio Filters you have to add them to the source side.\

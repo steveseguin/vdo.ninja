@@ -37,6 +37,8 @@ Listen to the guest as you adjust. These settings affect their mixed microphone 
 
 ## Related
 
+For individual microphone controls and a choice of plugins, see [Microphone effects and WebCLAP plugins](../guides/microphone-effects.md).
+
 {% content-ref url="and-limiter.md" %}
 [and-limiter.md](and-limiter.md)
 {% endcontent-ref %}

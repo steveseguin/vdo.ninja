@@ -38,6 +38,7 @@ If you are self-hosting VDO.Ninja, often these URL parameters can be hard-coded 
 | `audiocontenthint` | `audiocontent`, `audiohint`           | String                                          | Sets audio content processing hint        |
 | `audiodevice`      | `adevice`, `ad`, `device`, `d`, `ado` | Device ID/name or `0`/`false`/`no`/`off`        | Selects audio input device                |
 | `audioeffects`     | -                                     | Boolean                                         | Enables audio effects processing          |
+| [`audiofx`](audio-parameters/and-audiofx.md) | - | Boolean | Enables the FX rack and WebCLAP effects |
 | `autoadd`          | -                                     | Stream ID(s) (comma-separated)                  | Auto-adds specified streams               |
 | `autogain`         | `ag`, `agc`                           | Boolean                                         | Controls automatic gain control           |
 | `automute`         | `am`                                  | Boolean                                         | Enables automatic audio muting            |

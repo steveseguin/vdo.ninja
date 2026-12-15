@@ -12,6 +12,8 @@ You can add them to both, source ([`&push`](../../source-settings/push.md)) and 
 
 <table><thead><tr><th width="266.57142857142856">Parameter</th><th>Explanation</th></tr></thead><tbody><tr><td><a href="and-proaudio.md"><code>&#x26;proaudio</code></a></td><td>Improves the audio quality, changes default audio settings and sets the audio mode to stereo</td></tr><tr><td><a href="../../general-settings/stereo.md"><code>&#x26;stereo</code></a></td><td>Sets the audio mode to stereo and changes default audio settings to improve audio quality</td></tr><tr><td><a href="../../source-settings/and-mutespeaker.md"><code>&#x26;mutespeaker</code></a></td><td>Auto mutes the speaker</td></tr><tr><td><a href="../../general-settings/deafen.md"><code>&#x26;deafen</code></a></td><td>Audio playback is muted</td></tr><tr><td><a href="../../general-settings/noaudioprocessing.md"><code>&#x26;noaudioprocessing</code></a></td><td>Disables all webaudio audio-processing pipelines</td></tr></tbody></table>
 
+For live controls on individual microphones or a guest's microphone mix, add [`&audiofx`](and-audiofx.md) to the director and guest links.
+
 ## Source side options
 
 You have to add them to the source side ([`&push`](../../source-settings/push.md)).
