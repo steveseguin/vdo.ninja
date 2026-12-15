@@ -9,7 +9,7 @@ const randomRoomButton = document.getElementById("random-room");
 const directorFrame = document.getElementById("director-frame");
 const stage = document.getElementById("stage");
 const stageOverlay = document.getElementById("stage-overlay");
-const stageBg = document.getElementById("stage-bg");
+const guidesButton = document.getElementById("toggle-guides");
 const stageEmpty = document.getElementById("stage-empty");
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
@@ -349,7 +349,8 @@ function normalizeSceneOptions(options) {
 	return {
 		transition: typeof options.transition === "number" && Number.isFinite(options.transition) ? clamp(Math.round(options.transition), 0, 5000) : null,
 		labels: typeof options.labels === "boolean" ? options.labels : null,
-		transparent: typeof options.transparent === "boolean" ? options.transparent : null
+		transparent: typeof options.transparent === "boolean" ? options.transparent : null,
+		useBackground: options.useBackground === true
 	};
 }
 
@@ -628,6 +629,9 @@ function buildSceneUrl(options = {}) {
 	}
 	url.searchParams.delete("broadcast");
 	url.searchParams.delete("bc");
+	if (state.sceneOptions.useBackground && !url.searchParams.has("transparent") && !url.searchParams.has("transparency")) {
+		url.searchParams.set("chroma", state.brand.background.slice(1));
+	}
 	url.searchParams.delete("codirector");
 	url.searchParams.delete("directorpassword");
 	url.searchParams.delete("dirpass");
@@ -1284,7 +1288,7 @@ function renderScenes() {
 			box.style.cssText = "left:8%;top:10%;width:84%;height:80%;";
 			thumb.append(box);
 		} else {
-			scene.layout.slice(0, 8).forEach(item => {
+			scene.layout.slice(0, 9).forEach(item => {
 				const box = document.createElement("span");
 				box.className = "scene-thumb__box";
 				box.style.left = `${item.x}%`;
@@ -1316,7 +1320,7 @@ function renderScenes() {
 
 function renderLayout() {
 	const scene = getActiveScene();
-	activeSceneTitle.value = scene ? scene.name : "Scene";
+	if (document.activeElement !== activeSceneTitle) activeSceneTitle.value = scene ? scene.name : "Scene";
 	stageOverlay.innerHTML = "";
 	stage.dataset.hasLayout = scene && (state.featuredChat || (scene.auto ? Array.from(state.sources.values()).some(source => !source.disconnected && !source.queued) : scene.layout.length > 0)) ? "true" : "false";
 	stage.dataset.layoutMode = scene && scene.auto ? "auto" : "custom";
@@ -1332,10 +1336,11 @@ function renderLayout() {
 	} else {
 		stageEmpty.textContent = tr("Invite guests or add guest slots");
 	}
-	stageBg.style.background = state.brand.background;
+	// The transparent director sits above the stage color. Guides never paint over the picture.
 	document.documentElement.style.setProperty("--stage-bg", state.brand.background);
+	guidesButton.textContent = tr(stage.dataset.guides === "hidden" ? "Show guides" : "Hide guides");
 	document.documentElement.style.setProperty("--source-radius", `${state.brand.radius}px`);
-	if (!scene || scene.auto) {
+	if (!scene || scene.auto || stage.dataset.guides === "hidden") {
 		renderBoxInspector();
 		return;
 	}
@@ -1400,11 +1405,7 @@ function renderLinks() {
 	buildInviteUrl().then(url => {
 		document.getElementById("invite-link").value = url;
 	});
-	document.getElementById("scene-link").value = buildSceneUrl();
-	const sceneParams = new URL(document.getElementById("scene-link").value).searchParams;
-	document.getElementById("scene-transition").value = state.sceneOptions.transition === null ? "" : state.sceneOptions.transition;
-	document.getElementById("scene-labels").checked = sceneParams.has("showlabels") || sceneParams.has("showlabel") || sceneParams.has("sl");
-	document.getElementById("scene-transparent").checked = sceneParams.has("transparent") || sceneParams.has("transparency");
+	renderSceneLink();
 	const passwordInput = document.getElementById("room-password-display");
 	const passwordCard = document.getElementById("password-card");
 	const copyPassword = document.getElementById("copy-password");
@@ -1413,6 +1414,34 @@ function renderLinks() {
 		passwordCard.dataset.empty = state.password ? "false" : "true";
 		copyPassword.disabled = !state.password;
 	}
+}
+
+function isCleanPreview() {
+	return stage.dataset.guides === "hidden" && stage.dataset.layoutMode === "custom";
+}
+
+function syncPreviewGuides() {
+	const doc = directorFrame.contentDocument;
+	if (!state.iframeReady || !doc) return;
+	doc.documentElement.dataset.studioHideMeter = String(isCleanPreview());
+	doc.documentElement.dataset.studioHideLabels = String(!document.getElementById("scene-labels").checked);
+}
+
+function renderSceneLink() {
+	document.getElementById("scene-link").value = buildSceneUrl();
+	const sceneParams = new URL(document.getElementById("scene-link").value).searchParams;
+	document.getElementById("scene-transition").value = state.sceneOptions.transition === null ? "" : state.sceneOptions.transition;
+	document.getElementById("scene-labels").checked = sceneParams.has("showlabels") || sceneParams.has("showlabel") || sceneParams.has("sl");
+	syncPreviewGuides();
+	const transparent = sceneParams.has("transparent") || sceneParams.has("transparency");
+	document.getElementById("scene-transparent").checked = transparent;
+	const background = document.getElementById("scene-background");
+	background.disabled = transparent;
+	background.checked = !transparent && !!state.sceneOptions.useBackground;
+	document.getElementById("scene-background-help").textContent = tr(transparent
+		? "Turn off Transparent background in Output to use this color."
+		: background.checked ? "Reopen your output or recopy the scene link after changing the color."
+		: "Only the preview uses this color.");
 }
 
 function renderAll() {
@@ -1450,12 +1479,14 @@ function renderAll() {
 function updateBrandControls() {
 	document.getElementById("brand-background").value = state.brand.background;
 	document.getElementById("brand-radius").value = state.brand.radius;
+	document.getElementById("brand-radius-value").textContent = state.brand.radius + " px";
+	document.getElementById("brand-radius").setAttribute("aria-valuetext", state.brand.radius + " px");
 	document.getElementById("brand-labels").checked = state.brand.labels;
 }
 
 function getSelectedLayoutItem() {
 	const scene = getActiveScene();
-	if (!scene || scene.auto || !state.selectedBoxId) {
+	if (!scene || scene.auto || !state.selectedBoxId || stage.dataset.guides === "hidden") {
 		return null;
 	}
 	return scene.layout.find(item => item.id === state.selectedBoxId) || null;
@@ -1465,11 +1496,13 @@ function renderBoxInspector() {
 	const item = getSelectedLayoutItem();
 	if (!item) {
 		boxInspector.dataset.empty = "true";
-		boxInspectorTitle.textContent = tr("No source selected");
+		boxInspectorTitle.removeAttribute("title");
+		boxInspectorTitle.textContent = tr(stage.dataset.guides === "hidden" ? "Clean preview" : "Select a source to edit");
 		return;
 	}
 	boxInspector.dataset.empty = "false";
 	boxInspectorTitle.textContent = sourceLabelForItem(item);
+	boxInspectorTitle.title = boxInspectorTitle.textContent;
 	document.getElementById("box-fit-toggle").textContent = tr(item.cover === false ? "Fill" : "Fit");
 	document.getElementById("box-x").value = round(item.x);
 	document.getElementById("box-y").value = round(item.y);
@@ -2273,7 +2306,7 @@ function round(value) {
 }
 
 function beginBoxDrag(event, boxId, mode) {
-	if (event.button !== 0) {
+	if (event.button !== 0 || state.dragOperation || event.isPrimary === false) {
 		return;
 	}
 	event.preventDefault();
@@ -2288,10 +2321,11 @@ function beginBoxDrag(event, boxId, mode) {
 		return;
 	}
 	state.selectedBoxId = boxId;
-	const rect = stage.getBoundingClientRect();
+	const rect = stageOverlay.getBoundingClientRect();
 	state.dragOperation = {
 		mode,
 		boxId,
+		pointerId: event.pointerId,
 		startX: event.clientX,
 		startY: event.clientY,
 		stageWidth: rect.width,
@@ -2300,14 +2334,14 @@ function beginBoxDrag(event, boxId, mode) {
 	};
 	stageOverlay.dataset.dragging = "true";
 	window.addEventListener("pointermove", handleBoxDrag);
-	window.addEventListener("pointerup", endBoxDrag, { once: true });
-	window.addEventListener("pointercancel", endBoxDrag, { once: true });
+	window.addEventListener("pointerup", endBoxDrag);
+	window.addEventListener("pointercancel", endBoxDrag);
 	renderLayout();
 }
 
 function handleBoxDrag(event) {
 	const drag = state.dragOperation;
-	if (!drag) {
+	if (!drag || event.pointerId !== drag.pointerId) {
 		return;
 	}
 	const scene = getActiveScene();
@@ -2315,6 +2349,8 @@ function handleBoxDrag(event) {
 	if (!item) {
 		return;
 	}
+	if (!drag.moved && Math.abs(event.clientX - drag.startX) < 3 && Math.abs(event.clientY - drag.startY) < 3) return;
+	drag.moved = true;
 	const deltaX = ((event.clientX - drag.startX) / drag.stageWidth) * 100;
 	const deltaY = ((event.clientY - drag.startY) / drag.stageHeight) * 100;
 	if (drag.mode === "resize") {
@@ -2333,15 +2369,27 @@ function handleBoxDrag(event) {
 	}
 }
 
-function endBoxDrag() {
+function endBoxDrag(event) {
+	const drag = state.dragOperation;
+	if (!drag || event.pointerId !== drag.pointerId) return;
 	window.removeEventListener("pointermove", handleBoxDrag);
 	window.removeEventListener("pointerup", endBoxDrag);
 	window.removeEventListener("pointercancel", endBoxDrag);
 	delete stageOverlay.dataset.dragging;
 	state.dragOperation = null;
-	applySceneToFrame();
+	const scene = getActiveScene();
+	if (!scene || !drag.moved) return;
+	const item = scene.layout.find(box => box.id === drag.boxId);
+	if (!item) return;
+	if (event.type === "pointercancel") {
+		Object.assign(item, drag.original);
+		renderLayout();
+		return;
+	}
+	if (item.x !== drag.original.x || item.y !== drag.original.y || item.w !== drag.original.w || item.h !== drag.original.h) {
+		applySceneToFrame();
+	}
 	renderBoxInspector();
-	renderScenes();
 }
 
 function renderJoinSoundButton() {
@@ -2450,12 +2498,35 @@ function addSampleSources() {
 	showToast(added ? "Sample sources added" : "Sample sources already added");
 }
 
-function updateActiveBrand() {
-	state.brand.background = document.getElementById("brand-background").value;
-	state.brand.radius = parseInt(document.getElementById("brand-radius").value, 10) || 0;
-	state.brand.labels = document.getElementById("brand-labels").checked;
-	renderLayout();
-	applySceneToFrame();
+function updateActiveBrand(event) {
+	const control = event.target;
+	if (control.id === "brand-background") {
+		// Older color inputs can fall back to text while the user is typing.
+		if (!/^#[0-9a-f]{6}$/i.test(control.value)) {
+			if (event.type === "change") {
+				control.value = state.brand.background;
+				showToast("Enter a hex color such as #05070d.");
+			}
+			return;
+		}
+		if (control.value === state.brand.background) return;
+		state.brand.background = control.value;
+		document.documentElement.style.setProperty("--stage-bg", state.brand.background);
+		if (state.sceneOptions.useBackground) renderSceneLink();
+	} else if (control.id === "brand-labels") {
+		if (control.checked === state.brand.labels) return;
+		state.brand.labels = control.checked;
+		renderLayout();
+	} else {
+		const radius = parseInt(control.value, 10) || 0;
+		if (radius === state.brand.radius) return;
+		state.brand.radius = radius;
+		updateBrandControls();
+		renderLayout();
+		applySceneToFrame();
+		return;
+	}
+	saveSession();
 }
 
 async function copyText(value, label) {
@@ -2571,7 +2642,9 @@ function bindEvents() {
 		const frameDocument = directorFrame.contentDocument;
 		const style = frameDocument.createElement("style");
 		style.textContent = "html:not([data-studio-director='true']) #controlButtons, html:not([data-studio-director='true']) #miniPerformer, html:not([data-studio-director='true']) #popupSelector { display: none !important; }";
+		style.textContent += "html[data-studio-hide-meter='true']:not([data-studio-director='true']) .signal-meter, html[data-studio-hide-labels='true']:not([data-studio-director='true']) .video-label { display: none !important; }";
 		frameDocument.head.appendChild(style);
+		syncPreviewGuides();
 		directorButton.disabled = false;
 		directorButton.setAttribute("aria-pressed", "false");
 		stage.dataset.directorOpen = "false";
@@ -2611,8 +2684,10 @@ function bindEvents() {
 	});
 	window.addEventListener("keydown", event => {
 		const target = event.target;
+		if (stage.dataset.directorOpen === "true" || stage.dataset.dialogOpen === "true" || state.dragOperation) return;
 		if (target && target.closest('[data-panel="chat"]')) return;
-		if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) {
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
+		if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) {
 			return;
 		}
 		if (event.key === "Delete" || event.key === "Backspace") {
@@ -2691,6 +2766,18 @@ function bindEvents() {
 		});
 	});
 
+	guidesButton.addEventListener("click", () => {
+		if (state.dragOperation) return;
+		stage.dataset.guides = stage.dataset.guides === "hidden" ? "visible" : "hidden";
+		guidesButton.setAttribute("aria-expanded", String(stage.dataset.guides !== "hidden"));
+		syncPreviewGuides();
+		renderLayout();
+	});
+	document.getElementById("scene-background").addEventListener("change", event => {
+		state.sceneOptions.useBackground = event.target.checked;
+		renderSceneLink();
+		saveSession();
+	});
 	["brand-background", "brand-radius", "brand-labels"].forEach(id => {
 		document.getElementById(id).addEventListener("input", updateActiveBrand);
 		document.getElementById(id).addEventListener("change", updateActiveBrand);
@@ -2698,11 +2785,12 @@ function bindEvents() {
 
 	stage.addEventListener("dragover", event => {
 		event.preventDefault();
-		event.dataTransfer.dropEffect = "copy";
+		event.dataTransfer.dropEffect = isCleanPreview() ? "none" : "copy";
 	});
 	stage.addEventListener("drop", event => {
 		event.preventDefault();
 		delete stage.dataset.dropActive;
+		if (isCleanPreview()) return;
 		const sourceId = event.dataTransfer.getData("application/x-studio-source");
 		if (!sourceId) {
 			return;
@@ -2714,7 +2802,7 @@ function bindEvents() {
 	});
 
 	stageOverlay.addEventListener("pointerdown", event => {
-		if (event.target === stageOverlay) {
+		if (event.target === stageOverlay && stage.dataset.guides !== "hidden") {
 			state.selectedBoxId = null;
 			renderLayout();
 		}
