@@ -6772,7 +6772,19 @@ a#reshare , a#inviteLinkURL{
 	box-shadow: inset 0 0 50px #290f07;
 }
 #help_directors_room{
+	appearance: none;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	font: inherit;
+	letter-spacing: inherit;
+	margin: 0;
+	padding: 0;
 	cursor: pointer;
+}
+#help_directors_room:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
 }
 
 .iframeblob{
