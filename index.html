@@ -174,8 +174,8 @@
 			<div class="chat-header">
 				<span>Chat</span>
 				<span>
-					<a id="popOutChat" onclick="createPopoutChat();"><i class="las la-external-link-alt"></i></a>
-					<a id="closeChat" onclick="toggleChat();">x</i></a>
+					<button type="button" id="popOutChat" aria-label="Open chat in a separate window" onmousedown="event.stopPropagation();" onclick="createPopoutChat();"><i class="las la-external-link-alt" aria-hidden="true"></i></button>
+					<button type="button" id="closeChat" aria-label="Close chat" onmousedown="event.stopPropagation();" onclick="toggleChat(); getById('chatbutton').focus();"><span aria-hidden="true">x</span></button>
 				</span>
 			</div>
 			
