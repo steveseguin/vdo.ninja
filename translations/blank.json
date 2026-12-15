@@ -233,6 +233,8 @@
     "remote-global-record-start": "Remote record - start all",
     "buffer-settings": "Buffer Settings",
     "buffer-ms-label": "Buffer (ms): ",
+    "publish-window-instructions": "Choose this window in the browser picker. Publishing starts when you share.",
+    "close-to-stop-publishing": "Close this window to stop publishing.",
     "publish-settings": "Publishing setup",
     "remote-control-obs-menu": "Remote Controller for OBS Studio",
     "apply-new-guest-settings": "Apply settings",
@@ -448,6 +450,7 @@
   },
   "titles": {
     "switch-this-guest-s-camera-and-microphone-between-direct-connections-and-meshcast": "Switch this guest's camera and microphone between direct connections and Meshcast",
+    "mute-audio-in-scene-outputs": "Mute microphone and shared audio in scene outputs",
     "mute-microphone-and-shared-audio-in-scene-outputs": "Mute microphone and shared audio in scene outputs",
     "view-only": "View Only",
     "the-language-you-want-to-hear-when-live-translation-is-available": "The language you want to hear when live translation is available",
