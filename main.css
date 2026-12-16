@@ -5336,6 +5336,11 @@ label {
 #customizeLinks3 > div > div {
 	min-width: 245px;
 }
+@media (min-width: 601px) {
+	#customizeLinks1 .switch {
+		bottom: 15px;
+	}
+}
 @media (max-width: 600px) {
 	#customizeLinks {
 		max-width: calc(100% - 20px);
