@@ -429,6 +429,57 @@ function exportTemplate() {
 	showToast("Template exported");
 }
 
+// Mixer saves guest slots from zero. A null entry still occupies its slot.
+function mixerScenes(payload) {
+	const settings = payload.settings || {};
+	const layouts = Array.isArray(payload.layouts) ? payload.layouts : [payload];
+	const scenes = [];
+	layouts.forEach((layout, index) => {
+		const items = [];
+		function addBox(box, slot, streamID = "") {
+			if (box === null) return;
+			if (!box || typeof box !== "object" || Array.isArray(box)) throw new Error("Invalid Mixer box");
+			if (box.iframeSrc) return;
+			if (box.slot != null) slot = Number(box.slot);
+			if (!Number.isSafeInteger(slot) || slot < 0) throw new Error("Invalid Mixer slot");
+			let { x, y, w, h } = box;
+			if (box.wp != null) {
+				const height = Number(settings.pixelDensity);
+				const width = Math.floor(height * Number(settings.aspectRatio));
+				if (!(width > 0 && height > 0)) throw new Error("Missing Mixer canvas size");
+				x = box.xp * 100 / width;
+				y = box.yp * 100 / height;
+				w = box.wp * 100 / width;
+				h = box.hp * 100 / height;
+			}
+			if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) throw new Error("Invalid Mixer dimensions");
+			const z = parseInt(box.zIndex, 10) || parseInt(box.z, 10) || 0;
+			const cover = box.cover == null ? box.c !== false : box.cover !== false;
+			items.push({ streamID, slot, x, y, w, h, z, cover });
+		}
+		if (Array.isArray(layout)) {
+			layout.forEach((box, slot) => addBox(box, slot));
+		} else {
+			// Combined JSON keys identify pinned streams. The empty key holds unassigned boxes.
+			for (const id of Object.keys(layout)) {
+				if (!id && Array.isArray(layout[id])) {
+					layout[id].forEach((box, slot) => addBox(box, slot));
+				} else {
+					if (!directorFrame.contentWindow.isValidStreamID(id)) throw new Error("Invalid Mixer stream");
+					addBox(layout[id], items.length, id);
+				}
+			}
+		}
+		if (!items.length) return;
+		items.sort((a, b) => a.z - b.z);
+		items.forEach((item, i) => { item.z = i + 1; });
+		const name = (Array.isArray(payload.obsScenes) && payload.obsScenes[index]) || "Mixer " + (index + 1);
+		scenes.push(normalizeTemplateScene({ name, layout: items }, index));
+	});
+	if (!scenes.length) throw new Error("No Mixer layouts");
+	return scenes;
+}
+
 function importTemplateFile(file) {
 	if (!file) {
 		return;
@@ -437,6 +488,16 @@ function importTemplateFile(file) {
 	reader.onload = () => {
 		try {
 			const payload = JSON.parse(reader.result);
+			if (payload && typeof payload === "object" && !("scenes" in payload)) {
+				const imported = mixerScenes(payload);
+				// Adding Mixer scenes must not change the program or replace a saved show.
+				state.scenes = state.scenes.concat(imported);
+				renderScenes();
+				syncSceneActionButtons();
+				saveSession();
+				showToast("Mixer layouts added");
+				return;
+			}
 			if (!payload || !Array.isArray(payload.scenes) || !payload.scenes.length) {
 				throw new Error("Missing scenes");
 			}
@@ -462,8 +523,9 @@ function importTemplateFile(file) {
 			showToast("Template imported");
 		} catch (error) {
 			showToast("Invalid template file");
+		} finally {
+			document.getElementById("template-file").value = "";
 		}
-		document.getElementById("template-file").value = "";
 	};
 	reader.readAsText(file);
 }
@@ -828,6 +890,7 @@ function applyDetailedState(detailedState) {
 		applySceneToFrame();
 	}
 	if (sourceListChanged) {
+		updateStudioStatus();
 		renderSources();
 		renderLayout();
 	}
@@ -1152,7 +1215,7 @@ function renderSources() {
 		sourceList.append(empty);
 		return;
 	}
-	sources.forEach(source => {
+	sources.forEach((source, index) => {
 		const isPlaceholder = Boolean(source.placeholder);
 		const onStage = isSourceOnStage(source);
 		const card = document.createElement("article");
@@ -1174,6 +1237,7 @@ function renderSources() {
 
 		const preview = document.createElement("div");
 		preview.className = "source-card__preview";
+		preview.setAttribute("aria-hidden", "true");
 		if (source.thumbnailUrl) {
 			const image = document.createElement("img");
 			image.src = source.thumbnailUrl;
@@ -1202,7 +1266,9 @@ function renderSources() {
 		header.className = "source-card__header";
 		const name = document.createElement("div");
 		name.className = "source-card__name";
+		name.id = "source-name-" + index;
 		name.textContent = source.label || source.streamID;
+		card.setAttribute("aria-labelledby", name.id);
 		const slot = document.createElement("span");
 		slot.className = "source-card__slot";
 		slot.textContent = source.slot ? `${tr("Slot")} ${source.slot}` : tr("Manual");
@@ -1214,6 +1280,7 @@ function renderSources() {
 
 		const sourceState = document.createElement("div");
 		sourceState.className = "source-card__state";
+		sourceState.id = "source-state-" + index;
 		sourceState.textContent = tr(source.disconnected ? (onStage ? "Disconnected on stage" : "Disconnected") : source.queued ? "Waiting for activation" : isPlaceholder ? (source.sample ? (onStage ? "Sample on stage" : "Drag test asset") : onStage ? "Reserved on stage" : "Waiting for guest") : onStage ? "On stage" : "Backstage");
 		if (!onStage && hiddenByPreset.includes(source.streamID)) sourceState.textContent = tr("Hidden by layout");
 
@@ -1292,6 +1359,9 @@ function renderSources() {
 			soloButton.addEventListener("click", () => soloSource(source.streamID));
 			actions.append(soloButton);
 		}
+		for (const button of actions.children) {
+			button.setAttribute("aria-describedby", name.id + " " + sourceState.id);
+		}
 		card.append(preview, header, meta, sourceState, meter, actions);
 		const deviceControls = renderSourceDeviceControls(source);
 		if (deviceControls) {
@@ -1335,6 +1405,33 @@ function registerStudioCommands(director) {
 		applyPreset(value);
 		return true;
 	};
+	function studioGuest(target) {
+		if (target == null || target === "" || target === "*") return null;
+		const uuid = director.resolveTargetGuestUUID(target);
+		const peer = uuid && director.session.rpcs[uuid];
+		const source = peer && state.sources.get(peer.streamID);
+		if (!source || source.disconnected || source.queued) return null;
+		return source;
+	}
+	commands.studioStage = function (value, target) {
+		const source = studioGuest(target);
+		if (!source) return false;
+		const onStage = isSourceOnStage(source);
+		if (value == null || value === "toggle") value = !onStage;
+		if (typeof value !== "boolean") return false;
+		if (value === onStage) return true;
+		cancelBoxDrag();
+		if (value) addSourceToStage(source.streamID);
+		else removeSourceFromStage(source.streamID);
+		return true;
+	};
+	commands.studioSpotlight = function (value, target) {
+		const source = studioGuest(target);
+		if (!source) return false;
+		cancelBoxDrag();
+		spotlightSource(source.streamID);
+		return true;
+	};
 	// Older Stream Deck keys send Mixer layout numbers. Keep configured Mixer layouts intact.
 	const mixerLayout = commands.layout;
 	commands.layout = function (value, target) {
@@ -1355,12 +1452,14 @@ function updateStudioStatus() {
 	const auto = !!scene.auto;
 	const preset = auto ? "auto" : scene.preset || "";
 	const scenes = state.scenes.map(item => item.name);
+	const stage = auto ? Array.from(state.sources.values()).filter(isSourceOnStage).map(source => source.streamID) : scene.layout.map(presetSourceId);
 	if (studioStatus && active === studioStatus.active && preset === studioStatus.preset && scenes.length === studioStatus.scenes.length) {
-		if (scenes.every((name, index) => name === studioStatus.scenes[index])) return;
+		if (stage.length === studioStatus.stage.length && stage.every((id, index) => id === studioStatus.stage[index]) &&
+			scenes.every((name, index) => name === studioStatus.scenes[index])) return;
 	}
 	// A poll can arrive after a newer scene change sent over the live connection.
 	const revision = Math.max(Date.now(), studioStatus ? studioStatus.revision + 1 : 0);
-	studioStatus = { active, scenes, auto, preset, revision };
+	studioStatus = { active, scenes, auto, preset, stage, revision };
 	director.pokeAPI("studio", studioStatus);
 }
 
@@ -1388,6 +1487,7 @@ function renderScenes(reveal = false) {
 		button.className = "scene-card";
 		button.title = scene.name;
 		button.setAttribute("aria-selected", scene.id === state.activeSceneId ? "true" : "false");
+		if (scene.id === state.activeSceneId) button.setAttribute("aria-current", "true");
 		button.dataset.sceneId = scene.id;
 		button.addEventListener("click", () => activateScene(scene.id));
 
@@ -2000,7 +2100,10 @@ function removeSourceFromStage(sourceId) {
 	if (!source) {
 		return;
 	}
+	const wasAuto = getActiveScene().auto;
 	const scene = ensureEditableScene();
+	// Auto becomes an editable grid. Keep its preset so returning guests fit the grid.
+	if (wasAuto && scene.layout.length <= getPresetLimit("grid")) scene.preset = "grid";
 	scene.layout = scene.layout.filter(item => !sourceMatchesLayoutItem(source, item));
 	if (!scene.layout.some(item => item.id === state.selectedBoxId)) {
 		state.selectedBoxId = null;
@@ -2970,7 +3073,7 @@ function bindEvents() {
 
 	document.querySelectorAll(".tab-button").forEach(button => {
 		button.addEventListener("click", () => {
-			document.querySelectorAll(".tab-button").forEach(tab => tab.setAttribute("aria-selected", tab === button ? "true" : "false"));
+			document.querySelectorAll(".tab-button").forEach(tab => tab.setAttribute("aria-pressed", tab === button ? "true" : "false"));
 			document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.toggle("hidden", panel.dataset.panel !== button.dataset.tab));
 		});
 	});

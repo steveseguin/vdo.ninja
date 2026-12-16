@@ -1050,7 +1050,7 @@ button {
 	font-weight: 800;
 }
 
-.tab-button[aria-selected="true"] {
+.tab-button[aria-pressed="true"] {
 	border-color: rgba(37, 208, 255, 0.38);
 	background: rgba(37, 208, 255, 0.09);
 	color: var(--accent);
@@ -1063,6 +1063,7 @@ button {
 }
 
 .source-card {
+	min-width: 0;
 	padding: 12px;
 }
 
@@ -1241,8 +1242,8 @@ button {
 	}
 
 	.layout-box__label {
-		left: 4px;
-		bottom: 4px;
+		top: 4px;
+		right: 4px;
 		max-width: calc(100% - 12px);
 		padding: 2px 4px;
 		font-size: 0.68rem;
@@ -1355,6 +1356,8 @@ button {
 
 .source-card__meta {
 	margin-top: 6px;
+	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 	color: var(--soft);
 	font-size: 0.74rem;
 }

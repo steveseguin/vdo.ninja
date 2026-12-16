@@ -6,7 +6,7 @@
 		<title>VDO.Ninja Live Studio</title>
 		<link rel="icon" href="../media/favicon.ico" />
 		<link rel="stylesheet" href="../lineawesome/css/line-awesome.min.css" />
-		<link rel="stylesheet" href="./styles.css?ver=20261215-4" />
+		<link rel="stylesheet" href="./styles.css?ver=20261216-1" />
 	</head>
 	<body>
 		<div id="studio-root" class="studio-shell" data-state="setup">
@@ -56,7 +56,7 @@
 					<div class="panel-heading">
 						<h2 data-translate="studio-scenes">Scenes</h2>
 						<div class="panel-heading__actions">
-							<button type="button" id="import-template" class="button button--secondary button--compact" data-translate="studio-import">Import</button>
+							<button type="button" id="import-template" class="button button--secondary button--compact" title="Add Mixer layouts or replace the show with a Studio template" data-translate="studio-import">Import</button>
 							<button type="button" id="export-template" class="button button--secondary button--compact" data-translate="studio-export">Export</button>
 							<button type="button" id="add-scene" class="button button--secondary button--compact" title="Create a scene from the current program" data-translate="studio-new">New</button>
 						</div>
@@ -92,10 +92,10 @@
 					<section class="stage-shell">
 						<div class="stage-aspect" id="stage" data-testid="stage-drop-target">
 							<iframe id="director-frame" title="VDO.Ninja program preview" allow="autoplay; camera; microphone; fullscreen; picture-in-picture; display-capture; screen-wake-lock; accelerometer; midi; geolocation; clipboard-write"></iframe>
-							<div id="stage-overlay" class="stage-overlay" tabindex="0" aria-label="Layout editor surface"></div>
+							<div id="stage-overlay" class="stage-overlay" role="group" tabindex="0" aria-label="Layout editor surface"></div>
 							<div class="stage-empty" id="stage-empty">No sources on stage</div>
 						</div>
-						<div class="box-inspector" id="box-inspector" data-empty="true" aria-label="Selected source controls">
+						<div class="box-inspector" id="box-inspector" data-empty="true" role="group" aria-label="Selected source controls">
 							<div class="box-inspector__summary">
 								<span class="box-inspector__eyebrow" data-translate="studio-selected-source">Selected source</span>
 								<strong id="box-inspector-title">No source selected</strong>
@@ -110,10 +110,10 @@
 								<button type="button" class="button button--secondary" id="toggle-guides" aria-controls="stage-overlay" aria-expanded="true">Hide guides</button>
 							</div>
 							<div class="box-inspector__fields">
-								<label><span>X</span><input id="box-x" type="number" min="0" max="100" step="0.1" autocomplete="off" /></label>
-								<label><span>Y</span><input id="box-y" type="number" min="0" max="100" step="0.1" autocomplete="off" /></label>
-								<label><span>W</span><input id="box-w" type="number" min="7" max="100" step="0.1" autocomplete="off" /></label>
-								<label><span>H</span><input id="box-h" type="number" min="8" max="100" step="0.1" autocomplete="off" /></label>
+								<label><span>X</span><input id="box-x" aria-label="X position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" /></label>
+								<label><span>Y</span><input id="box-y" aria-label="Y position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" /></label>
+								<label><span>W</span><input id="box-w" aria-label="Width (%)" type="number" min="7" max="100" step="0.1" autocomplete="off" /></label>
+								<label><span>H</span><input id="box-h" aria-label="Height (%)" type="number" min="8" max="100" step="0.1" autocomplete="off" /></label>
 							</div>
 						</div>
 					</section>
@@ -164,13 +164,13 @@
 
 				<aside class="control-panel" aria-label="Studio controls">
 					<nav class="tabs" aria-label="Control tabs">
-						<button type="button" class="tab-button" data-tab="sources" aria-selected="true" data-translate="studio-guests">Guests</button>
-						<button type="button" class="tab-button" data-tab="chat" data-translate="studio-chat">Chat</button>
-						<button type="button" class="tab-button" data-tab="design" data-translate="studio-design">Design</button>
-						<button type="button" class="tab-button" data-tab="output" data-translate="studio-output">Output</button>
+						<button type="button" class="tab-button" data-tab="sources" aria-pressed="true" aria-controls="sources-panel" data-translate="studio-guests">Guests</button>
+						<button type="button" class="tab-button" data-tab="chat" aria-pressed="false" aria-controls="chat-panel" data-translate="studio-chat">Chat</button>
+						<button type="button" class="tab-button" data-tab="design" aria-pressed="false" aria-controls="design-panel" data-translate="studio-design">Design</button>
+						<button type="button" class="tab-button" data-tab="output" aria-pressed="false" aria-controls="output-panel" data-translate="studio-output">Output</button>
 					</nav>
 
-					<section class="tab-panel" data-panel="sources">
+					<section id="sources-panel" class="tab-panel" data-panel="sources">
 						<div class="panel-heading">
 							<h2 data-translate="studio-guests">Guests</h2>
 							<div class="guest-actions">
@@ -210,7 +210,7 @@
 						<div id="source-list" class="source-list" aria-live="polite"></div>
 					</section>
 
-					<section class="tab-panel hidden" data-panel="chat">
+					<section id="chat-panel" class="tab-panel hidden" data-panel="chat">
 						<div class="panel-heading"><h2 data-translate="studio-chat">Chat</h2><a class="button button--secondary button--compact" href="https://socialstream.ninja/lite/" target="_blank" rel="noopener noreferrer" data-translate="studio-use-ssn-lite">Use SSN Lite</a></div>
 						<p class="chat-help" data-translate="studio-chat-setup">Connect YouTube, Twitch or Kick in Lite, keep it open, then paste its overlay URL below. Already use SSN? Paste your dock link or session ID.</p>
 						<form id="chat-connect-form" class="chat-setup" autocomplete="off">
@@ -234,7 +234,7 @@
 						<div id="chat-messages" class="chat-messages" aria-label="Social Stream chat"><p class="chat-empty" data-translate="studio-chat-empty">Messages will appear here after your source connects.</p></div>
 					</section>
 
-					<section class="tab-panel hidden" data-panel="design">
+					<section id="design-panel" class="tab-panel hidden" data-panel="design">
 						<div class="panel-heading">
 							<h2 data-translate="studio-design">Design</h2>
 						</div>
@@ -261,7 +261,7 @@
 						</label>
 					</section>
 
-					<section class="tab-panel output-panel hidden" data-panel="output">
+					<section id="output-panel" class="tab-panel output-panel hidden" data-panel="output">
 						<div class="output-status" id="output-status" data-state="idle" role="status">
 							<div class="output-status__value">No output window opened</div>
 						</div>
@@ -325,6 +325,6 @@
 		</div>
 
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
-		<script type="module" src="./app.js?ver=20261215-5"></script>
+		<script type="module" src="./app.js?ver=20261216-2"></script>
 	</body>
 </html>
