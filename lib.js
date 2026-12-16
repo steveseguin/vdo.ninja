@@ -681,10 +681,17 @@ function changeParam(url, paramName, paramValue) {
 
 function saveRoom(ele) {
 	//this.title = "Quick load settings stored locally";
+	var restoreFocus = ele.id === "saveRoom" && document.activeElement === ele;
 	session.sticky = true;
 	ele.parentNode.removeChild(ele);
 	setStorage("permission", "yes");
 	setStorage("settings", encodeURI(window.location.href), 999);
+	if (restoreFocus) {
+		var previewButton = document.getElementById("togglePreviewMode");
+		if (previewButton) {
+			previewButton.focus();
+		}
+	}
 }
 
 function updateURL(param, force = false, cleanUrl = false) {
@@ -7649,6 +7656,10 @@ function switchModes(state = null) {
 		session.switchMode = !session.switchMode;
 	} else {
 		session.switchMode = state;
+	}
+	var previewButton = document.getElementById("togglePreviewMode");
+	if (previewButton) {
+		previewButton.setAttribute("aria-pressed", String(!!session.switchMode));
 	}
 	if (session.switchMode) {
 		getById("directorlayout").classList.add("hidden");
