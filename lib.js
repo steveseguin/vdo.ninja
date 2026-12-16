@@ -20911,40 +20911,55 @@ function updateRemoteSceneMuteState(UUID, muted, status) {
 	}
 }
 
-function toggleMute(apply = false, event = false) {
-	// TODO: I need to have this be MUTE, toggle, with volume not touched.
+var finishMicTouchPress = null;
 
-	var mouseUp = null;
-	var touchEnd = null;
-	var timeStart = Date.now();
-	if (event) {
-		mouseUp = document.onmouseup;
-		touchEnd = document.ontouchend;
-		document.onmouseup = function () {
-			document.onmouseup = mouseUp;
-			document.ontouchend = touchEnd;
-			if (Date.now() - timeStart < 500) {
-				return;
-			} else {
-				toggleMute();
-			}
-		};
-		document.ontouchend = function () {
-			document.onmouseup = mouseUp;
-			document.ontouchend = touchEnd;
-			if (Date.now() - timeStart < 300) {
-				return;
-			} else {
-				toggleMute();
-			}
-		};
+function toggleMute(apply = false, event = false) {
+	if (session.director && !session.directorEnabledPPT) {
+		log("Director doesn't have PPT enabled yet");
+		return;
 	}
 
-	if (session.director) {
-		if (!session.directorEnabledPPT) {
-			log("Director doesn't have PPT enabled yet");
-			// director has not enabled PTT yet.
+	var touch = event && event.type === "touchstart" && event.changedTouches && event.changedTouches[0];
+	var timeStart = Date.now();
+	if (!apply && touch) {
+		// Only the initiating finger owns this temporary change.
+		if (finishMicTouchPress) {
 			return;
+		}
+		var touchId = touch.identifier;
+		var wasMuted = session.muted == true;
+		function finishTouch() {
+			document.removeEventListener("touchend", onTouchComplete, true);
+			document.removeEventListener("touchcancel", onTouchComplete, true);
+			finishMicTouchPress = null;
+		}
+		function onTouchComplete(e) {
+			for (var i = 0; i < e.changedTouches.length; i++) {
+				if (e.changedTouches[i].identifier === touchId) {
+					finishTouch();
+					if ((e.type === "touchcancel" || Date.now() - timeStart >= 300) && (session.muted == true) !== wasMuted) {
+						toggleMute();
+					}
+					return;
+				}
+			}
+		}
+		finishMicTouchPress = finishTouch;
+		document.addEventListener("touchend", onTouchComplete, true);
+		document.addEventListener("touchcancel", onTouchComplete, true);
+	} else {
+		// A deliberate keyboard or mouse action supersedes any older touch.
+		if (!apply && finishMicTouchPress) {
+			finishMicTouchPress();
+		}
+		if (event && event.type !== "touchstart") {
+			var mouseUp = document.onmouseup;
+			document.onmouseup = function () {
+				document.onmouseup = mouseUp;
+				if (Date.now() - timeStart >= 500) {
+					toggleMute();
+				}
+			};
 		}
 	}
 
