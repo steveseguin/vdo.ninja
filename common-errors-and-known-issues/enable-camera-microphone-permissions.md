@@ -82,7 +82,28 @@ You can visit [invite.cam](https://invite.cam/) and [vdo.ninja](https://vdo.ninj
 
 ### **iOS**
 
-In Safari on an iPhone or iPad, open your VDO.Ninja link and tap the **Page Menu** beside the web address. Tap **Website Settings** (or **...** on older versions), set **Camera** or **Microphone** to **Allow**, then reload the page.
+Open your VDO.Ninja link in **Safari** on your iPhone or iPad.
+
+1. Tap the **Page Menu** beside the web address.
+2. Scroll down and tap **Website Settings**. On iOS 26, tap the **three dots** next to the text size controls, then scroll down to **Website Settings for vdo.ninja**.
+3. Tap **Camera** or **Microphone**.
+4. Choose **Allow**. If you don't see it, swipe up in the settings panel.
+
+Repeat for the other device if needed, then close the menu and reload the page.
+
+<figure><img src="../.gitbook/assets/permissions-safari-page-menu.png" alt="Safari on iOS 27 with the Page Menu circled beside vdo.ninja and an arrow pointing to Website Settings" width="560"><figcaption></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/permissions-safari-camera-mic.png" alt="Settings for vdo.ninja on iOS 27 with arrows pointing to Camera, Microphone and Allow" width="560"><figcaption></figcaption></figure>
+
+<details>
+
+<summary>Show iOS 26 screenshots (three-dot menu)</summary>
+
+<figure><img src="../.gitbook/assets/permissions-safari-26-page-menu.png" alt="Safari on iOS 26 with the Page Menu circled beside vdo.ninja and the three dots circled next to the text size controls" width="560"><figcaption></figcaption></figure>
+
+<figure><img src="../.gitbook/assets/permissions-safari-26-camera-mic.png" alt="Website Settings on iOS 26 with arrows pointing to the Camera and Microphone settings and the Allow option" width="560"><figcaption></figcaption></figure>
+
+</details>
 
 If you're using Chrome or Firefox, go to **Settings** → **Privacy & Security** → **Camera** or **Microphone** and turn on your browser if listed.
 
