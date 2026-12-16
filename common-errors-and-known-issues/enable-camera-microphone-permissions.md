@@ -4,52 +4,49 @@ description: Permission denied when trying to access the camera or microphone
 
 # Enable Camera / Microphone permissions
 
-If you accidentally blocked the camera or microphone, reload VDO.Ninja and click **Allow** if asked. If your browser doesn't ask again, follow the steps below.
+Once camera / microphone permission have been denied, often accidentally, the browser won't let VDO.Ninja ask for it again. You'll need to manually change the permission to fix it, or use a different browser. How to change the permission depends on the browser and operation system.
+
+I've provided links to some guides. If these guides are helpful for you, I'll offer a guide in [VDO.Ninja](https://vdo.ninja/) to help future users when I detect permissions have been denied.
 
 ### _**How to change a site's camera & microphone permissions**_
 
-[Android Chrome](#android-chrome-browser) · [iPhone and iPad](#ios) · [Chrome Desktop](#chrome-desktop) · [Firefox Desktop](#firefox-desktop) · [Firefox Mobile](#firefox-mobile)
+[https://support.google.com/chrome/answer/2693767?hl=en\&co=GENIE.Platform%3DAndroid\&oco=0](https://support.google.com/chrome/answer/2693767?hl=en\&co=GENIE.Platform%3DAndroid\&oco=0)
 
 ### **Android - Chrome Browser**
 
-1. On your Android device, open the Chrome app.
-2. Tap **More** (three dots) -> **Settings** -> **Site settings**.
-3. Tap **Microphone** or **Camera** and make sure sites can ask for access.
-4. If **vdo.ninja** is under **Blocked**, tap it and select **Allow**. Reload VDO.Ninja.
+1. On your Android device, open the Chrome app
+2. To the right of the address bar, tap More -> Settings
+3. Tap Site Settings
+4. Tap Microphone or Camera
+5. Tap to turn the microphone or camera on or off; If you see the site you want to use under Blocked, tap the site -> Access your microphone -> Allow
 
-**If Chrome still can't access your camera or microphone**, open [Android's app permissions](https://support.google.com/android/answer/9431959?hl=en) under **Settings** -> **Apps** -> **Chrome** -> **Permissions**. Tap **Camera** or **Microphone** and select **Allow only while using the app**.
-
-<figure><img src="../.gitbook/assets/android-app-permissions.png" alt="Camera and Microphone under Not allowed in Android's app permissions" width="320"><figcaption></figcaption></figure>
+**If you’ve turned off microphone access on your device**, you can [control your app permissions on Android](https://support.google.com/googleplay/answer/6270602?hl=en) to use your mic.
 
 **If you're using a Chrome device at work or school**, your network administrator can set camera and microphone settings for you. In that case, you can't change them here. [Learn about using a managed Chrome device](https://support.google.com/chromebook/answer/1331549).
 
 ### **Chrome Desktop**
 
-1. With VDO.Ninja open, click the sliders icon <img src="../.gitbook/assets/chrome-site-controls.png" alt="Site controls" data-size="line"> to the left of the web address.
-2. Turn on **Camera** or **Microphone**. If you don't see them, click **Site settings** and change the permission to **Allow**.
-3. Reload VDO.Ninja.
+1. Open Chrome
+2. At the top right, click More -> Settings
+3. Click Privacy and security -> Site settings -> Camera or Microphone
+4. Select the option you want as your default setting\
+   &#x20;    \- Review your blocked and allowed sites\
+   &#x20;    \- To remove an existing exception or permission: To the right of the site, click Delete\
+   &#x20;    \- To allow a site that you already blocked: Under "Not allowed," select the site's name and change the camera or microphone permission to "Allow."
 
-<figure><img src="../.gitbook/assets/chrome-permissions.png" alt="Camera and Microphone set to Allow in Chrome's site settings" width="520"><figcaption></figcaption></figure>
+If you still have issues, try a different browser; perhaps Firefox.
 
-If you still have issues, try a different browser, such as Firefox.
+![](<../.gitbook/assets/image (2) (1) (3).png>)
 
 ### **Firefox Desktop**
 
-1. With VDO.Ninja open, click the permissions icon <img src="../.gitbook/assets/firefox-blocked.png" alt="Blocked camera and microphone" data-size="line"> in the address bar.
-2. Click the **X** next to **Blocked** or **Blocked Temporarily** for the camera or microphone.
-3. Reload VDO.Ninja and click **Allow** when asked.
-
-<figure><img src="../.gitbook/assets/firefox-permissions.png" alt="Firefox shows an X beside each blocked permission" width="420"><figcaption></figcaption></figure>
-
-If you don't see the icon, you can also [change the permissions in Firefox settings](https://support.mozilla.org/en-US/kb/how-manage-your-camera-and-microphone-permissions).
+[https://support.mozilla.org/en-US/kb/how-manage-your-camera-and-microphone-permissions](https://support.mozilla.org/en-US/kb/how-manage-your-camera-and-microphone-permissions)
 
 ### **Firefox Mobile**
 
-On Android, go to **Settings** -> **Site settings** -> **Exceptions** -> **vdo.ninja** in Firefox and allow access to the camera and microphone.
+In Firefox Mobile, you can try going to **Settings** -> **Site permissions** -> **exceptions** (at bottom) -> **VDO.Ninja**, and then manually set the permissions for the camera and microphone to **enabled**.
 
-If they're still blocked, check **Settings** -> **Apps** -> **Firefox** -> **Permissions** on your phone.
-
-On an iPhone or iPad, go to **Settings** -> **Privacy & Security** -> **Camera** or **Microphone** and turn on **Firefox** if listed.
+If Firefox Mobile still gives you issues afterwards, try in incognito mode, try a different browser, or fully restart the device.
 
 ### Vivaldi / Brave / Opera
 
@@ -61,9 +58,8 @@ You can visit [invite.cam](https://invite.cam/) and [vdo.ninja](https://vdo.ninj
 
 ### **iOS**
 
-1. On your iPhone or iPad, open VDO.Ninja in Safari.
-2. Tap the **Page Menu** <img src="../.gitbook/assets/safari-page-menu.png" alt="Page Menu" data-size="line"> beside the web address, then **Website Settings** (or **...** on older versions).
-3. Set **Camera** or **Microphone** to **Allow**, then reload VDO.Ninja.
+On an iPhone, it's a bit more complicated:\
+[https://gagonfamilymedicine.com/how-to-give-an-app-permission-to-access-your-microphone-on-an-iphone-or-ipad/](https://gagonfamilymedicine.com/how-to-give-an-app-permission-to-access-your-microphone-on-an-iphone-or-ipad/)
 
 If the issue persists, fully close Safari and try again. Sometimes updating your version of iOS and restarting can help solve issues with camera permissions as well.
 
@@ -83,4 +79,4 @@ Adding [`&safemode`](../newly-added-parameters/and-safemode.md) or [`&videodevic
 
 In either mode, you might be able to bypass the initial camera selection page, or start the system with the default camera settings.
 
-If safe mode works, you can clear your saved VDO.Ninja settings under the gear icon -> **User**. This won't reset your browser's camera or microphone permissions.
+If you are able to start the session in this mode, you can go to the VDO.Ninja gear icon (settings), click on User settings, and then clear the local storage. You can then retry, refreshing the page, and try to connect again.
