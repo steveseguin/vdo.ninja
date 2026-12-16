@@ -1,4 +1,4 @@
-<html>
+<html lang="en">
 <head>
 	<title>Comms app</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -1166,7 +1166,7 @@
 			
 			<label for="roomname"><input  autocapitalize="off" autocorrect="off"  name="roomname" id="roomname" type="text" placeholder="Room Name" /></label>
 			<font class="tooltip">
-				<button onclick="randomRoomName();" class="randomRoomName"></button><span class="tooltiptext">Generate a random room name</span>
+				<button onclick="randomRoomName();" class="randomRoomName" aria-labelledby="random-room-label"></button><span class="tooltiptext" id="random-room-label">Generate a random room name</span>
 			</font>
 			<br />
 			<label for="roompassword"><input  autocapitalize="off" autocorrect="off"  name="roompassword" id="roompassword" type="text" placeholder="Room Password (optional)"/></label><br />
@@ -1182,7 +1182,7 @@
 			<br /><br />
 			<div class="footer">
 				<div>
-					<a href="https://discord.vdo.ninja" class="discord" target="_blank"></a>
+					<a href="https://discord.vdo.ninja" class="discord" aria-label="Discord" target="_blank"></a>
 				</div>
 				<div>
 					<a class="github" href="https://github.com/steveseguin/vdoninja" rel="noopener" target="_blank" title="Star steveseguin/vdoninja on GitHub"></a>
@@ -1195,7 +1195,7 @@
 	</div>
 	<div class="gone" >
 		<!-- This image is used when dragging elements -->
-		<img src="./media/favicon-32x32.png" style="pointer-events: none;" id="dragImage" loading="lazy" />
+		<img src="./media/favicon-32x32.png" style="pointer-events: none;" id="dragImage" alt="" loading="lazy" />
 	</div>
 	<div id="messagePopup" class="popup-message"></div>
 	<script>

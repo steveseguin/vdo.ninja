@@ -84,6 +84,9 @@
 		button:hover {
 			background-color: #0056b3;
 		}
+		#record:enabled:not(:hover) {
+			background-color: #006fdf;
+		}
 		select {
 			background-color: #555;
 			color: #e0e0e0;
@@ -143,8 +146,8 @@
 <body>
     <div id="container">
         <h1>Media Recorder and Playback Tool</h1>
-        <select id="videoSource"></select>
-        <select id="audioSource"></select>
+        <select id="videoSource" aria-label="Video source"></select>
+        <select id="audioSource" aria-label="Audio source"></select>
         <video id="video" autoplay muted></video>
         <div id="audio-meter">
             <div id="meter-fill"></div>

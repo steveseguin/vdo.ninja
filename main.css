@@ -3485,11 +3485,11 @@ span[data-action-type="stats-graphs-details-container"]>span{
 	margin: 32px auto 12px;
 	line-height: 1.4;
 }
-.mainmenuclass #iframeURL {
+#container-6 #iframeURL {
 	max-width: calc(100% - 20px);
 	box-sizing: border-box;
 }
-.mainmenuclass #container-6 .message-card {
+#container-6 .message-card {
 	max-width: 100%;
 	box-sizing: border-box;
 	overflow-wrap: anywhere;
@@ -10436,6 +10436,12 @@ input[type="range"]::-moz-range-progress { height: 6px; background: var(--accent
 		max-width: 218px;
 	}
 }
+@media (max-width: 375px) {
+	#mainmenu:not(.mainmenuclass) #container-5.skip-animation > h2 {
+		margin-left: 40px;
+		margin-right: 40px;
+	}
+}
 @media (max-width: 480px) {
 	#gencontent2 #qrcode {
 		padding: 18px 22px 22px;
@@ -10465,9 +10471,11 @@ input[type="range"]::-moz-range-progress { height: 6px; background: var(--accent
 		height: 4px;
 	}
 	.mainmenuclass .column[role="region"] .close .labelclass,
+	#container-1.skip-animation .close .labelclass,
 	#container-2 .close .labelclass,
 	#container-3 .close .labelclass,
-	#container-4 .close .labelclass {
+	#container-4 .close .labelclass,
+	#mainmenu:not(.mainmenuclass) #container-5.skip-animation .close .labelclass {
 		display: flex;
 		align-items: center;
 		justify-content: center;

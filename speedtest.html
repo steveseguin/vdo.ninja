@@ -1,5 +1,5 @@
 <!-- speedtest.html !-->
-<html>
+<html lang="en">
 	<head>
 		<link rel="stylesheet" href="./lineawesome/css/line-awesome.min.css" />
 		<link rel="stylesheet" href="./speedtest.css?ver=7" />
@@ -371,6 +371,7 @@
 
 				var title = document.createElement("h3");
 				title.innerText = "Local video feed";
+				publisherFrame.title = title.innerText;
 				iframeContainer.appendChild(title);
 
 				var feeds = document.createElement("div");
@@ -405,6 +406,7 @@
 
 				var title = document.createElement("h3");
 				title.innerText = "Server video feed";
+				viewerFrame.title = title.innerText;
 				iframeContainer.appendChild(title);
 
 				document.getElementById("feeds").appendChild(iframeContainer);

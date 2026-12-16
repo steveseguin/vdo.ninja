@@ -55,6 +55,7 @@ video {
 
 #viewlink {
     width: 400px;
+    max-width: calc(100% - 14px);
 }
 
 #container {

@@ -11,9 +11,11 @@ const stage = document.getElementById("stage");
 const stageOverlay = document.getElementById("stage-overlay");
 const guidesButton = document.getElementById("toggle-guides");
 const restoreButton = document.getElementById("restore-layout");
+const restoreGuests = document.getElementById("restore-guests");
 let previousPreset = null;
 const stageEmpty = document.getElementById("stage-empty");
-const layoutPresets = Array.from(document.querySelectorAll(".layout-preset"), button => button.dataset.preset);
+const presetButtons = document.querySelectorAll(".layout-preset");
+const layoutPresets = Array.from(presetButtons, button => button.dataset.preset);
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
 const sceneList = document.getElementById("scene-list");
@@ -247,6 +249,7 @@ function saveSession() {
 		activeSceneId: state.activeSceneId,
 		lastAppliedSceneId: state.lastAppliedSceneId,
 		version: APP_STATE_VERSION,
+		restoreGuests: restoreGuests.checked,
 		scenes: state.scenes,
 		sceneOptions: state.sceneOptions,
 		brand: state.brand,
@@ -267,12 +270,14 @@ function loadSession() {
 	state.lastAppliedSceneId = null;
 	state.placeholders = [];
 	state.sceneOptions = normalizeSceneOptions();
+	restoreGuests.checked = false;
 	let original = null;
 	let damaged = false;
 	try {
 		original = localStorage.getItem(sessionStorageKey());
 		const saved = JSON.parse(original || "null");
 		if (saved && saved.version === APP_STATE_VERSION && Array.isArray(saved.scenes) && saved.scenes.length) {
+			restoreGuests.checked = saved.restoreGuests === true;
 			const scenes = [];
 			saved.scenes.forEach((scene, index) => {
 				try {
@@ -1131,6 +1136,7 @@ function samplePreview(source) {
 
 function renderSources() {
 	const sources = buildSourceList();
+	const hiddenByPreset = restoreGuests.checked && canRestoreLayout() ? previousPreset.before : [];
 	sourceList.innerHTML = "";
 	if (!sources.length) {
 		const empty = document.createElement("div");
@@ -1209,6 +1215,7 @@ function renderSources() {
 		const sourceState = document.createElement("div");
 		sourceState.className = "source-card__state";
 		sourceState.textContent = tr(source.disconnected ? (onStage ? "Disconnected on stage" : "Disconnected") : source.queued ? "Waiting for activation" : isPlaceholder ? (source.sample ? (onStage ? "Sample on stage" : "Drag test asset") : onStage ? "Reserved on stage" : "Waiting for guest") : onStage ? "On stage" : "Backstage");
+		if (!onStage && hiddenByPreset.includes(source.streamID)) sourceState.textContent = tr("Hidden by layout");
 
 		const actions = document.createElement("div");
 		actions.className = "source-card__actions";
@@ -1346,13 +1353,14 @@ function updateStudioStatus() {
 	const scene = getActiveScene();
 	const active = state.scenes.indexOf(scene) + 1;
 	const auto = !!scene.auto;
+	const preset = auto ? "auto" : scene.preset || "";
 	const scenes = state.scenes.map(item => item.name);
-	if (studioStatus && active === studioStatus.active && auto === studioStatus.auto && scenes.length === studioStatus.scenes.length) {
+	if (studioStatus && active === studioStatus.active && preset === studioStatus.preset && scenes.length === studioStatus.scenes.length) {
 		if (scenes.every((name, index) => name === studioStatus.scenes[index])) return;
 	}
 	// A poll can arrive after a newer scene change sent over the live connection.
 	const revision = Math.max(Date.now(), studioStatus ? studioStatus.revision + 1 : 0);
-	studioStatus = { active, scenes, auto, revision };
+	studioStatus = { active, scenes, auto, preset, revision };
 	director.pokeAPI("studio", studioStatus);
 }
 
@@ -1441,7 +1449,6 @@ function renderLayout() {
 	stageOverlay.innerHTML = "";
 	stage.dataset.hasLayout = scene && (state.featuredChat || (scene.auto ? Array.from(state.sources.values()).some(source => !source.disconnected && !source.queued) : scene.layout.length > 0)) ? "true" : "false";
 	stage.dataset.layoutMode = scene && scene.auto ? "auto" : "custom";
-	document.querySelector('[data-preset="auto"]').setAttribute("aria-pressed", stage.dataset.layoutMode === "auto" ? "true" : "false");
 	if (!scene) {
 		stageEmpty.textContent = "No scene selected";
 	} else if (scene.auto) {
@@ -1621,6 +1628,9 @@ function getSelectedLayoutItem() {
 }
 
 function renderBoxInspector() {
+	const scene = getActiveScene();
+	const preset = scene && (scene.auto ? "auto" : scene.preset);
+	presetButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.preset === preset)));
 	if (previousPreset && !canRestoreLayout()) previousPreset = null;
 	restoreButton.classList.toggle("hidden", !previousPreset);
 	boxInspector.dataset.canRestore = String(!!previousPreset);
@@ -1868,13 +1878,17 @@ function addScene() {
 	activateScene(scene.id);
 }
 
-function ensureEditableScene() {
+function ensureEditableScene(forPreset = false) {
 	let scene = getActiveScene();
 	if (!scene.auto) {
 		return scene;
 	}
 	scene.auto = false;
 	const sources = Array.from(state.sources.values()).filter(source => !source.disconnected && !source.queued);
+	// In an offline rehearsal, remember the sample panel before Solo limits it.
+	if (forPreset && restoreGuests.checked && !getLiveSourceCount()) {
+		sources.push(...state.placeholders.slice(0, 9));
+	}
 	const rects = getGridRects(sources.length);
 	scene.layout = sources.map((source, index) => ({ ...layoutItemFromSource(source, index), ...rects[index] }));
 	return scene;
@@ -2026,8 +2040,7 @@ function assignSourceToLayoutItem(sourceId, targetBoxId) {
 	applySceneToFrame();
 }
 
-// A smaller preset can temporarily take sources off stage. Only the operator
-// can restore them. Keep the previous arrangement out of saved shows and links.
+// Keep the previous arrangement out of saved shows and links.
 function presetSourceId(item) {
 	const source = sourceForLayoutItem(item);
 	if (!source || source.disconnected || source.queued) return "";
@@ -2035,21 +2048,30 @@ function presetSourceId(item) {
 }
 
 function setPresetLayout(scene, layout, name) {
-	if (layout.length < scene.layout.length) {
+	const after = layout.map(presetSourceId);
+	const switchingSpeaker = name && scene.layout.length === 1;
+	if (
+		(switchingSpeaker || restoreGuests.checked) &&
+		canRestoreLayout() &&
+		layout.length < previousPreset.layout.length &&
+		after.every(id => previousPreset.before.includes(id))
+	) {
+		// Keep the full panel through successive smaller presets and speaker changes.
+		if (name) {
+			if (scene.name !== previousPreset.soloName) previousPreset.name = scene.name;
+			previousPreset.soloName = name;
+		}
+		previousPreset.after = after;
+	} else if (layout.length < scene.layout.length) {
 		previousPreset = {
 			scene,
 			layout: scene.layout,
 			preset: scene.preset,
 			before: scene.layout.map(presetSourceId),
-			after: layout.map(presetSourceId),
+			after,
 			name: scene.name,
 			soloName: name
 		};
-	} else if (name && layout.length === 1 && canRestoreLayout() && previousPreset.before.includes(presetSourceId(layout[0]))) {
-		// Switching speakers within the same panel should keep the way back.
-		if (scene.name !== previousPreset.soloName) previousPreset.name = scene.name;
-		previousPreset.soloName = name;
-		previousPreset.after = layout.map(presetSourceId);
 	}
 	scene.layout = layout;
 	if (name) scene.name = name;
@@ -2101,7 +2123,7 @@ function soloSource(sourceId) {
 		}
 	];
 	setPresetLayout(scene, layout, name);
-	scene.preset = "";
+	scene.preset = "solo";
 	state.selectedBoxId = null;
 	finishLayoutEdit();
 }
@@ -2112,7 +2134,7 @@ function spotlightSource(sourceId) {
 		return;
 	}
 	const scene = ensureEditableScene();
-	let items = scene.layout.length ? scene.layout.map((item, index) => ({ ...item, z: index + 1 })) : currentLayoutItemsForPreset(9);
+	let items = currentLayoutItemsForPreset(scene, Math.max(9, scene.layout.length));
 	let featured = items.find(item => sourceMatchesLayoutItem(source, item));
 	if (!featured) {
 		featured = layoutItemFromSource(source, items.length);
@@ -2228,15 +2250,23 @@ async function activateQueuedGuest(streamID) {
 	}
 }
 
-function currentLayoutItemsForPreset(limit = 9) {
-	const scene = ensureEditableScene();
-	if (scene.layout.length) {
-		return scene.layout.slice(0, limit).map((item, index) => ({ ...item, z: index + 1 }));
+function currentLayoutItemsForPreset(scene, limit) {
+	if (!scene.layout.length && (!restoreGuests.checked || !getLiveSourceCount())) {
+		return buildSourceList()
+			.filter(source => !source.disconnected && !source.queued)
+			.slice(0, limit)
+			.map(layoutItemFromSource);
 	}
-	const sources = buildSourceList()
-		.filter(source => !source.disconnected && !source.queued)
-		.slice(0, limit);
-	return sources.map(layoutItemFromSource);
+	const items = scene.layout.slice(0, limit);
+	if (restoreGuests.checked && items.length < limit && canRestoreLayout()) {
+		// Keep the current speaker first. Never fill spare places from backstage.
+		for (const item of previousPreset.layout) {
+			if (items.length === limit) break;
+			if (!previousPreset.after.includes(presetSourceId(item))) items.push(item);
+		}
+		if (scene.name === previousPreset.soloName) scene.name = previousPreset.name;
+	}
+	return items.map((item, index) => ({ ...item, z: index + 1 }));
 }
 
 function sourceForLayoutItem(item) {
@@ -2273,8 +2303,8 @@ function applyPreset(name) {
 		finishLayoutEdit();
 		return;
 	}
-	const scene = ensureEditableScene();
-	arrangePreset(scene, name, currentLayoutItemsForPreset(getPresetLimit(name)), true);
+	const scene = ensureEditableScene(true);
+	arrangePreset(scene, name, currentLayoutItemsForPreset(scene, getPresetLimit(name)), true);
 	finishLayoutEdit();
 }
 
@@ -2934,7 +2964,7 @@ function bindEvents() {
 		document.getElementById(id).addEventListener("change", updateBoxField);
 	});
 
-	document.querySelectorAll(".layout-preset").forEach(button => {
+	presetButtons.forEach(button => {
 		button.addEventListener("click", () => applyPreset(button.dataset.preset));
 	});
 
@@ -2946,6 +2976,10 @@ function bindEvents() {
 	});
 
 	restoreButton.addEventListener("click", restoreLayout);
+	restoreGuests.addEventListener("change", () => {
+		renderSources();
+		saveSession();
+	});
 	guidesButton.addEventListener("click", () => {
 		if (state.dragOperation) return;
 		stage.dataset.guides = stage.dataset.guides === "hidden" ? "visible" : "hidden";

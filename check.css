@@ -75,6 +75,14 @@ button:hover {
     box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
 }
 
+.fullscreen button:enabled {
+    background-color: #2476aa;
+}
+
+.fullscreen button:enabled:hover {
+    background-color: #20618d;
+}
+
 button:disabled {
     background-color: #555;
     color: #888;

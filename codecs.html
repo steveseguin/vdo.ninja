@@ -160,6 +160,7 @@
     
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       margin-bottom: 15px;
       border-bottom: 1px solid #444;
     }
@@ -199,6 +200,14 @@
       background-color: #2979e2;
     }
     
+    #start-detection:enabled {
+      background-color: #216ac6;
+    }
+
+    #start-detection:enabled:hover {
+      background-color: #1a5bae;
+    }
+
     button:disabled {
       background-color: #555;
       cursor: not-allowed;
@@ -224,6 +233,7 @@
       position: relative;
       display: inline-block;
       width: 60px;
+      flex-shrink: 0;
       height: 28px;
     }
     
@@ -386,6 +396,23 @@
       display: none;
     }
   }
+
+  @media (max-width: 540px) {
+    .toggle-container {
+      flex-wrap: wrap;
+    }
+
+    .toggle-text {
+      margin: 6px 0 0;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .codec-list {
+      grid-template-columns: 1fr;
+    }
+  }
   </style>
 </head>
 <body>
@@ -396,9 +423,9 @@
     <p>This tool detects video and audio codecs supported by your browser and identifies hardware acceleration capabilities for both encoding and decoding.</p>
     
     <div class="toggle-container">
-      <span class="toggle-label">Detection Mode:</span>
+      <span class="toggle-label" id="mode-label">Detection Mode:</span>
       <label class="toggle-switch">
-        <input type="checkbox" id="toggle-mode" checked>
+        <input type="checkbox" id="toggle-mode" aria-labelledby="mode-label" checked>
         <span class="toggle-slider"></span>
       </label>
       <span class="toggle-text" id="mode-text">Testing Both Encode/Decode</span>

@@ -85,6 +85,14 @@
             background: var(--primary-dark);
         }
 
+        #speak-button:enabled {
+            background: #246cbf;
+        }
+
+        #speak-button:enabled:hover {
+            background: #195b9f;
+        }
+
         #pause-button, #resume-button, #stop-button {
             background: white;
             border: 1px solid var(--gray);
@@ -105,7 +113,7 @@
     <h1>TTS Audio Stream Demo</h1>
     <div class="controls">
         <textarea id="text-input" placeholder="Enter text to speak..."></textarea>
-        <select id="voice-select"></select>
+        <select id="voice-select" aria-label="Voice"></select>
         <div class="button-group">
             <button id="speak-button">Speak</button>
             <button id="pause-button">Pause</button>

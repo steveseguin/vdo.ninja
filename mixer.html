@@ -1,4 +1,4 @@
-<html>
+<html lang="en">
 <head>
 	<title>Mixer app</title>
 	<!-- WebMCP trial for browser assistants
@@ -1557,12 +1557,12 @@
 
 			<label for="roomname"><input name="roomname"  autocorrect="off"  autocapitalize="off" id="roomname" type="text" placeholder="Room Name" /></label>
 			<font class="tooltip">
-				<button onclick="randomRoomName();" class="randomRoomName"></button><span class="tooltiptext">Generate a random room name</span>
+				<button onclick="randomRoomName();" class="randomRoomName" aria-labelledby="random-room-label"></button><span class="tooltiptext" id="random-room-label">Generate a random room name</span>
 			</font>
 			<br />
 			<label for="roompassword"><input name="roompassword" autocorrect="off"  autocapitalize="off" id="roompassword" type="text" placeholder="Room Password (optional)"/></label>
 			<font class="tooltip">
-				<button onclick="randomPassword();" class="randomRoomName"></button><span class="tooltiptext">Generate a random password</span>
+				<button onclick="randomPassword();" class="randomRoomName" aria-labelledby="random-password-label"></button><span class="tooltiptext" id="random-password-label">Generate a random password</span>
 			</font>
 			<br />
 			<button onclick="startRoom();">Get started!</button><br /><br />
@@ -1577,7 +1577,7 @@
 			<br /><br />
 			<div class="footer">
 				<div>
-					<a href="https://discord.vdo.ninja" class="discord" target="_blank"></a>
+					<a href="https://discord.vdo.ninja" class="discord" aria-label="Discord" target="_blank"></a>
 				</div>
 				<div>
 					<a class="github" href="https://github.com/steveseguin/vdoninja" rel="noopener" target="_blank" title="Star steveseguin/vdoninja on GitHub"></a>
@@ -1757,7 +1757,7 @@
 	</div>
 	<div class="gone" >
 		<!-- This image is used when dragging elements -->
-		<img src="./media/favicon-32x32.png" style="pointer-events: none;" id="dragImage" loading="lazy" />
+		<img src="./media/favicon-32x32.png" style="pointer-events: none;" id="dragImage" alt="" loading="lazy" />
 	</div>
 	<div id="messagePopup" class="popup-message"></div>
 	<div id='mediaSearchModal' class="hidden modal">

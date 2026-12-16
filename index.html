@@ -381,7 +381,7 @@
 							 <tr>
 								<th style="text-align:end;" class="labelLarge">
 									<b>
-									<span data-translate="room-name">Room Name</span>: 
+									<span id="videoname1Caption" data-translate="room-name">Room Name</span>:
 									</b>
 								</th>
 								<th class="labelSmall"></th>
@@ -393,7 +393,7 @@
 									</div>
 									<!-- LastPass pairs the room name with the password below unless they have separate form ownership. -->
 									<form autocomplete="off" onsubmit="return false">
-										<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none"  id="videoname1" placeholder="Room name" oninput="checkStrengthRoom()" onchange="checkStrengthRoom()" onkeyup="enterPressed(event, createRoom);" maxlength="30" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
+										<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none"  id="videoname1" aria-labelledby="videoname1Caption" placeholder="Room name" oninput="checkStrengthRoom()" onchange="checkStrengthRoom()" onkeyup="enterPressed(event, createRoom);" maxlength="30" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
 										<button type="button" onclick="getById('videoname1').value = session.generateRandomString();checkStrengthRoom();getById('securityLevelRoom').style.display='none';" title="Generate a random room name" class="randomRoomName"><i class="las la-random"></i></button>
 										<div id="securityLevelRoom" style="display:none;margin-top:3px;position:relative;top:3px;font-size:0.8em;"></div>
 									</form>
@@ -402,7 +402,7 @@
 								<tr>
 									<th style="text-align:end;" class="labelLarge">
 										<b>
-											<span data-translate="password-input-field">Password</span>:
+											<span id="passwordRoomCaption" data-translate="password-input-field">Password</span>:
 									</b>
 								</th>
 								<th class="labelSmall"></th>
@@ -412,27 +412,27 @@
 											<span data-translate="password-input-field">Password</span>: 
 										</b>
 									</div>
-										<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" id="passwordRoom" placeholder="Optional" oninput="checkStrengthRoom()" onchange="checkStrengthRoom()"  onkeyup="enterPressed(event, createRoom);" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
+										<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" id="passwordRoom" aria-labelledby="passwordRoomCaption" placeholder="Optional" oninput="checkStrengthRoom()" onchange="checkStrengthRoom()"  onkeyup="enterPressed(event, createRoom);" style="max-width: 431px;width: 100%;font-size: 110%; padding: 5px;" />
 										<div id="passwordRoomSSONote" style="display:none; margin-top:6px; font-size:0.85em; opacity:0.9;" data-translate="room-sso-password">SSO rooms use a managed room secret. Manual room password is disabled.</div>
 									</th>
 								</tr>
 								<tr >
 							
 								<th style="text-align:end; padding: 5px; padding-top: 20px;">
-									<input id="broadcastFlag" type="checkbox" autocomplete="off" title="For large group rooms, this option can reduce the load on remote guests substantially" />
+									<input id="broadcastFlag" aria-labelledby="broadcastFlagCaption" type="checkbox" autocomplete="off" title="For large group rooms, this option can reduce the load on remote guests substantially" />
 								</th><th style="text-align:start;; padding-top: 20px;">
 								<b>
-									<span data-translate="guests-only-see-director"  style="cursor: help;" title="For large group rooms, this option can reduce the load on remote guests substantially" >The guests can see the director, but not other guests' videos</span>
+									<span id="broadcastFlagCaption" data-translate="guests-only-see-director"  style="cursor: help;" title="For large group rooms, this option can reduce the load on remote guests substantially" >The guests can see the director, but not other guests' videos</span>
 								</b>
 								</th>	
 							</tr>
 							<tr>
 							
 								<th style="text-align:end; padding: 5px;; padding-bottom: 20px;">
-									<input id="showdirectorFlag" type="checkbox" autocomplete="off" title="The director will be visible in scenes as if a performer themselves." />
+									<input id="showdirectorFlag" aria-labelledby="showdirectorFlagCaption" type="checkbox" autocomplete="off" title="The director will be visible in scenes as if a performer themselves." />
 								</th><th style="text-align:start;; padding-bottom: 20px;">
 								<b>
-									<span data-translate="scenes-can-see-director" style="cursor: help;" title="If checked, the director can be added to scenes as if a guest. Otherwise, the director will never appear in a scene." >The director will be performing as well, appearing in group scenes</span>
+									<span id="showdirectorFlagCaption" data-translate="scenes-can-see-director" style="cursor: help;" title="If checked, the director can be added to scenes as if a guest. Otherwise, the director will never appear in a scene." >The director will be performing as well, appearing in group scenes</span>
 								</b>
 								</th>	
 							</tr>
@@ -442,8 +442,8 @@
 								</th>
 								<th style="text-align:start;">
 									<b>
-										<span data-translate="default-codec-select" title="Which video codec would you want used by default?" >Preferred Video Codec:  </span> 
-										<select style="font-size:1.1em" id="codecGroupFlag" autocomplete="off" title="Which video codec would you want used by default?" >
+										<span id="codecGroupFlagCaption" data-translate="default-codec-select" title="Which video codec would you want used by default?" >Preferred Video Codec:  </span>
+										<select style="font-size:1.1em" id="codecGroupFlag" aria-labelledby="codecGroupFlagCaption" autocomplete="off" title="Which video codec would you want used by default?" >
 											<option value="default" selected data-translate="room-codec-default">Default</option>
 											<option value="vp9">VP9</option>
 											<option value="h264">H264</option>
@@ -455,11 +455,11 @@
 							</tr>
 							<tr id="ssoRoomOptionRow">
 								<th style="text-align:end; padding: 5px; vertical-align: top;">
-									<input id="useSSOForRoom" type="checkbox" autocomplete="off" onchange="toggleSSOOptions(this.checked);checkStrengthRoom()" title="Use SSO to manage access for this room. You will be asked to sign in.">
+									<input id="useSSOForRoom" aria-labelledby="useSSOForRoomCaption" type="checkbox" autocomplete="off" onchange="toggleSSOOptions(this.checked);checkStrengthRoom()" title="Use SSO to manage access for this room. You will be asked to sign in.">
 								</th>
 								<th style="text-align:start;">
 									<b>
-										<span title="Use SSO to manage access for this room. As director, you will sign in first; guest access can be Public, Require SSO, or Allowlist." data-translate="room-sso">Use SSO for this room</span>
+										<span title="Use SSO to manage access for this room. As director, you will sign in first; guest access can be Public, Require SSO, or Allowlist." id="useSSOForRoomCaption" data-translate="room-sso">Use SSO for this room</span>
 									</b>
 										<div id="ssoOptions" class="sso-options-panel" style="display:none;">
 											<div style="margin-bottom:6px; font-weight:600;" data-translate="room-guest-access">Guest access:</div>
@@ -485,11 +485,11 @@
 									</tr>
 									<tr>
 										<th style="text-align:end; padding: 5px;">
-											<input id="requireApprovalForRoom" type="checkbox" autocomplete="off" title="Require the director to approve guests before they can join this room.">
+											<input id="requireApprovalForRoom" aria-labelledby="requireApprovalForRoomCaption" type="checkbox" autocomplete="off" title="Require the director to approve guests before they can join this room.">
 										</th>
 										<th style="text-align:start;">
 											<b>
-												<span title="Require the director to approve guests before they can join this room." data-translate="room-require-approval">Require director approval before guests can join</span>
+												<span title="Require the director to approve guests before they can join this room." id="requireApprovalForRoomCaption" data-translate="room-require-approval">Require director approval before guests can join</span>
 											</b>
 										</th>
 									</tr>
