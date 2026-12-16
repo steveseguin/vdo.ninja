@@ -1652,15 +1652,6 @@ hr {
 	margin: 0!important;
 }
 
-.visually-hidden {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
-	white-space: nowrap;
-}
-
 #mutespeakerbutton {
 	position: relative;
 }
@@ -3554,7 +3545,7 @@ span[data-action-type="stats-graphs-details-container"]>span{
 #container-5 .fileshare-transfer-option input[type="file"] + label:hover {
 	background: rgba(130, 145, 157, 0.14);
 }
-#container-5 input[type="file"]:focus + label {
+.keyboard-nav #container-5 input[type="file"]:focus + label {
 	outline: 2px solid currentColor;
 	outline-offset: 3px;
 }
@@ -3614,10 +3605,9 @@ span[data-action-type="stats-graphs-details-container"]>span{
 #alertModal #fileselector4 + label:hover {
 	background: #064679;
 }
-#fileselector4:focus + label {
-	outline: 3px solid #111;
-	outline-offset: 2px;
-	box-shadow: 0 0 0 5px white;
+.keyboard-nav #fileselector4:focus + label {
+	outline: 3px solid white;
+	outline-offset: -5px;
 }
 input[type="file"]#fileselector4  {
   width: 0.1px;
@@ -8303,6 +8293,10 @@ input[type='text']:focus, input[type='password']:focus {
 	border-color: #99bfd9;
 	box-shadow: 0 0 0 2px rgba(153, 191, 217, 0.2);
 }
+html:not(.keyboard-nav) #main input[type='text']:focus,
+html:not(.keyboard-nav) #main input[type='password']:focus {
+	box-shadow: none;
+}
 input::placeholder {
 	color: var(--lighttheme-4) !important;
 }
@@ -10007,6 +10001,11 @@ button:active {
     transform: translateY(1px);
 }
 
+/* Leave focus in place without drawing a ring on load or pointer input. */
+html:not(.keyboard-nav) #main :focus {
+	outline: none;
+}
+
 /* Accessible focus treatment */
 :where(a, button, [role="button"], input, select, textarea):focus-visible {
     outline: 2px solid var(--a-hover);
@@ -11188,9 +11187,9 @@ video.viewchroma-source-hidden {
 }
 
 /* Show custom-button focus for keyboard navigation, not after pointer clicks. */
-#gear_webcam:focus-visible, #gear_webcam3:focus-visible, #gear_screen:focus-visible, #refreshVideoButton:focus-visible,
-#multiselect-trigger:focus-visible, #multiselect-trigger3:focus-visible,
-[role="button"][tabindex]:focus-visible {
+.keyboard-nav #gear_webcam:focus, .keyboard-nav #gear_webcam3:focus, .keyboard-nav #gear_screen:focus, .keyboard-nav #refreshVideoButton:focus,
+.keyboard-nav #multiselect-trigger:focus, .keyboard-nav #multiselect-trigger3:focus,
+.keyboard-nav [role="button"][tabindex]:focus {
 	outline: 3px solid #fff;
 	outline-offset: 2px;
 	box-shadow: 0 0 0 5px #111;

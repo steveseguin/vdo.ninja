@@ -10,6 +10,7 @@ const directorFrame = document.getElementById("director-frame");
 const stage = document.getElementById("stage");
 const stageOverlay = document.getElementById("stage-overlay");
 const stageEmpty = document.getElementById("stage-empty");
+const layoutPresets = Array.from(document.querySelectorAll(".layout-preset"), button => button.dataset.preset);
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
 const sceneList = document.getElementById("scene-list");
@@ -342,6 +343,7 @@ function normalizeTemplateScene(scene, index) {
 		id: createId("scene"),
 		name,
 		auto: Boolean(scene.auto) && !layout.length,
+		preset: !scene.auto && scene.preset !== "auto" && layoutPresets.includes(scene.preset) ? scene.preset : "",
 		layout
 	};
 }
@@ -524,7 +526,7 @@ function refreshMeshcastPublisher() {
 
 function currentExtraParams(forDirector = false) {
 	const extra = new URLSearchParams(window.location.search);
-	["room", "r", "director", "dir", "password", "pass", "pw"].forEach(key => extra.delete(key));
+	["room", "r", "director", "dir", "password", "pass", "pw", "ver"].forEach(key => extra.delete(key));
 	// Only the embedded director should receive the control key.
 	if (!forDirector) {
 		extra.delete("api");
@@ -1315,11 +1317,17 @@ function registerStudioCommands(director) {
 		return true;
 	};
 	commands.studioPreset = function (value, target) {
-		if (target != null) return false;
-		const presets = document.querySelectorAll(".layout-preset");
-		if (!Array.from(presets).some(button => button.dataset.preset === value)) return false;
+		if (target != null || !layoutPresets.includes(value)) return false;
 		applyPreset(value);
 		return true;
+	};
+	// Older Stream Deck keys send Mixer layout numbers. Keep configured Mixer layouts intact.
+	const mixerLayout = commands.layout;
+	commands.layout = function (value, target) {
+		if (!director.session.layouts && target == null && (typeof value === "number" || typeof value === "string") && /^\d$/.test(value)) {
+			return commands.studioPreset(layoutPresets[value]);
+		}
+		return mixerLayout(value, target);
 	};
 	updateStudioStatus();
 }
@@ -1601,6 +1609,7 @@ function updateSelectedBox(values) {
 		return;
 	}
 	cancelBoxDrag();
+	getActiveScene().preset = "";
 	if ("w" in values) {
 		item.w = clamp(parseFloat(values.w) || item.w, 7, 100 - item.x);
 	}
@@ -1653,6 +1662,7 @@ function moveSelectedBoxLayer(direction) {
 	const z = item.z;
 	item.z = target.z;
 	target.z = z;
+	scene.preset = "";
 	finishLayoutEdit();
 }
 
@@ -1670,6 +1680,7 @@ function resetSelectedBox() {
 	if (!item) {
 		return;
 	}
+	getActiveScene().preset = "";
 	item.x = 2;
 	item.y = 2;
 	item.w = 96;
@@ -1903,27 +1914,24 @@ function addSourceToStage(sourceId, position = null) {
 		return;
 	}
 	const count = scene.layout.length;
-	const defaultRect = position || {
-		x: Math.min(56, 4 + count * 6),
-		y: Math.min(46, 5 + count * 5),
-		w: 40,
-		h: 36
-	};
-	scene.layout.push({
-		id: createId("box"),
-		streamID: source.placeholder ? "" : source.streamID,
-		slot: source.slot ? source.slot - 1 : count,
-		label: source.label,
-		x: defaultRect.x,
-		y: defaultRect.y,
-		w: defaultRect.w,
-		h: defaultRect.h,
-		z: nextZ(scene),
-		cover: true
-	});
-	state.selectedBoxId = scene.layout[scene.layout.length - 1].id;
-	renderAll();
-	applySceneToFrame();
+	const item = layoutItemFromSource(source, count);
+	state.selectedBoxId = item.id;
+	if (!position && scene.preset && count < getPresetLimit(scene.preset)) {
+		cancelBoxDrag();
+		scene.layout.push(item);
+		arrangePreset(scene, scene.preset, scene.layout);
+	} else {
+		// A deliberate drop or an extra source beyond the preset makes a custom layout.
+		scene.preset = "";
+		const rect = position || {
+			x: Math.min(56, 4 + count * 6),
+			y: Math.min(46, 5 + count * 5),
+			w: 40,
+			h: 36
+		};
+		scene.layout.push({ ...item, x: rect.x, y: rect.y, w: rect.w, h: rect.h, z: nextZ(scene) });
+	}
+	finishLayoutEdit();
 }
 
 function removeSourceFromStage(sourceId) {
@@ -1977,6 +1985,7 @@ function soloSource(sourceId) {
 		return;
 	}
 	const scene = ensureEditableScene();
+	scene.preset = "";
 	scene.name = source.label ? `Solo: ${source.label}` : "Solo";
 	scene.layout = [
 		{
@@ -2008,18 +2017,8 @@ function spotlightSource(sourceId) {
 		featured = layoutItemFromSource(source, items.length);
 	}
 	items = [featured].concat(items.filter(item => item !== featured && !sourceMatchesLayoutItem(source, item))).slice(0, 9);
-	const rects = getPresetRects("spotlight", items.length);
 	scene.name = source.label ? `Spotlight: ${source.label}` : "Spotlight";
-	scene.layout = items.map((item, index) => ({
-		...item,
-		id: item.id || createId("box"),
-		x: rects[index].x,
-		y: rects[index].y,
-		w: rects[index].w,
-		h: rects[index].h,
-		z: index + 1,
-		cover: true
-	}));
+	arrangePreset(scene, "spotlight", items, true);
 	state.selectedBoxId = scene.layout.length ? scene.layout[0].id : null;
 	renderAll();
 	applySceneToFrame();
@@ -2167,28 +2166,26 @@ function applyPreset(name) {
 	if (name === "auto") {
 		const scene = getActiveScene();
 		scene.auto = true;
+		scene.preset = "";
 		scene.layout = [];
 		state.selectedBoxId = null;
 		finishLayoutEdit();
 		return;
 	}
 	const scene = ensureEditableScene();
-	const limit = getPresetLimit(name);
-	const items = prioritizePresetItems(currentLayoutItemsForPreset(limit), name);
-	const count = Math.max(1, Math.min(items.length, limit));
-	const rects = getPresetRects(name, count);
-	scene.layout = items.slice(0, rects.length).map((item, index) => ({
-		...item,
-		id: item.id || createId("box"),
-		x: rects[index].x,
-		y: rects[index].y,
-		w: rects[index].w,
-		h: rects[index].h,
-		z: index + 1,
-		cover: true
-	}));
-	renderAll();
-	applySceneToFrame();
+	arrangePreset(scene, name, currentLayoutItemsForPreset(getPresetLimit(name)), true);
+	finishLayoutEdit();
+}
+
+function arrangePreset(scene, name, items, resetFit = false) {
+	scene.preset = name;
+	scene.layout = prioritizePresetItems(items, name);
+	const rects = getPresetRects(name, Math.max(1, items.length));
+	scene.layout.forEach((item, index) => {
+		Object.assign(item, rects[index]);
+		item.z = index + 1;
+		if (resetFit) item.cover = true;
+	});
 }
 
 function getPresetLimit(name) {
@@ -2460,6 +2457,7 @@ function endBoxDrag(event) {
 	clearBoxDrag();
 	if (!getActiveScene().layout.includes(drag.item)) return;
 	if (!Object.keys(drag.preview).some(key => drag.item[key] !== drag.preview[key])) return;
+	getActiveScene().preset = "";
 	Object.assign(drag.item, drag.preview);
 	applySceneToFrame();
 	renderBoxInspector();

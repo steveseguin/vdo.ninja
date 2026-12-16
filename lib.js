@@ -61,8 +61,6 @@ var PPTKeyPressed = false;
 var translation = false;
 
 var miscTranslations = {
-	"director-unmuted-you": "The director has unmuted you.",
-	"unread-chat-messages": "Unread chat messages",
 	"offscreen": "offscreen",
 	"offscreen-left": "offscreen left",
 	"offscreen-right": "offscreen right",
@@ -3027,6 +3025,7 @@ function warnCameraAccess(message) {
 		}
 	}
 	warnUser(message, false, false, false, returnFocus);
+	if (returnFocus) getById("alertModal").querySelector(".modalClose").focus();
 }
 
 function warnUser(message, timeout = false, sanitize = true, modalID = false, returnFocus = null) {
@@ -3069,7 +3068,6 @@ function warnUser(message, timeout = false, sanitize = true, modalID = false, re
 	document.body.insertAdjacentHTML("beforeend", modalTemplate); // Insert modal at body end
 	enhanceDialogAccessibility(getById("alertModal"), !!returnFocus, returnFocus);
 	translateAccessibleLabels(getById("alertModal"));
-	if (returnFocus) getById("alertModal").querySelector(".modalClose").focus();
 
 	document.getElementById("modalBackdrop").addEventListener("click", closeModal);
 
@@ -7541,10 +7539,8 @@ function showDirectorMute(muted) {
 	if (!changed || session.cleanOutput || session.director) return;
 	if (muted) {
 		getById("mutebutton").setAttribute("aria-describedby", "head7");
-		getById("directorMuteStatus").textContent = banner.textContent;
 	} else {
 		getById("mutebutton").removeAttribute("aria-describedby");
-		getById("directorMuteStatus").textContent = getTranslation("director-unmuted-you");
 	}
 }
 
@@ -21540,7 +21536,9 @@ function toggleFileshare(UUID = false, event = null) {
 		string = `${requester} has requested you share a file with them.<br /><input id="fileselector4" onchange="session.shareFile(this, '${UUID}', event);" type="file" title="Transfer a file to person"/><label for="fileselector4">Choose file(s) to share</label>`;
 	}
 
-	warnUser(string, false, false, false, getById("chatModule").contains(document.activeElement) ? document.activeElement : null);
+	const returnFocus = getById("chatModule").contains(document.activeElement) ? document.activeElement : null;
+	warnUser(string, false, false, false, returnFocus);
+	if (returnFocus) getById("alertModal").querySelector(UUID === false ? "#fileselector4" : ".modalClose").focus();
 
 	// Chat floats above ordinary alerts. Keep the file picker and its backdrop together.
 	const chat = document.getElementById("chatModule");
@@ -21903,19 +21901,14 @@ session.sendFile = function (UUID, fileid, chunksize = 16384) {
 	};
 };
 
-function notifyChat(incomingMessage = false) {
+function notifyChat() {
 	if (session.chat == false) {
 		var badge = getById("chatNotification");
 		getById("chattoggle").className = "las la-comments toggleSize pulsate";
 		getById("chatbutton").className = "float";
+		getById("chatbutton").setAttribute("aria-describedby", "chatUnread");
 		badge.value = (badge.value || 0) + 1;
 		badge.classList.add("notification", "red");
-		getById("chatbutton").setAttribute("aria-describedby", "chatStatus");
-		getById("chatStatus").textContent = getTranslation("unread-chat-messages") + " " + badge.value;
-	} else if (incomingMessage) {
-		// The history is rebuilt on a timer. Announce just the new message.
-		var last = getById("chatBody").children[messageList.length - 1];
-		if (last) getById("chatStatus").textContent = last.textContent;
 	}
 }
 
@@ -21923,14 +21916,12 @@ function toggleChat(event = null) {
 	var chatModule = getById("chatModule");
 	var button = getById("chatbutton");
 	if (!chatModule.keepInBounds) setupAdjustableChat();
-	getById("chatStatus").textContent = "";
 	if (session.chat === false) {
 		session.chat = true;
 		chatModule.classList.remove("hidden");
 		chatModule.keepInBounds();
 		button.setAttribute("aria-expanded", "true");
 		button.removeAttribute("aria-describedby");
-		getById("chatNotification").value = 0;
 		getById("chatNotification").classList.remove("notification", "red");
 		getById("chattoggle").classList.remove("pulsate");
 		getById("chatInput").focus();
@@ -21975,12 +21966,6 @@ function toggleDirectFeedback(event = null) {
 function setupAdjustableChat() {
 	const chatModule = document.getElementById('chatModule');
 	chatModule.keepInBounds = keepInBounds;
-	chatModule.addEventListener("keydown", function (event) {
-		if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || document.querySelector(".alertModal, .promptModal")) return;
-		event.preventDefault();
-		event.stopPropagation();
-		toggleChat();
-	});
 
 	const chatBody = getById('chatBody');
 	let isResizing = false;
@@ -35163,7 +35148,6 @@ function gotDevices(deviceInfos, miconly = false) {
 		label.id = option.id + "-label";
 		option.setAttribute("aria-labelledby", label.id);
 		label.innerHTML = '<span data-translate="no-audio"> No Audio</span>';
-		miniTranslate(label);
 
 		var listele = document.createElement("li");
 		listele.appendChild(option);
@@ -36390,8 +36374,7 @@ function gotDevices2(deviceInfos, microphones) {
 		var label = document.createElement("label");
 		label.id = option.id + "-label";
 		option.setAttribute("aria-labelledby", label.id);
-		label.innerHTML = '<span data-translate="no-audio"> No Audio</span>';
-		miniTranslate(label);
+		label.innerHTML = " No Audio";
 		var listele = document.createElement("li");
 
 		if (session.streamSrc.getAudioTracks().length == 0) {
@@ -43737,7 +43720,7 @@ async function grabVideo(quality = 0, eleName = "previewWebcam", selector = "sel
 								if (callback2) sendMediaDeviceChangeAck(callback2, "camera", false, videoSelect.value, e.message || "Camera change failed");
 								if (!session.cleanOutput) {
 									if (iOS) {
-										warnCameraAccess("An error occurred. Closing existing tabs in Safari may solve this issue.");
+										warnCameraAccess("An error occured. Closing existing tabs in Safari may solve this issue.");
 									} else {
 										warnCameraAccess(getCameraInUseWarning());
 									}
@@ -56739,7 +56722,7 @@ async function requestBasicPermissions(constraint = { video: true, audio: true }
 									if (window.obsstudio) {
 										warnUser("Permissions denied.\n\nTo access the camera or microphone from within OBS, please refer to:\n<a href='https://docs.vdo.ninja/guides/share-webcam-from-inside-obs'>docs.vdo.ninja/guides/share-webcam-from-inside-obs</a>.", false, false);
 									} else if (ChromiumVersion && !session.mobile) {
-										warnCameraAccess("<h1>Camera/mic permissions denied</h1>\nPlease ensure you have allowed the mic/camera permissions in your browser, as shown here:\n\n<img src='./media/permissions_chrome.jpg' alt='Allow camera and microphone access in browser site settings' style='max-width:100%; max-height:50vh;' />\n\nFor further help on how to resolve this issue, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.");
+										warnCameraAccess("<h1>Camera/mic permissions denied</h1>\nPlease ensure you have allowed the mic/camera permissions in your browser, such as like:\n\n<img src='./media/permissions_chrome.jpg' alt='Allow camera and microphone access in browser site settings' style='max-width:100%; max-height:50vh;' />\n\nFor further help on how to resolve this issue, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.");
 									} else if (Firefox && session.mobile) {
 										warnCameraAccess(
 											"<h3>Camera/mic permission denied</h3>\nPlease allow mic/camera access.\n\n\
@@ -60062,7 +60045,7 @@ function getChatMessage(msg, label = false, director = false, overlay = false, U
 	}
 	updateMessages();
 
-	notifyChat(true);
+	notifyChat();
 
 	if (session.broadcastChannel !== false) {
 		session.broadcastChannel.postMessage(data); /* send */
@@ -60260,8 +60243,9 @@ function updateMessages() {
 		return;
 	}
 
+	getById("chatNotification").classList.remove("notification", "red");
+	getById("chatbutton").removeAttribute("aria-describedby");
 	if (session.chat) {
-		getById("chatNotification").classList.remove("notification", "red");
 		getById("chattoggle").classList.remove("pulsate");
 	}
 

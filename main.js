@@ -9,6 +9,25 @@
 async function main() {
 	// main asyncronous thread; mostly initializes the user settings.
 
+	// Browsers can match :focus-visible on initial focus and after pointer input.
+	function hideFocusRings() {
+		document.documentElement.classList.remove("keyboard-nav");
+	}
+
+	document.addEventListener("keydown", function (event) {
+		if (event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+		if (document.documentElement.classList.contains("keyboard-nav")) return;
+		if (event.key !== "Tab" && event.key !== "Escape") {
+			// Typing in a field doesn't start keyboard navigation.
+			if (["Enter", " ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].indexOf(event.key) === -1) return;
+			if (!event.target.matches || !event.target.matches("button, a, [role=button], select, input[type=range], input[type=checkbox], input[type=radio], input[type=file]")) return;
+		}
+		document.documentElement.classList.add("keyboard-nav");
+		document.addEventListener("pointerdown", hideFocusRings, { capture: true, once: true });
+		document.addEventListener("pointermove", hideFocusRings, { capture: true, once: true });
+		document.addEventListener("wheel", hideFocusRings, { capture: true, once: true, passive: true });
+	}, true);
+
 	var consentWarningURL = window.location.href;
 	var delayedStartupFuncs = [];
 	// translation stuff start ////
