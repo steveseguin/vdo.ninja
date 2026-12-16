@@ -11239,3 +11239,47 @@ video.viewchroma-source-hidden {
 }
 
 .tipAmountBtn.selected, .tipConfirmBtn { color: #1a1a2e; }
+
+/* WCAG text contrast for the landing and director surfaces. These surfaces
+ * are dark in both the default and dark app palettes, regardless of OS theme. */
+.infoblob a:any-link,
+body.darktheme .infoblob a:any-link,
+#credits,
+#credits > a:any-link {
+    color: #a8cdf5;
+}
+
+.infoblob a[href$="/known-issues"] > span {
+    color: #ffa6a6 !important; /* The existing HTML sets the warning color inline. */
+}
+
+#director_block_1:any-link,
+#director_block_3:any-link {
+    color: #a8cdf5 !important; /* Override shared .grabLinks link states. */
+}
+
+body:not(.whitetheme):not(.darktheme) .directorsgrid .vidcon:is(#fakeguest1, #fakeguest2, #fakeguest3, #fakeguest4) {
+    background-color: #646464;
+}
+
+body.whitetheme .infoblob a:any-link,
+body.whitetheme #credits,
+body.whitetheme #credits > a:any-link {
+    color: #174b7f;
+}
+
+body.whitetheme .infoblob a[href$="/known-issues"] > span {
+    color: #a2221a !important;
+}
+
+body.whitetheme #director_block_1:any-link,
+body.whitetheme #director_block_3:any-link {
+    color: #174b7f !important;
+}
+
+.infoblob a:is(:hover, :focus-visible),
+#credits > a:is(:hover, :focus-visible),
+#director_block_1:is(:hover, :focus-visible),
+#director_block_3:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
