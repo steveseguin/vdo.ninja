@@ -4786,7 +4786,7 @@ video::-webkit-media-controls-panel {
 }
 .context-menu__tip {
 	margin-left: 15px;
-	color: #777;
+	color: #737373;
 	margin-top: 10px;
 	padding-top: 10px;
 	position: relative;
@@ -4867,6 +4867,9 @@ video::-webkit-media-controls-panel {
 }
 .darktheme .context-menu__link {
 	color: var(--discord-text) !important;
+}
+.darktheme .context-menu__tip {
+	color: #909090;
 }
 .darktheme .context-menu__link:hover {
 	background-color: var(--discord-grey-3) !important;

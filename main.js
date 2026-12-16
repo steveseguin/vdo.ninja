@@ -11167,9 +11167,13 @@ async function main() {
 function setLanguagePicker(open) {
 	const picker = document.getElementById("languages");
 	const trigger = document.getElementById("translateButton");
-	if (typeof open !== "boolean") open = picker.style.display === "none";
-	picker.style.display = open ? "inline-block" : "none";
-	trigger.setAttribute("aria-expanded", String(open));
+	var isOpen = picker.style.display !== "none";
+	if (typeof open !== "boolean") {
+		open = !isOpen;
+	}
+	if (open !== isOpen) {
+		toggle(picker);
+	}
 	if (open) {
 		picker.querySelector("#languagesList button").focus();
 	} else {

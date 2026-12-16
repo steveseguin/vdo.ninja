@@ -34743,6 +34743,9 @@ function toggle(ele, tog = false, inline = true) {
 	} else {
 		x.style.display = "none";
 	}
+	if (x.id === "languages") {
+		getById("translateButton").setAttribute("aria-expanded", x.style.display !== "none");
+	}
 	if (tog) {
 		if (tog.dataset.saved) {
 			tog.innerHTML = tog.dataset.saved;
