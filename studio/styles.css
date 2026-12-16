@@ -298,6 +298,7 @@ button {
 .topbar__identity,
 .topbar__identity > div {
 	min-width: 0;
+	max-width: 100%;
 }
 
 .brand-mark {
@@ -483,10 +484,14 @@ button {
 	position: absolute;
 	border-radius: 2px;
 	background: rgba(37, 208, 255, 0.72);
+	outline: 1px solid #05070d;
 }
 
 .scene-card__title {
-	align-self: center;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
 	min-width: 0;
 	font-size: 0.88rem;
 	font-weight: 700;
@@ -516,7 +521,8 @@ button {
 	min-width: 0;
 	min-height: 0;
 	overflow: hidden;
-	grid-template-rows: auto minmax(0, 1fr) auto;
+	overflow-y: auto;
+	grid-template-rows: auto 1fr auto;
 	background: #0d1016;
 }
 
@@ -580,6 +586,10 @@ button {
 	outline-offset: 4px;
 }
 
+.scene-name-input:not(:focus) {
+	text-overflow: ellipsis;
+}
+
 .stage-shell {
 	display: grid;
 	grid-template-rows: minmax(0, 1fr) auto;
@@ -598,7 +608,7 @@ button {
 	overflow: hidden;
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: var(--radius);
-	background: var(--stage-bg);
+	background: #000;
 	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
 }
 
@@ -613,7 +623,6 @@ button {
 	width: 100%;
 	height: 100%;
 	border: 0;
-	background: #000;
 }
 
 .stage-bg {
@@ -622,7 +631,7 @@ button {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	z-index: 2;
+	z-index: 0;
 	pointer-events: none;
 	background: var(--stage-bg);
 	opacity: 0;
@@ -696,11 +705,11 @@ button {
 
 .layout-box {
 	position: absolute;
+	container-type: size;
 	min-width: 7%;
 	min-height: 8%;
 	border: 2px solid var(--accent);
 	border-radius: var(--source-radius);
-	background: rgba(37, 208, 255, 0.16);
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.38);
 	cursor: move;
 	transition:
@@ -721,7 +730,10 @@ button {
 
 .layout-box[data-selected="true"] {
 	border-color: var(--accent-2);
-	background: rgba(24, 198, 127, 0.18);
+}
+
+.layout-box[data-selected="true"] .layout-box__handle {
+	background: var(--accent-2);
 }
 
 .layout-box[data-drop-target="true"] {
@@ -734,7 +746,6 @@ button {
 
 .layout-box[data-cover="false"] {
 	border-style: dashed;
-	background: rgba(255, 255, 255, 0.08);
 }
 
 .layout-box__label {
@@ -844,6 +855,7 @@ button {
 .layout-strip {
 	display: grid;
 	grid-template-columns: repeat(10, minmax(0, 1fr));
+	grid-auto-rows: max-content;
 	gap: 6px;
 	padding: 10px 12px;
 	border-top: 1px solid var(--line);
@@ -1086,6 +1098,10 @@ button {
 	overflow-wrap: anywhere;
 }
 
+#chat-featured-label {
+	flex: 1 1 8em;
+}
+
 .chat-messages {
 	height: 48vh;
 	min-height: 220px;
@@ -1110,11 +1126,14 @@ button {
 
 .chat-message__heading {
 	display: flex;
+	align-items: baseline;
 	justify-content: space-between;
 	gap: 8px;
 }
 
 .chat-message__heading span {
+	flex-shrink: 0;
+	max-width: 40%;
 	color: var(--muted);
 	font-size: 0.75rem;
 }
@@ -1185,6 +1204,37 @@ button {
 	font-size: 1.15rem;
 	font-weight: 900;
 	text-transform: uppercase;
+}
+
+.layout-box .source-card__sample {
+	border-radius: inherit;
+	overflow: hidden;
+	opacity: 0.75;
+	pointer-events: none;
+}
+
+@container (max-height: 84px) {
+	.layout-box .source-card__sample {
+		font-size: 0;
+	}
+
+	.layout-box__label {
+		left: 4px;
+		bottom: 4px;
+		max-width: calc(100% - 12px);
+		padding: 2px 4px;
+		font-size: 0.68rem;
+	}
+}
+
+@container (max-width: 114px) {
+	.layout-box .source-card__sample {
+		font-size: 0.88rem;
+	}
+
+	.source-card__sample + .layout-box__label {
+		display: none;
+	}
 }
 
 .source-card__vu {
@@ -1598,17 +1648,26 @@ button {
 	}
 }
 
+@media (max-width: 1360px) {
+	.layout-strip {
+		gap: 4px;
+		padding: 8px;
+	}
+
+	.layout-preset {
+		padding: 5px 1px;
+		font-size: 0.72rem;
+	}
+}
+
 @media (min-width: 1001px) and (max-width: 1259px), (max-width: 690px) {
 	.layout-strip {
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-		gap: 5px;
-		padding: 8px;
 	}
 
 	.layout-preset {
 		grid-template-rows: 26px auto;
 		gap: 2px;
-		font-size: 0.72rem;
 	}
 
 	.preset-icon {
@@ -1680,6 +1739,11 @@ button {
 
 	.scene-card {
 		grid-template-columns: 76px 1fr;
+		min-height: 6.25rem;
+	}
+
+	.scene-card__title {
+		line-height: 1.25;
 	}
 
 	.program-panel {

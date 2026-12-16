@@ -2349,6 +2349,7 @@ async function main() {
 		}
 
 		session.speakerMuted_default = session.speakerMuted;
+		updateSpeakerMutedOutputHints();
 
 		if (session.speakerMuted) {
 			getById("mutespeakertoggle").className = "las la-volume-mute toggleSize";
@@ -3393,6 +3394,14 @@ async function main() {
 			}
 		} catch (e) {
 			console.error(e);
+		}
+	}
+
+	// Let guests zoom the invitation, including the password and name prompts.
+	if (!isIFrame && !session.studioSoftware && !session.cleanOutput && !session.director && session.scene === false && !urlParams.has("pagezoom")) {
+		if (session.roomid || filename || session.webcamonly || urlParams.has("room") || urlParams.has("roomid") || urlParams.has("r") || urlParams.has("push") || urlParams.has("permaid") || urlParams.has("id")) {
+			var viewport = document.querySelector('meta[name="viewport"]');
+			if (viewport) viewport.content = "width=device-width, initial-scale=1.0";
 		}
 	}
 
@@ -8352,6 +8361,22 @@ async function main() {
 		getById("header").style.opacity = 0;
 	}
 	
+	if (!session.director && session.scene === false && getById("mainmenu").classList.contains("mainmenuclass")) {
+		document.querySelectorAll("#credits, #credits a, #dropButton").forEach(function (ele) {
+			ele.removeAttribute("aria-hidden");
+		});
+		var guestOptions = "#dropButton, #container-5.pointer, #container-6.pointer";
+		document.querySelectorAll(guestOptions).forEach(function (ele) {
+			ele.setAttribute("role", "button");
+			ele.tabIndex = 1;
+		});
+		addEventToAll(guestOptions, "keydown keyup", enterPressedClick);
+		// The first click loads the screen share outputs. Leave the populated select to the browser.
+		addEventToAll("#outputSourceScreenshare", "keydown keyup", function (event, select) {
+			if (select.hasAttribute("onclick")) enterPressedClick(event, select);
+		});
+	}
+
 	if (urlParams.has("hideusermenu") || urlParams.has("nousermenu") || urlParams.has("hum")) {
 		getById("advancedOptionsGeneral").classList.add("hidden");
 	}

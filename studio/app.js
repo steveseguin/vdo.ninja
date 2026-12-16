@@ -9,7 +9,6 @@ const randomRoomButton = document.getElementById("random-room");
 const directorFrame = document.getElementById("director-frame");
 const stage = document.getElementById("stage");
 const stageOverlay = document.getElementById("stage-overlay");
-const stageBg = document.getElementById("stage-bg");
 const stageEmpty = document.getElementById("stage-empty");
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
@@ -130,14 +129,17 @@ async function translateRoomGate() {
 
 function resizeStage() {
 	// The inspector and wrapped toolbar reduce the space available to the preview.
+	const shell = stage.parentElement;
 	if (window.matchMedia("(max-width: 1000px)").matches) {
 		stage.style.width = "";
+		shell.style.minHeight = "";
 		return;
 	}
-	const shell = stage.parentElement;
 	const style = window.getComputedStyle(shell);
 	const width = shell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-	const height = shell.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - parseFloat(style.rowGap) - boxInspector.offsetHeight;
+	const controls = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + parseFloat(style.rowGap) + boxInspector.offsetHeight;
+	shell.style.minHeight = controls + 144 + "px";
+	const height = shell.clientHeight - controls;
 	stage.style.width = Math.max(0, Math.min(1180, width, height * 16 / 9)) + "px";
 }
 
@@ -520,9 +522,14 @@ function refreshMeshcastPublisher() {
 	setOutputStatus(status ? text : "Select the publisher tab and include tab audio", meshcastMonitor.dataset.state);
 }
 
-function currentExtraParams() {
+function currentExtraParams(forDirector = false) {
 	const extra = new URLSearchParams(window.location.search);
 	["room", "r", "director", "dir", "password", "pass", "pw"].forEach(key => extra.delete(key));
+	// Only the embedded director should receive the control key.
+	if (!forDirector) {
+		extra.delete("api");
+		extra.delete("osc");
+	}
 	return extra;
 }
 
@@ -536,7 +543,7 @@ function appendParams(url, extra) {
 
 function buildDirectorUrl() {
 	const url = new URL("../index.html", window.location.href);
-	const extra = currentExtraParams();
+	const extra = currentExtraParams(true);
 	url.searchParams.set("ltb", extra.has("ltb") ? extra.get("ltb") : "1500");
 	url.searchParams.set("nocontrolbarspace", "");
 	url.searchParams.set("transparent", "");
@@ -728,7 +735,10 @@ function getLiveSourceCount() {
 }
 
 function applyDetailedState(detailedState) {
-	const previousLayout = JSON.stringify(buildLayoutPayload(getActiveScene()));
+	// Slot numbers stay the same when guests join or leave. Compare their occupants.
+	const scene = getActiveScene();
+	const previousLayout = JSON.stringify(buildLayoutPayload(scene, true));
+	const director = directorFrame.contentDocument && directorFrame.contentWindow.session;
 	const nextSources = new Map();
 	const joinedSources = [];
 	const now = Date.now();
@@ -740,6 +750,11 @@ function applyDetailedState(detailedState) {
 			return;
 		}
 		const previous = state.sources.get(item.streamID);
+		// A slot can be assigned before the guest's label and waiting-room state arrive.
+		const peer = director && director.rpcs && director.rpcs[item.UUID];
+		if (peer && (!previous || previous.disconnected) && !item.miscellaneous && !peer.videoElement && !peer.iframeEle) {
+			if (!peer.receiveChannel || peer.receiveChannel.readyState !== "open") return;
+		}
 		const others = item.others || {};
 		const source = {
 			streamID: item.streamID,
@@ -795,7 +810,7 @@ function applyDetailedState(detailedState) {
 	}
 	const sourceListChanged = !sourceMapsHaveSameRenderableState(state.sources, nextSources);
 	state.sources = nextSources;
-	if (previousLayout !== JSON.stringify(buildLayoutPayload(getActiveScene()))) {
+	if (previousLayout !== JSON.stringify(buildLayoutPayload(scene, true))) {
 		applySceneToFrame();
 	}
 	if (sourceListChanged) {
@@ -1093,6 +1108,18 @@ function renderSourceDeviceControls(source) {
 	return panel;
 }
 
+function samplePreview(source) {
+	const preview = document.createElement("div");
+	preview.className = "source-card__sample";
+	preview.style.background = source.color || "#2457d6";
+	preview.textContent = (source.label || "Sample")
+		.split(/\s+/)
+		.map(part => part.charAt(0))
+		.join("")
+		.slice(0, 3);
+	return preview;
+}
+
 function renderSources() {
 	const sources = buildSourceList();
 	sourceList.innerHTML = "";
@@ -1138,15 +1165,7 @@ function renderSources() {
 			image.alt = "";
 			preview.append(image);
 		} else if (source.sample) {
-			const samplePreview = document.createElement("div");
-			samplePreview.className = "source-card__sample";
-			samplePreview.style.background = source.color || "#2457d6";
-			samplePreview.textContent = (source.label || "Sample")
-				.split(/\s+/)
-				.map(part => part.charAt(0))
-				.join("")
-				.slice(0, 3);
-			preview.append(samplePreview);
+			preview.append(samplePreview(source));
 		} else {
 			const placeholderIcon = document.createElement("i");
 			placeholderIcon.className = source.screenSharing ? "las la-desktop" : "las la-user";
@@ -1266,12 +1285,85 @@ function renderSources() {
 	});
 }
 
-function renderScenes() {
+let studioStatus = null;
+
+function registerStudioCommands(director) {
+	if (!director.session || !director.session.api || !director.Commands) return;
+	studioStatus = null;
+	const commands = director.Commands;
+	const getDetails = commands.getDetails;
+	commands.getDetails = function (value, value2) {
+		const details = getDetails(value, value2);
+		const local = details[director.session.streamID];
+		if (local) local.studio = studioStatus;
+		return details;
+	};
+	commands.studioScene = function (value, target) {
+		if (target != null) return false;
+		if (value === "update") {
+			applySceneToFrame();
+			return true;
+		}
+		let index = state.scenes.indexOf(getActiveScene());
+		const count = state.scenes.length;
+		if (value === "next") index = (index + 1) % count;
+		else if (value === "previous") index = (index + count - 1) % count;
+		else if ((typeof value === "number" || typeof value === "string") && /^[1-9]\d*$/.test(value)) index = Number(value) - 1;
+		else return false;
+		if (!state.scenes[index]) return false;
+		activateScene(state.scenes[index].id);
+		return true;
+	};
+	commands.studioPreset = function (value, target) {
+		if (target != null) return false;
+		const presets = document.querySelectorAll(".layout-preset");
+		if (!Array.from(presets).some(button => button.dataset.preset === value)) return false;
+		applyPreset(value);
+		return true;
+	};
+	updateStudioStatus();
+}
+
+function updateStudioStatus() {
+	if (!state.iframeReady || !directorFrame.contentDocument) return;
+	const director = directorFrame.contentWindow;
+	if (!director.Commands || !director.Commands.studioScene) return;
+	const scene = getActiveScene();
+	const active = state.scenes.indexOf(scene) + 1;
+	const auto = !!scene.auto;
+	const scenes = state.scenes.map(item => item.name);
+	if (studioStatus && active === studioStatus.active && auto === studioStatus.auto && scenes.length === studioStatus.scenes.length) {
+		if (scenes.every((name, index) => name === studioStatus.scenes[index])) return;
+	}
+	// A poll can arrive after a newer scene change sent over the live connection.
+	const revision = Math.max(Date.now(), studioStatus ? studioStatus.revision + 1 : 0);
+	studioStatus = { active, scenes, auto, revision };
+	director.pokeAPI("studio", studioStatus);
+}
+
+function revealActiveScene() {
+	const selected = sceneList.querySelector('[aria-selected="true"]');
+	if (!selected) return;
+	// Only scroll the scene list. On phones the producer may be working further down the page.
+	const list = sceneList.getBoundingClientRect();
+	const card = selected.getBoundingClientRect();
+	const bottom = list.top + sceneList.clientHeight;
+	const right = list.left + sceneList.clientWidth;
+	if (card.top < list.top) sceneList.scrollTop += card.top - list.top - 10;
+	else if (card.bottom > bottom) sceneList.scrollTop += card.bottom - bottom + 10;
+	if (card.left < list.left) sceneList.scrollLeft += card.left - list.left - 12;
+	else if (card.right > right) sceneList.scrollLeft += card.right - right + 12;
+}
+
+function renderScenes(reveal = false) {
+	updateStudioStatus();
+	const focusedId = sceneList.contains(document.activeElement) ? document.activeElement.dataset.sceneId : "";
 	sceneList.innerHTML = "";
 	state.scenes.forEach(scene => {
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "scene-card";
+		button.title = scene.name;
 		button.setAttribute("aria-selected", scene.id === state.activeSceneId ? "true" : "false");
 		button.dataset.sceneId = scene.id;
 		button.addEventListener("click", () => activateScene(scene.id));
@@ -1284,7 +1376,7 @@ function renderScenes() {
 			box.style.cssText = "left:8%;top:10%;width:84%;height:80%;";
 			thumb.append(box);
 		} else {
-			scene.layout.slice(0, 8).forEach(item => {
+			scene.layout.slice(0, 9).forEach(item => {
 				const box = document.createElement("span");
 				box.className = "scene-thumb__box";
 				box.style.left = `${item.x}%`;
@@ -1311,12 +1403,26 @@ function renderScenes() {
 			text.append(badge);
 		}
 		sceneList.append(button);
+		if (focusedId === scene.id) button.focus({ preventScroll: true });
 	});
+	if (reveal) revealActiveScene();
+}
+
+function positionLayoutBox(box, item) {
+	const drag = state.dragOperation;
+	const rect = drag && drag.item === item ? drag.preview : item;
+	box.style.left = `${rect.x}%`;
+	box.style.top = `${rect.y}%`;
+	box.style.width = `${rect.w}%`;
+	box.style.height = `${rect.h}%`;
 }
 
 function renderLayout() {
 	const scene = getActiveScene();
-	activeSceneTitle.value = scene ? scene.name : "Scene";
+	if (document.activeElement !== activeSceneTitle || activeSceneTitle.dataset.sceneId !== state.activeSceneId) {
+		activeSceneTitle.dataset.sceneId = state.activeSceneId;
+		activeSceneTitle.value = scene ? scene.name : "Scene";
+	}
 	stageOverlay.innerHTML = "";
 	stage.dataset.hasLayout = scene && (state.featuredChat || (scene.auto ? Array.from(state.sources.values()).some(source => !source.disconnected && !source.queued) : scene.layout.length > 0)) ? "true" : "false";
 	stage.dataset.layoutMode = scene && scene.auto ? "auto" : "custom";
@@ -1332,13 +1438,19 @@ function renderLayout() {
 	} else {
 		stageEmpty.textContent = tr("Invite guests or add guest slots");
 	}
-	stageBg.style.background = state.brand.background;
-	document.documentElement.style.setProperty("--stage-bg", state.brand.background);
+	stage.style.setProperty("--stage-bg", state.brand.background);
+	const frame = state.iframeReady && directorFrame.contentDocument;
+	const session = frame && directorFrame.contentWindow.session;
+	const customLabels = session && (session.showmeta || session.labelstyle || session.labelsize);
+	if (frame) {
+		frame.documentElement.dataset.studioEditorLabels = scene && !scene.auto && state.brand.labels && !customLabels ? "true" : "false";
+	}
 	document.documentElement.style.setProperty("--source-radius", `${state.brand.radius}px`);
 	if (!scene || scene.auto) {
 		renderBoxInspector();
 		return;
 	}
+	const showSamples = !state.featuredChat && !getLiveSourceCount();
 	scene.layout
 		.slice()
 		.sort((a, b) => (a.z || 0) - (b.z || 0))
@@ -1349,10 +1461,7 @@ function renderLayout() {
 			box.dataset.testid = `layout-box-${item.id}`;
 			box.dataset.selected = item.id === state.selectedBoxId ? "true" : "false";
 			box.dataset.cover = item.cover !== false ? "true" : "false";
-			box.style.left = `${item.x}%`;
-			box.style.top = `${item.y}%`;
-			box.style.width = `${item.w}%`;
-			box.style.height = `${item.h}%`;
+			positionLayoutBox(box, item);
 			box.style.zIndex = `${10 + (item.z || 0)}`;
 			box.addEventListener("pointerdown", event => beginBoxDrag(event, item.id, "move"));
 			box.addEventListener("dragover", event => {
@@ -1377,10 +1486,14 @@ function renderLayout() {
 				assignSourceToLayoutItem(event.dataTransfer.getData("application/x-studio-source"), item.id);
 			});
 
-			if (state.brand.labels) {
+			const source = sourceForLayoutItem(item);
+			if (showSamples && source && source.sample) box.append(samplePreview(source));
+			// Leave custom names and guest metadata to the embedded director.
+			if (state.brand.labels && !(customLabels && source && !source.placeholder && !source.disconnected)) {
 				const label = document.createElement("div");
 				label.className = "layout-box__label";
 				label.textContent = sourceLabelForItem(item);
+				label.title = label.textContent;
 				box.append(label);
 			}
 
@@ -1487,6 +1600,7 @@ function updateSelectedBox(values) {
 	if (!item) {
 		return;
 	}
+	cancelBoxDrag();
 	if ("w" in values) {
 		item.w = clamp(parseFloat(values.w) || item.w, 7, 100 - item.x);
 	}
@@ -1563,38 +1677,29 @@ function resetSelectedBox() {
 	finishLayoutEdit();
 }
 
-function renameActiveScene() {
+function renameActiveScene(event) {
 	const scene = getActiveScene();
 	if (!scene) {
 		return;
 	}
 	const nextName = activeSceneTitle.value.trim().slice(0, 48);
 	if (!nextName) {
-		activeSceneTitle.value = scene.name;
+		if (event.type === "change") activeSceneTitle.value = scene.name;
 		return;
 	}
+	if (scene.name === nextName) return;
 	scene.name = nextName;
-	renderScenes();
-	saveSession();
-}
-
-function renameActiveSceneLive() {
-	const scene = getActiveScene();
-	if (!scene) {
-		return;
-	}
-	const nextName = activeSceneTitle.value.trim().slice(0, 48);
-	if (!nextName) {
-		return;
-	}
-	scene.name = nextName;
-	renderScenes();
+	renderScenes(true);
 	saveSession();
 }
 
 function activateScene(sceneId) {
 	if (!state.scenes.some(scene => scene.id === sceneId)) {
 		return;
+	}
+	cancelBoxDrag();
+	if (state.activeSceneId !== sceneId && document.activeElement === activeSceneTitle) {
+		activeSceneTitle.blur();
 	}
 	if (state.pendingDeleteSceneId && state.pendingDeleteSceneId !== sceneId) {
 		clearPendingSceneDelete(false);
@@ -1680,7 +1785,7 @@ function moveActiveScene(direction) {
 	clearPendingSceneDelete(false);
 	const [moved] = state.scenes.splice(index, 1);
 	state.scenes.splice(nextIndex, 0, moved);
-	renderScenes();
+	renderScenes(true);
 	syncSceneActionButtons();
 	saveSession();
 }
@@ -1728,7 +1833,13 @@ function sourceMatchesLayoutItem(source, item) {
 	if (item.streamID) {
 		return item.streamID === source.streamID;
 	}
-	return Boolean(source.slot && parseInt(item.slot, 10) + 1 === source.slot);
+	if (!source.slot || parseInt(item.slot, 10) + 1 !== source.slot) return false;
+	if (source.disconnected) {
+		// A retained guest card must not remove the new occupant of its former slot.
+		const occupant = findSourceBySlot(item.slot);
+		if (occupant && !occupant.placeholder) return false;
+	}
+	return true;
 }
 
 function layoutItemFromSource(source, index) {
@@ -2052,6 +2163,7 @@ function prioritizePresetItems(items, name) {
 }
 
 function applyPreset(name) {
+	cancelBoxDrag();
 	if (name === "auto") {
 		const scene = getActiveScene();
 		scene.auto = true;
@@ -2211,7 +2323,7 @@ function exportLayoutItem(item) {
 	return output;
 }
 
-function buildLayoutPayload(scene) {
+function buildLayoutPayload(scene, resolveSlots = false) {
 	if (!scene || (scene.auto && !state.featuredChat)) {
 		return false;
 	}
@@ -2226,8 +2338,7 @@ function buildLayoutPayload(scene) {
 		text: state.featuredChat, textColor: "#ffffff", textBackground: "#101722",
 		fontSize: "2.4vh", textPosition: "50%"
 	} : null;
-	const hasDirectStreams = items.some(item => item.streamID);
-	if (!hasDirectStreams) {
+	if (!resolveSlots && !items.some(item => item.streamID)) {
 		const layout = items.map(exportLayoutItem);
 		if (overlay) layout.push(overlay);
 		return layout;
@@ -2261,8 +2372,9 @@ function applySceneToFrame() {
 	if (state.iframeReady && scene) {
 		const layout = buildLayoutPayload(scene);
 		framePost({ scene: "0", layout });
+		const changed = state.lastAppliedSceneId !== scene.id;
 		state.lastAppliedSceneId = scene.id;
-		renderScenes();
+		renderScenes(changed);
 		setStatus(scene.auto ? "Auto layout" : "Updated", "live");
 	}
 	saveSession();
@@ -2273,7 +2385,7 @@ function round(value) {
 }
 
 function beginBoxDrag(event, boxId, mode) {
-	if (event.button !== 0) {
+	if (event.button !== 0 || state.dragOperation) {
 		return;
 	}
 	event.preventDefault();
@@ -2289,59 +2401,68 @@ function beginBoxDrag(event, boxId, mode) {
 	}
 	state.selectedBoxId = boxId;
 	const rect = stage.getBoundingClientRect();
+	// Guest changes and Update Scene can resend the layout before pointerup.
 	state.dragOperation = {
 		mode,
-		boxId,
+		item,
+		pointerId: event.pointerId,
 		startX: event.clientX,
 		startY: event.clientY,
 		stageWidth: rect.width,
 		stageHeight: rect.height,
-		original: { x: item.x, y: item.y, w: item.w, h: item.h }
+		preview: { x: item.x, y: item.y, w: item.w, h: item.h }
 	};
 	stageOverlay.dataset.dragging = "true";
 	window.addEventListener("pointermove", handleBoxDrag);
-	window.addEventListener("pointerup", endBoxDrag, { once: true });
-	window.addEventListener("pointercancel", endBoxDrag, { once: true });
+	window.addEventListener("pointerup", endBoxDrag);
+	window.addEventListener("pointercancel", cancelBoxDrag);
 	renderLayout();
 }
 
 function handleBoxDrag(event) {
 	const drag = state.dragOperation;
-	if (!drag) {
+	if (!drag || event.pointerId !== drag.pointerId) {
 		return;
 	}
-	const scene = getActiveScene();
-	const item = scene.layout.find(box => box.id === drag.boxId);
-	if (!item) {
-		return;
-	}
+	const item = drag.item;
 	const deltaX = ((event.clientX - drag.startX) / drag.stageWidth) * 100;
 	const deltaY = ((event.clientY - drag.startY) / drag.stageHeight) * 100;
 	if (drag.mode === "resize") {
-		item.w = clamp(drag.original.w + deltaX, 7, 100 - item.x);
-		item.h = clamp(drag.original.h + deltaY, 8, 100 - item.y);
+		drag.preview.w = clamp(item.w + deltaX, 7, 100 - item.x);
+		drag.preview.h = clamp(item.h + deltaY, 8, 100 - item.y);
 	} else {
-		item.x = clamp(drag.original.x + deltaX, 0, 100 - item.w);
-		item.y = clamp(drag.original.y + deltaY, 0, 100 - item.h);
+		drag.preview.x = clamp(item.x + deltaX, 0, 100 - item.w);
+		drag.preview.y = clamp(item.y + deltaY, 0, 100 - item.h);
 	}
 	const box = stageOverlay.querySelector(`[data-box-id="${item.id}"]`);
-	if (box) {
-		box.style.left = `${item.x}%`;
-		box.style.top = `${item.y}%`;
-		box.style.width = `${item.w}%`;
-		box.style.height = `${item.h}%`;
-	}
+	if (box) positionLayoutBox(box, item);
 }
 
-function endBoxDrag() {
+function clearBoxDrag() {
 	window.removeEventListener("pointermove", handleBoxDrag);
 	window.removeEventListener("pointerup", endBoxDrag);
-	window.removeEventListener("pointercancel", endBoxDrag);
+	window.removeEventListener("pointercancel", cancelBoxDrag);
 	delete stageOverlay.dataset.dragging;
 	state.dragOperation = null;
+}
+
+function cancelBoxDrag(event) {
+	// A Stream Deck key can switch scenes or replace a layout before pointerup.
+	const drag = state.dragOperation;
+	if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+	clearBoxDrag();
+	if (event) renderLayout();
+}
+
+function endBoxDrag(event) {
+	const drag = state.dragOperation;
+	if (!drag || event.pointerId !== drag.pointerId) return;
+	clearBoxDrag();
+	if (!getActiveScene().layout.includes(drag.item)) return;
+	if (!Object.keys(drag.preview).some(key => drag.item[key] !== drag.preview[key])) return;
+	Object.assign(drag.item, drag.preview);
 	applySceneToFrame();
 	renderBoxInspector();
-	renderScenes();
 }
 
 function renderJoinSoundButton() {
@@ -2451,11 +2572,13 @@ function addSampleSources() {
 }
 
 function updateActiveBrand() {
+	const radius = state.brand.radius;
 	state.brand.background = document.getElementById("brand-background").value;
 	state.brand.radius = parseInt(document.getElementById("brand-radius").value, 10) || 0;
 	state.brand.labels = document.getElementById("brand-labels").checked;
 	renderLayout();
-	applySceneToFrame();
+	if (radius !== state.brand.radius) applySceneToFrame();
+	else saveSession();
 }
 
 async function copyText(value, label) {
@@ -2567,15 +2690,19 @@ function bindEvents() {
 		if (!directorFrame.getAttribute("src")) {
 			return;
 		}
-		state.iframeReady = true;
 		const frameDocument = directorFrame.contentDocument;
+		state.iframeReady = !!frameDocument;
+		if (!frameDocument) return;
 		const style = frameDocument.createElement("style");
 		style.textContent = "html:not([data-studio-director='true']) #controlButtons, html:not([data-studio-director='true']) #miniPerformer, html:not([data-studio-director='true']) #popupSelector { display: none !important; }";
+		style.textContent += "html[data-studio-editor-labels='true']:not([data-studio-director='true']) #gridlayout .video-label { display: none !important; }";
 		frameDocument.head.appendChild(style);
 		directorButton.disabled = false;
 		directorButton.setAttribute("aria-pressed", "false");
 		stage.dataset.directorOpen = "false";
 		const director = directorFrame.contentWindow;
+		registerStudioCommands(director);
+		renderLayout();
 		if (typeof director.miniTranslate === "function") {
 			Promise.resolve(director.session && director.session.languageRequest).then(() => {
 				if (!director.translation || !director.translation.innerHTML) return;
@@ -2621,6 +2748,7 @@ function bindEvents() {
 				removeSelectedBox();
 			}
 		} else if (event.key === "Escape") {
+			cancelBoxDrag();
 			state.selectedBoxId = null;
 			renderLayout();
 		} else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
@@ -2658,7 +2786,7 @@ function bindEvents() {
 	if (joinSoundButton) {
 		joinSoundButton.addEventListener("click", toggleJoinSound);
 	}
-	activeSceneTitle.addEventListener("input", renameActiveSceneLive);
+	activeSceneTitle.addEventListener("input", renameActiveScene);
 	activeSceneTitle.addEventListener("change", renameActiveScene);
 	activeSceneTitle.addEventListener("keydown", event => {
 		if (event.key === "Enter") {
@@ -2824,6 +2952,7 @@ function bindEvents() {
 
 bindEvents();
 window.addEventListener("resize", resizeStage);
+window.addEventListener("resize", revealActiveScene);
 if (typeof ResizeObserver !== "undefined") {
 	const stageResizeObserver = new ResizeObserver(resizeStage);
 	stageResizeObserver.observe(stage.parentElement);

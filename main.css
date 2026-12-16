@@ -1652,15 +1652,22 @@ hr {
 	margin: 0!important;
 }
 
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
 #mutespeakerbutton {
 	position: relative;
 }
 
 .speaker-volume-panel {
-	position: absolute;
-	left: 50%;
+	position: fixed;
 	transform: translateX(-50%);
-	bottom: 120%;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -1669,7 +1676,12 @@ hr {
 	border-radius: 12px;
 	background: rgba(24, 32, 45, 0.94);
 	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-	z-index: 30;
+	z-index: 1001;
+}
+
+#speakerVolumeSlider:focus {
+	outline: 2px solid white;
+	outline-offset: 3px;
 }
 
 .speaker-volume-panel input[type=range] {
@@ -2648,6 +2660,39 @@ input[type=range].thinSlider {
     max-height: 100vh;
     z-index: 1000;
 }
+#chatModule.guest-chat {
+	margin-bottom: 0 !important;
+	bottom: var(--chat-bottom, 10px);
+	max-height: calc(100% - var(--chat-bottom, 10px) - var(--chat-top, 10px));
+}
+#chatModule.guest-chat #chatBody {
+	min-height: 0;
+}
+/* Keep the message field and close button together above a landscape keyboard. */
+#chatModule.compact-chat {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: minmax(0, 1fr) auto;
+	height: 100%;
+}
+.compact-chat #chatBody {
+	grid-column: 1 / -1;
+	max-height: 100%;
+	padding: 0 8px;
+	border: 0;
+}
+.compact-chat .chat-header {
+	grid-area: 2 / 2;
+	padding: 0 4px 0 0;
+	white-space: nowrap;
+	border: 0;
+}
+.compact-chat .chat-input-area {
+	padding: 4px;
+}
+.compact-chat #chatHeading, .compact-chat .resizer {
+	display: none;
+}
 .chat-header {
 	padding: 5px 8px 5px 12px;
     background-color: #2a2a2a;
@@ -2672,7 +2717,7 @@ input[type=range].thinSlider {
 	flex-shrink: 0;
 }
 .chatBarInputButton {
-    width: 50px;
+    min-width: 50px;
     margin: 0 5px;
 }
 #callerMenu {
@@ -3361,6 +3406,9 @@ span[data-action-type="stats-graphs-details-container"]>span{
 .darktheme #container-2 .info-box ul {
 	color: var(--discord-text);
 }
+.mainmenuclass #container-2 .info-box a {
+	text-decoration: underline;
+}
 #container-2 .info-box li {
 	margin: 6px 0;
 }
@@ -3445,6 +3493,15 @@ span[data-action-type="stats-graphs-details-container"]>span{
 	max-width: 520px;
 	margin: 32px auto 12px;
 	line-height: 1.4;
+}
+.mainmenuclass #iframeURL {
+	max-width: calc(100% - 20px);
+	box-sizing: border-box;
+}
+.mainmenuclass #container-6 .message-card {
+	max-width: 100%;
+	box-sizing: border-box;
+	overflow-wrap: anywhere;
 }
 #container-5 .message-card {
 	width: 600px;
@@ -3550,8 +3607,17 @@ span[data-action-type="stats-graphs-details-container"]>span{
 	}
 }
 
- input[type="file"]#fileselector4 + label:hover {
-  background: var(--accent-hover-color, #357abd);
+#alertModal #fileselector4 + label {
+	background: #075a9c;
+	color: white;
+}
+#alertModal #fileselector4 + label:hover {
+	background: #064679;
+}
+#fileselector4:focus + label {
+	outline: 3px solid #111;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px white;
 }
 input[type="file"]#fileselector4  {
   width: 0.1px;
@@ -4809,6 +4875,19 @@ video::-webkit-media-controls-panel {
 	outline: 2px solid black;
 }
 
+#gear_webcam, #gear_webcam3, #gear_screen, #refreshVideoButton,
+#multiselect-trigger, #multiselect-trigger3 {
+	display: inline-block;
+	font: inherit;
+	color: inherit;
+	background: transparent;
+	box-shadow: none;
+	border: 0;
+	padding: 0;
+}
+#multiselect-trigger i, #multiselect-trigger3 i {
+	font-size: inherit;
+}
 .multiselect .multiselect-trigger:hover {
 	cursor: pointer;
 	cursor: hand;
@@ -7971,6 +8050,15 @@ body.darktheme {
 body.darktheme form>label{
 	color: white;
 }
+.mainmenuclass .column.pointer {
+	scroll-margin: 6px;
+}
+@media (max-width: 331px) {
+	/* Leave room for the card margins, including the placeholder while a card is open. */
+	.mainmenuclass .column, .mainmenuclass #empty-container {
+		min-width: 96%;
+	}
+}
 body.darktheme .column>h2{
 	color: #b6b6b6;
 }
@@ -8481,6 +8569,10 @@ input[type='checkbox'], input[type='radio'] {
 	overflow: auto;
 	z-index: 4;
 	padding-bottom: 80px;
+}
+#popupSelector.above-toolbar {
+	max-height: var(--room-available);
+	padding-bottom: 10px;
 }
 #popupSelector label {
 	color: black;
@@ -10332,6 +10424,19 @@ input[type="range"]::-moz-range-progress { height: 6px; background: var(--accent
 	list-style-position: outside;
 	margin: 6px 0 6px 17px;
 }
+@media (max-width: 304px) {
+	/* Keep 250px for the device controls by giving up side padding first. */
+	.mainmenuclass #add_camera_inner {
+		padding: 14px calc((100% - 250px) / 2);
+	}
+}
+@media (max-width: 319px) {
+	.mainmenuclass #container-3.skip-animation > h2,
+	.mainmenuclass #container-3a.skip-animation > h2 {
+		margin: 5px 40px 0 auto;
+		max-width: 218px;
+	}
+}
 @media (max-width: 480px) {
 	#gencontent2 #qrcode {
 		padding: 18px 22px 22px;
@@ -10340,23 +10445,27 @@ input[type="range"]::-moz-range-progress { height: 6px; background: var(--accent
 		min-height: 38px;
 		font-size: 16px;
 	}
+	.mainmenuclass .column[role="region"].skip-animation,
 	#container-2.skip-animation,
 	#container-3.skip-animation,
 	#container-4.skip-animation {
 		--home-tile-min: 0;
 	}
+	.mainmenuclass .column[role="region"].skip-animation > h2,
 	#container-2.skip-animation > h2,
 	#container-3.skip-animation > h2,
 	#container-4.skip-animation > h2 {
 		margin: 5px 34px 0;
 		font-size: 19px;
 	}
+	.mainmenuclass .column[role="region"] .close .inner:before, .mainmenuclass .column[role="region"] .close .inner:after,
 	#container-2 .close .inner:before, #container-2 .close .inner:after,
 	#container-3 .close .inner:before, #container-3 .close .inner:after,
 	#container-4 .close .inner:before, #container-4 .close .inner:after {
 		width: 29px;
 		height: 4px;
 	}
+	.mainmenuclass .column[role="region"] .close .labelclass,
 	#container-2 .close .labelclass,
 	#container-3 .close .labelclass,
 	#container-4 .close .labelclass {
@@ -11079,6 +11188,8 @@ video.viewchroma-source-hidden {
 }
 
 /* Show custom-button focus for keyboard navigation, not after pointer clicks. */
+#gear_webcam:focus-visible, #gear_webcam3:focus-visible, #gear_screen:focus-visible, #refreshVideoButton:focus-visible,
+#multiselect-trigger:focus-visible, #multiselect-trigger3:focus-visible,
 [role="button"][tabindex]:focus-visible {
 	outline: 3px solid #fff;
 	outline-offset: 2px;

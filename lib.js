@@ -61,6 +61,8 @@ var PPTKeyPressed = false;
 var translation = false;
 
 var miscTranslations = {
+	"director-unmuted-you": "The director has unmuted you.",
+	"unread-chat-messages": "Unread chat messages",
 	"offscreen": "offscreen",
 	"offscreen-left": "offscreen left",
 	"offscreen-right": "offscreen right",
@@ -1825,10 +1827,10 @@ async function delay(ms) {
 
 // Enhance only dialogs that an existing caller has already chosen to display.
 // No document-wide key capture, parent-frame access, or new notification policy.
-function enhanceDialogAccessibility(modal, isModal = true) {
+function enhanceDialogAccessibility(modal, isModal = true, returnFocus = null) {
 	if (!modal || modal.dataset.accessibleDialog) return;
 	modal.dataset.accessibleDialog = "true";
-	var opener = document.activeElement;
+	var opener = returnFocus || document.activeElement;
 	var ownsFocus = false;
 	var activationKey = null;
 	modal.setAttribute("role", "dialog");
@@ -1889,7 +1891,7 @@ function enhanceDialogAccessibility(modal, isModal = true) {
 		}
 		function restoreFocus() {
 			cancelRestore();
-			if (ownsFocus && document.hasFocus() && document.activeElement === document.body && opener && opener.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: true });
+			if (ownsFocus && document.hasFocus() && document.activeElement === document.body && opener && opener.isConnected && opener.getClientRects().length) opener.focus({ preventScroll: !returnFocus });
 		}
 		function restoreAfterKey(event) {
 			if (event.key === activationKey) restoreFocus();
@@ -3015,7 +3017,19 @@ async function confirmHangupWithBlock(inputText) {
 }
 
 var modalTimeout = null;
-function warnUser(message, timeout = false, sanitize = true, modalID = false) {
+function warnCameraAccess(message) {
+	var returnFocus = null;
+	var preview = document.getElementById("add_camera_inner");
+	if (preview && preview.parentNode.getAttribute("role") === "region") {
+		returnFocus = getById("videoSourceSelect");
+		if (returnFocus.disabled || returnFocus.closest(".hidden") || getById("videoMenu").style.display === "none") {
+			returnFocus = preview.parentNode.querySelector(".close");
+		}
+	}
+	warnUser(message, false, false, false, returnFocus);
+}
+
+function warnUser(message, timeout = false, sanitize = true, modalID = false, returnFocus = null) {
 	// Use \n\n in the message for a blank line between paragraphs.
 	// Allows for multiple alerts to stack better.
 	// Every modal and backdrop has an increasing z-index
@@ -3053,8 +3067,9 @@ function warnUser(message, timeout = false, sanitize = true, modalID = false) {
 	</div>
 	<div id="modalBackdrop" style="z-index:${zindex + 1}"></div>`;
 	document.body.insertAdjacentHTML("beforeend", modalTemplate); // Insert modal at body end
-	enhanceDialogAccessibility(getById("alertModal"), false);
+	enhanceDialogAccessibility(getById("alertModal"), !!returnFocus, returnFocus);
 	translateAccessibleLabels(getById("alertModal"));
+	if (returnFocus) getById("alertModal").querySelector(".modalClose").focus();
 
 	document.getElementById("modalBackdrop").addEventListener("click", closeModal);
 
@@ -7518,6 +7533,21 @@ function createRichVideoElement(UUID) {
 	return session.rpcs[UUID].videoElement;
 }
 
+function showDirectorMute(muted) {
+	var banner = getById("head7");
+	var changed = banner.classList.contains("hidden") === muted;
+	getById("header").classList.toggle("orange", muted);
+	banner.classList.toggle("hidden", !muted);
+	if (!changed || session.cleanOutput || session.director) return;
+	if (muted) {
+		getById("mutebutton").setAttribute("aria-describedby", "head7");
+		getById("directorMuteStatus").textContent = banner.textContent;
+	} else {
+		getById("mutebutton").removeAttribute("aria-describedby");
+		getById("directorMuteStatus").textContent = getTranslation("director-unmuted-you");
+	}
+}
+
 function updateVolume(update = false) {
 	if (session.audioGain !== false) {
 		if (update) {
@@ -7528,28 +7558,15 @@ function updateVolume(update = false) {
 				});
 			}
 		}
-		if (session.audioGain === 0) {
-			getById("header").classList.add("orange");
-			getById("head7").classList.remove("hidden");
-		} else {
-			getById("header").classList.remove("orange");
-			getById("head7").classList.add("hidden");
-		}
+		showDirectorMute(session.audioGain === 0);
 	} else {
 		var pswd = session.password || "";
 		generateHash(session.streamID + session.roomid + pswd + session.salt, 6).then(function (hash) {
 			var volume = getStorage("micVolume_" + hash);
 			if (volume !== "") {
-				if (parseInt(volume) === 0) {
-					getById("header").classList.add("orange");
-					getById("head7").classList.remove("hidden");
-				} else if (parseInt(volume)) {
-					getById("header").classList.remove("orange");
-					getById("head7").classList.add("hidden");
-				} else {
-					return;
-				}
+				if (isNaN(parseInt(volume))) return;
 				session.audioGain = parseInt(volume);
+				showDirectorMute(session.audioGain === 0);
 				var vol = parseFloat(session.audioGain / 100) || 0;
 				for (var waid in session.webAudios) {
 					// TODO:  EXCLUDE CURRENT TRACK IF ALREADY EXISTS ... if (trackid === wa.id){..
@@ -20949,7 +20966,7 @@ function toggleMute(apply = false, event = false) {
 		getById("mutetoggle").className = "las la-microphone-slash toggleSize";
 		if (!session.cleanOutput) {
 			getById("mutebutton").classList.add("red", "pulsate");
-			getById("mutebutton").ariaPressed = "true";
+			getById("mutebutton").setAttribute("aria-pressed", "true");
 			getById("header").classList.add("red");
 
 			if (session.localMuteElement) {
@@ -20973,7 +20990,7 @@ function toggleMute(apply = false, event = false) {
 		getById("mutetoggle").className = "las la-microphone toggleSize";
 		if (!session.cleanOutput) {
 			getById("mutebutton").classList.remove("red", "pulsate");
-			getById("mutebutton").ariaPressed = "false";
+			getById("mutebutton").setAttribute("aria-pressed", "false");
 			getById("header").classList.remove("red");
 
 			if (session.localMuteElement) {
@@ -21059,6 +21076,7 @@ function postMessageIframe(iFrameEle, message) {
 }
 
 function updateSpeakerMutedOutputHints() {
+	getById("mutespeakerbutton").setAttribute("aria-pressed", session.speakerMuted);
 	var hints = ["speakerMutedOutputHint", "speakerMutedOutputHint3"];
 	for (var i = 0; i < hints.length; i++) {
 		var hint = getById(hints[i]);
@@ -21322,6 +21340,15 @@ function clearSpeakerVolumeHoldTimer() {
 	}
 }
 
+function positionSpeakerVolumePanel() {
+	var button = speakerVolumeButton.getBoundingClientRect();
+	var panel = speakerVolumePanelElement;
+	var half = panel.offsetWidth / 2;
+	var center = Math.max(half, Math.min(window.innerWidth - half, button.left + button.width / 2));
+	panel.style.left = center + "px";
+	panel.style.top = Math.max(0, button.top - panel.offsetHeight - 8) + "px";
+}
+
 function openSpeakerVolumePanel() {
 	clearSpeakerVolumeHoldTimer();
 	if (!speakerVolumePanelElement || speakerVolumePanelVisible) {
@@ -21331,7 +21358,8 @@ function openSpeakerVolumePanel() {
 	updateSpeakerVolumeSliderUI(session.volume);
 
 	speakerVolumePanelElement.classList.remove("hidden");
-	speakerVolumePanelElement.setAttribute("aria-hidden", "false");
+	positionSpeakerVolumePanel();
+	speakerVolumeButton.setAttribute("aria-expanded", "true");
 	speakerVolumePanelVisible = true;
 
 	if (speakerVolumeSliderElement) {
@@ -21347,6 +21375,7 @@ function openSpeakerVolumePanel() {
 	if (!speakerVolumeDocumentListenersActive) {
 		document.addEventListener("pointerdown", handleSpeakerVolumeDocumentPointerDown, true);
 		document.addEventListener("keydown", handleSpeakerVolumeKeydown, true);
+		window.addEventListener("resize", positionSpeakerVolumePanel);
 		speakerVolumeDocumentListenersActive = true;
 	}
 }
@@ -21356,15 +21385,16 @@ function closeSpeakerVolumePanel(options) {
 
 	if (speakerVolumePanelElement) {
 		if (speakerVolumePanelVisible) {
+			speakerVolumeButton.setAttribute("aria-expanded", "false");
 			speakerVolumePanelElement.classList.add("hidden");
 		}
-		speakerVolumePanelElement.setAttribute("aria-hidden", "true");
 	}
 	speakerVolumePanelVisible = false;
 
 	if (speakerVolumeDocumentListenersActive) {
 		document.removeEventListener("pointerdown", handleSpeakerVolumeDocumentPointerDown, true);
 		document.removeEventListener("keydown", handleSpeakerVolumeKeydown, true);
+		window.removeEventListener("resize", positionSpeakerVolumePanel);
 		speakerVolumeDocumentListenersActive = false;
 	}
 
@@ -21387,29 +21417,16 @@ function handleSpeakerVolumeDocumentPointerDown(event) {
 }
 
 function handleSpeakerVolumeKeydown(event) {
-	if (!speakerVolumePanelVisible) {
-		return;
-	}
-	if (event.key === "Escape" || event.key === "Esc") {
+	if (!speakerVolumePanelVisible || event.isComposing) return;
+	if (event.key === "Escape" || event.key === "Esc" || event.key === "Tab") {
+		if (speakerVolumePanelElement.contains(document.activeElement)) {
+			// Let forward Tab continue from the speaker to the next toolbar button.
+			if (event.key !== "Tab" || event.shiftKey) event.preventDefault();
+			event.stopPropagation();
+			speakerVolumeButton.focus();
+		}
 		closeSpeakerVolumePanel();
 	}
-}
-
-function handleSpeakerButtonMouseDown(event) {
-	if (!event) {
-		return;
-	}
-	var target = event.target;
-	var panel = speakerVolumePanelElement;
-	if (!panel) {
-		panel = getById("speakerVolumePanel");
-	}
-	if (panel && panel.contains(target)) {
-		event.stopPropagation();
-		return;
-	}
-	event.preventDefault();
-	event.stopPropagation();
 }
 
 function speakerButtonPointerDown(event) {
@@ -21454,9 +21471,16 @@ function initSpeakerVolumeControl() {
 	speakerVolumeSliderElement.value = initialPercent;
 	speakerVolumeValueElement.textContent = initialPercent + "%";
 	speakerVolumePanelElement.classList.add("hidden");
-	speakerVolumePanelElement.setAttribute("aria-hidden", "true");
 	speakerVolumePanelVisible = false;
 
+	speakerVolumeButton.addEventListener("keydown", function (event) {
+		if (event.target !== speakerVolumeButton || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+		if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+			event.preventDefault();
+			event.stopPropagation();
+			openSpeakerVolumePanel();
+		}
+	});
 	speakerVolumeButton.addEventListener("pointerdown", speakerButtonPointerDown);
 	speakerVolumeButton.addEventListener("pointerup", speakerButtonPointerUp);
 	speakerVolumeButton.addEventListener("pointerleave", clearSpeakerVolumeHoldTimer);
@@ -21469,13 +21493,6 @@ function initSpeakerVolumeControl() {
 		event.stopPropagation();
 	});
 	speakerVolumePanelElement.addEventListener("touchstart", function (event) {
-		event.stopPropagation();
-	});
-
-	speakerVolumeSliderElement.addEventListener("mousedown", function (event) {
-		event.stopPropagation();
-	});
-	speakerVolumeSliderElement.addEventListener("touchstart", function (event) {
 		event.stopPropagation();
 	});
 
@@ -21523,7 +21540,7 @@ function toggleFileshare(UUID = false, event = null) {
 		string = `${requester} has requested you share a file with them.<br /><input id="fileselector4" onchange="session.shareFile(this, '${UUID}', event);" type="file" title="Transfer a file to person"/><label for="fileselector4">Choose file(s) to share</label>`;
 	}
 
-	warnUser(string, false, false);
+	warnUser(string, false, false, false, getById("chatModule").contains(document.activeElement) ? document.activeElement : null);
 
 	// Chat floats above ordinary alerts. Keep the file picker and its backdrop together.
 	const chat = document.getElementById("chatModule");
@@ -21886,21 +21903,41 @@ session.sendFile = function (UUID, fileid, chunksize = 16384) {
 	};
 };
 
-function toggleChat(event = null) {
-	const chatModule = document.getElementById('chatModule');
-
-	if (!chatModule.configured) {
-		setupAdjustableChat();
+function notifyChat(incomingMessage = false) {
+	if (session.chat == false) {
+		var badge = getById("chatNotification");
+		getById("chattoggle").className = "las la-comments toggleSize pulsate";
+		getById("chatbutton").className = "float";
+		badge.value = (badge.value || 0) + 1;
+		badge.classList.add("notification", "red");
+		getById("chatbutton").setAttribute("aria-describedby", "chatStatus");
+		getById("chatStatus").textContent = getTranslation("unread-chat-messages") + " " + badge.value;
+	} else if (incomingMessage) {
+		// The history is rebuilt on a timer. Announce just the new message.
+		var last = getById("chatBody").children[messageList.length - 1];
+		if (last) getById("chatStatus").textContent = last.textContent;
 	}
+}
 
+function toggleChat(event = null) {
+	var chatModule = getById("chatModule");
+	var button = getById("chatbutton");
+	if (!chatModule.keepInBounds) setupAdjustableChat();
+	getById("chatStatus").textContent = "";
 	if (session.chat === false) {
 		session.chat = true;
 		chatModule.classList.remove("hidden");
-		getById("chatInput").focus();
+		chatModule.keepInBounds();
+		button.setAttribute("aria-expanded", "true");
+		button.removeAttribute("aria-describedby");
+		getById("chatNotification").value = 0;
 		getById("chatNotification").classList.remove("notification", "red");
 		getById("chattoggle").classList.remove("pulsate");
+		getById("chatInput").focus();
 	} else {
 		session.chat = false;
+		button.setAttribute("aria-expanded", "false");
+		if (chatModule.contains(document.activeElement)) button.focus();
 		chatModule.classList.add("hidden");
 	}
 	updateMessages();
@@ -21937,7 +21974,13 @@ function toggleDirectFeedback(event = null) {
 
 function setupAdjustableChat() {
 	const chatModule = document.getElementById('chatModule');
-	chatModule.configured = true;
+	chatModule.keepInBounds = keepInBounds;
+	chatModule.addEventListener("keydown", function (event) {
+		if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || document.querySelector(".alertModal, .promptModal")) return;
+		event.preventDefault();
+		event.stopPropagation();
+		toggleChat();
+	});
 
 	const chatBody = getById('chatBody');
 	let isResizing = false;
@@ -21984,8 +22027,8 @@ function setupAdjustableChat() {
 			const newTop = Math.min(Math.max(e.clientY - startY, 0), window.innerHeight - chatModule.offsetHeight);
 			chatModule.style.left = `${newLeft}px`;
 			chatModule.style.top = `${newTop}px`;
-			chatModule.style.bottom = 'auto';
-			chatModule.style.right = 'auto';
+			chatModule.style.bottom = "auto";
+			chatModule.style.right = "auto";
 			keepInBounds();
 		}
 	}
@@ -21998,20 +22041,49 @@ function setupAdjustableChat() {
 	}
 
 	function keepInBounds() {
-		const rect = chatModule.getBoundingClientRect();
-
-		if (rect.right > window.innerWidth) {
-			chatModule.style.left = `${window.innerWidth - rect.width}px`;
+		if (chatModule.classList.contains("hidden")) return;
+		var top = 0;
+		var bottom = 0;
+		if (!session.director && !isDragging && !isResizing) {
+			// Allow for wrapped controls and the on-screen keyboard.
+			var bar = getById("subControlButtons").getBoundingClientRect();
+			var box = chatModule.getBoundingClientRect();
+			var left = Math.min(box.left, window.innerWidth - box.width);
+			top = 10;
+			bottom = 10;
+			if (bar.right > left && bar.left < left + box.width && bar.top > window.innerHeight / 2) {
+				bottom = Math.ceil(window.innerHeight - bar.top) + 8;
+			}
+			var viewport = window.visualViewport;
+			if (viewport && Math.abs(viewport.scale - 1) < 0.01) {
+				top += Math.ceil(viewport.offsetTop);
+				bottom = Math.max(bottom, window.innerHeight - viewport.height - viewport.offsetTop + 8);
+			}
+			var compact = window.innerHeight - top - bottom < 120;
+			if (compact) {
+				top -= 8;
+				// A keyboard can also pan the page. Keep one row of controls in view.
+				bottom = Math.min(bottom - 6, window.innerHeight - top - 40);
+			}
+			chatModule.classList.toggle("compact-chat", compact);
+			chatModule.classList.add("guest-chat");
+			chatModule.style.setProperty("--chat-bottom", bottom + "px");
+			chatModule.style.setProperty("--chat-top", top + "px");
+			if (chatModule.style.bottom !== "auto") return;
 		}
-		if (rect.bottom > window.innerHeight) {
-			chatModule.style.top = `${window.innerHeight - rect.height}px`;
+		var rect = chatModule.getBoundingClientRect();
+		if (rect.right > window.innerWidth) {
+			chatModule.style.left = (window.innerWidth - rect.width) + "px";
+		}
+		if (rect.bottom > window.innerHeight - bottom) {
+			chatModule.style.top = (window.innerHeight - bottom - rect.height) + "px";
 		}
 		if (rect.left < 0) {
-			chatModule.style.left = '0px';
+			chatModule.style.left = "0px";
 		}
-		if (rect.top < 0) {
-			chatModule.style.top = '0px';
-			chatModule.style.bottom = 'auto';
+		if (rect.top < top) {
+			chatModule.style.top = top + "px";
+			chatModule.style.bottom = "auto";
 		}
 	}
 
@@ -22021,8 +22093,13 @@ function setupAdjustableChat() {
 	// Keep chat window in bounds when window is resized
 	window.addEventListener('resize', keepInBounds);
 
-	// Initial positioning
-	keepInBounds();
+	if (!session.director) {
+		if (window.visualViewport) {
+			window.visualViewport.addEventListener("resize", keepInBounds);
+			window.visualViewport.addEventListener("scroll", keepInBounds);
+		}
+		if (window.ResizeObserver) new ResizeObserver(keepInBounds).observe(getById("subControlButtons"));
+	}
 }
 
 function directorAdvanced(ele) {
@@ -22166,7 +22243,7 @@ function toggleVideoMute(apply = false) {
 		getById("mutevideotoggle").className = "las la-video-slash toggleSize";
 		if (!session.cleanOutput) {
 			getById("mutevideobutton").classList.add("red");
-			getById("mutevideobutton").ariaPressed = "true";
+			getById("mutevideobutton").setAttribute("aria-pressed", "true");
 			getById("header").classList.add("red");
 			if (session.remoteVideoMuted) {
 				getById("head8").classList.remove("hidden");
@@ -22185,7 +22262,7 @@ function toggleVideoMute(apply = false) {
 			getById("head8").classList.remove("hidden");
 			getById("header").classList.add("red");
 			getById("mutevideobutton").classList.remove("red");
-			getById("mutevideobutton").ariaPressed = "false";
+			getById("mutevideobutton").setAttribute("aria-pressed", "false");
 		}
 		if (session.streamSrc) {
 			session.streamSrc.getVideoTracks().forEach(track => {
@@ -22198,7 +22275,7 @@ function toggleVideoMute(apply = false) {
 		getById("mutevideotoggle").className = "las la-video toggleSize";
 		if (!session.cleanOutput) {
 			getById("mutevideobutton").classList.remove("red");
-			getById("mutevideobutton").ariaPressed = "false";
+			getById("mutevideobutton").setAttribute("aria-pressed", "false");
 			getById("header").classList.remove("red");
 		}
 		if (session.streamSrc) {
@@ -22239,11 +22316,7 @@ let settingsClickHandler = null;
 async function toggleSettings(forceShow = false) {
 	if (session.nosettings) return;
 
-	const multiselectTrigger = getById("multiselect-trigger3");
-	multiselectTrigger.dataset.state = "0";
-	multiselectTrigger.classList.add("closed");
-	multiselectTrigger.classList.remove("open");
-	getById("chevarrow2").classList.add("bottom");
+	setAudioSourceOpen(getById("multiselect-trigger3"), false);
 
 	const popupSelector = getById("popupSelector");
 
@@ -22314,6 +22387,7 @@ async function showSettings() {
 	}, 1);
 
 	toggleSettingsState = true;
+	if (!session.director) watchSettingsPanels();
 	if (document.hasFocus() && document.activeElement === settingsButton) popupSelector.focus({ preventScroll: true });
 }
 
@@ -22336,7 +22410,9 @@ function hideSettings() {
 	}, 200);
 
 	toggleSettingsState = false;
+	if (!session.director) watchSettingsPanels();
 	getById("videoSettings3").style.display = "none";
+	getById("gear_webcam3").setAttribute("aria-expanded", "false");
 }
 
 function toggleFullscreenButtonSetting() {
@@ -25402,6 +25478,7 @@ function remoteMute(ele, event = false, skipSend = false, source = false) {
 
 function toggleQualityGear3() {
 	toggle(document.getElementById("videoSettings3"), (inline = false));
+	getById("gear_webcam3").setAttribute("aria-expanded", getById("videoSettings3").style.display !== "none");
 	if (getById("gear_webcam3").style.display === "inline-block") {
 		var videoSelect = document.querySelector("select#videoSource3").options;
 		var obscam = false;
@@ -26488,17 +26565,7 @@ function processTipMessage(tipData, UUID) {
 	}
 
 	// Chat notification (red dot) when chat is closed
-	if (session.chat == false) {
-		getById("chattoggle").className = "las la-comments toggleSize pulsate";
-		getById("chatbutton").className = "float";
-
-		if (getById("chatNotification").value) {
-			getById("chatNotification").value = getById("chatNotification").value + 1;
-		} else {
-			getById("chatNotification").value = 1;
-		}
-		getById("chatNotification").classList.add("notification", "red");
-	}
+	notifyChat();
 
 	// Broadcast to popout chat window
 	if (session.broadcastChannel !== false) {
@@ -35093,8 +35160,10 @@ function gotDevices(deviceInfos, miconly = false) {
 		option.checked = true;
 
 		var label = document.createElement("label");
-		label.for = option.name;
+		label.id = option.id + "-label";
+		option.setAttribute("aria-labelledby", label.id);
 		label.innerHTML = '<span data-translate="no-audio"> No Audio</span>';
+		miniTranslate(label);
 
 		var listele = document.createElement("li");
 		listele.appendChild(option);
@@ -35124,10 +35193,7 @@ function gotDevices(deviceInfos, miconly = false) {
 		};
 
 		const multiselectTrigger = document.getElementById("multiselect-trigger") || document.getElementById("multiselect-trigger3");
-		multiselectTrigger.dataset.state = "0";
-		multiselectTrigger.classList.add("closed");
-		multiselectTrigger.classList.remove("open");
-		getById("chevarrow1").classList.add("bottom");
+		setAudioSourceOpen(multiselectTrigger, false);
 
 		const videoSelect = document.getElementById("videoSourceSelect") || document.getElementById("videoSource3");
 		const selectors = [videoSelect];
@@ -35441,7 +35507,8 @@ function gotDevices(deviceInfos, miconly = false) {
 				option.dataset.groupId = deviceInfo.groupId || "";
 
 				label = document.createElement("label");
-				label.for = option.name;
+				label.id = option.id + "-label";
+				option.setAttribute("aria-labelledby", label.id);
 
 				label.innerHTML = " " + (deviceInfo.label || "microphone " + ((audioInputSelect.length || 0) + 1));
 				label.title = "Hold Ctrl to select multiple";
@@ -35877,7 +35944,7 @@ function addScreenDevices(device) {
 		option.label = device.label;
 
 		const label = document.createElement("label");
-		label.for = option.name;
+		option.setAttribute("aria-label", device.label);
 		label.innerHTML = " " + device.label;
 		listele.appendChild(option);
 		listele.appendChild(label);
@@ -35938,10 +36005,7 @@ function gotDevices2(deviceInfos, microphones) {
 	gotDevices2AlreadyRan = true;
 	log("got devices!2");
 	log(deviceInfos);
-	getById("multiselect-trigger3").dataset.state = "0";
-	getById("multiselect-trigger3").classList.add("closed");
-	getById("multiselect-trigger3").classList.remove("open");
-	getById("chevarrow2").classList.add("bottom");
+	setAudioSourceOpen(getById("multiselect-trigger3"), false);
 
 	if (!session.streamSrc) {
 		checkBasicStreamsExist();
@@ -36079,7 +36143,8 @@ function gotDevices2(deviceInfos, microphones) {
 				try { option.dataset.groupId = deviceInfo.groupId || ""; } catch (e) { }
 
 				var label = document.createElement("label");
-				label.for = option.name;
+				label.id = option.id + "-label";
+				option.setAttribute("aria-labelledby", label.id);
 
 				label.innerHTML = " " + (deviceInfo.label || "microphone " + ((audioInputSelect.length || 0) + 1));
 				label.title = "Hold Ctrl to select multiple";
@@ -36223,7 +36288,7 @@ function gotDevices2(deviceInfos, microphones) {
 				option.label = track.label;
 				option.dataset.type = "screen";
 				var label = document.createElement("label");
-				label.for = option.name;
+				option.setAttribute("aria-label", track.label);
 				label.innerHTML = " " + track.label;
 				listele.appendChild(option);
 				listele.appendChild(label);
@@ -36323,8 +36388,10 @@ function gotDevices2(deviceInfos, microphones) {
 		option.id = "audioSourceNoAudio2";
 
 		var label = document.createElement("label");
-		label.for = option.name;
-		label.innerHTML = " No Audio";
+		label.id = option.id + "-label";
+		option.setAttribute("aria-labelledby", label.id);
+		label.innerHTML = '<span data-translate="no-audio"> No Audio</span>';
+		miniTranslate(label);
 		var listele = document.createElement("li");
 
 		if (session.streamSrc.getAudioTracks().length == 0) {
@@ -41061,7 +41128,7 @@ function addAsioDevicesToDropdown(audioInputSelect, startCounter) {
 			option.dataset.type = "asio";
 
 			var label = document.createElement("label");
-			label.for = option.name;
+			option.setAttribute("aria-label", device.name);
 			label.innerHTML = " <span style='color:#6f6;'>ASIO</span> " + device.name + " <span style='color:#888;font-size:0.85em;'>(" + device.maxInputChannels + "ch)</span>";
 			label.title = "Hold Ctrl to select multiple";
 
@@ -42142,6 +42209,8 @@ function fitRoomSettings() {
 		var files = panel.id === "activeShares";
 		var bounds = (files ? panel.firstElementChild : panel).getBoundingClientRect();
 		var overlaps = toolbar.left < bounds.right && toolbar.right > bounds.left;
+		// The device panel slides in from the right. Use its final position.
+		if (panel.id === "popupSelector") overlaps = toolbar.left < window.innerWidth && toolbar.right > window.innerWidth - bounds.width;
 		var bottom = Math.floor(toolbar.top) - 8;
 		var centered = (panel.id === "roomSettings" && !panel.classList.contains("pinToSide")) || panel.classList.contains("countdown-prompt") || transfer;
 		var fits = centered && (window.innerHeight + panel.firstElementChild.offsetHeight) / 2 <= bottom;
@@ -42165,6 +42234,7 @@ function fitRoomSettings() {
 	}
 	fitPanel(getById("roomSettings"));
 	fitPanel(getById("bufferSettings"));
+	if (!session.director && toggleSettingsState) fitPanel(getById("popupSelector"));
 	fitPanel(getById("ptzControlsModal"));
 	fitPanel(getById("activeShares"));
 	document.querySelectorAll(".countdown-prompt, .transfer-dialog, #alertModal.link-qr").forEach(fitPanel);
@@ -42180,7 +42250,7 @@ function fitRoomSettings() {
 
 function watchSettingsPanels() {
 	var room = getById("roomSettings");
-	if (!session.director && room.style.display === "none" && getById("bufferSettings").style.display === "none" && getById("ptzControlsModal").style.display === "none" && !document.querySelector(".countdown-prompt, .transfer-dialog, #alertModal.link-qr, #activeShares .file-list")) {
+	if (!session.director && !toggleSettingsState && room.style.display === "none" && getById("bufferSettings").style.display === "none" && getById("ptzControlsModal").style.display === "none" && !document.querySelector(".countdown-prompt, .transfer-dialog, #alertModal.link-qr, #activeShares .file-list")) {
 		window.removeEventListener("resize", fitRoomSettings);
 		if (room.resizeObserver) room.resizeObserver.disconnect();
 		return;
@@ -42971,7 +43041,7 @@ async function grabVideo(quality = 0, eleName = "previewWebcam", selector = "sel
 						document.getElementById("gowebcam").disabled = false;
 						//document.getElementById("gowebcam").innerHTML = getTranslation("start");
 						miniTranslate(document.getElementById("gowebcam"), "start");
-						document.getElementById("gowebcam").focus();
+						focusPreviewStart();
 					}
 				}
 			}
@@ -43517,7 +43587,7 @@ async function grabVideo(quality = 0, eleName = "previewWebcam", selector = "sel
 										document.getElementById("gowebcam").disabled = false;
 										//document.getElementById("gowebcam").innerHTML = getTranslation("start");
 										miniTranslate(document.getElementById("gowebcam"), "start");
-										document.getElementById("gowebcam").focus();
+										focusPreviewStart();
 									}
 								}
 							}
@@ -43667,9 +43737,9 @@ async function grabVideo(quality = 0, eleName = "previewWebcam", selector = "sel
 								if (callback2) sendMediaDeviceChangeAck(callback2, "camera", false, videoSelect.value, e.message || "Camera change failed");
 								if (!session.cleanOutput) {
 									if (iOS) {
-										warnUser("An error occured. Closing existing tabs in Safari may solve this issue.");
+										warnCameraAccess("An error occurred. Closing existing tabs in Safari may solve this issue.");
 									} else {
-										warnUser(getCameraInUseWarning(), false, false);
+										warnCameraAccess(getCameraInUseWarning());
 									}
 								}
 								activatedPreview = true;
@@ -43716,9 +43786,9 @@ async function grabVideo(quality = 0, eleName = "previewWebcam", selector = "sel
 							}
 							if (!session.cleanOutput) {
 								if (session.width || session.height || session.frameRate) {
-									warnUser("<i class='las la-exclamation-circle'></i> Camera failed to load.\n\nPlease ensure your camera supports the resolution and frameRate that has been manually specified. Perhaps use &quality=0 instead.", false, false);
+									warnCameraAccess("<i class='las la-exclamation-circle'></i> Camera failed to load.\n\nPlease ensure your camera supports the resolution and frameRate that has been manually specified. Perhaps use &quality=0 instead.");
 								} else {
-									warnUser("<i class='las la-exclamation-circle'></i> Camera failed to load.\n\nPlease make sure it is not already in use by another application.\n\nPlease make sure you have accepted the camera permissions.", false, false);
+									warnCameraAccess("<i class='las la-exclamation-circle'></i> Camera failed to load.\n\nPlease make sure it is not already in use by another application.\n\nPlease make sure you have accepted the camera permissions.");
 								}
 							}
 						}
@@ -45455,7 +45525,7 @@ function senderAudioUpdate(callbackUUID = false, videoSource = null) {
 		if (document.getElementById("gowebcam").dataset.ready && document.getElementById("gowebcam").dataset.ready == "true") {
 			document.getElementById("gowebcam").disabled = false;
 			miniTranslate(document.getElementById("gowebcam"), "start");
-			document.getElementById("gowebcam").focus();
+			focusPreviewStart();
 		}
 	}
 }
@@ -47133,16 +47203,7 @@ function notifyChatActionAvailable() {
 	if (session.beepToNotify) {
 		playtone();
 	}
-	if (session.chat == false) {
-		getById("chattoggle").className = "las la-comments toggleSize pulsate";
-		getById("chatbutton").className = "float";
-		if (getById("chatNotification").value) {
-			getById("chatNotification").value = getById("chatNotification").value + 1;
-		} else {
-			getById("chatNotification").value = 1;
-		}
-		getById("chatNotification").classList.add("notification", "red");
-	}
+	notifyChat();
 }
 
 function addDrawingPermissionRequest(UUID, altUUID = false, targetUUID = false, targetIsScreen = false) {
@@ -47266,17 +47327,7 @@ function addDownloadLink(fileList, UUID, pc) {
 		playtone();
 	}
 
-	if (session.chat == false) {
-		getById("chattoggle").className = "las la-comments toggleSize pulsate";
-		getById("chatbutton").className = "float";
-
-		if (getById("chatNotification").value) {
-			getById("chatNotification").value = getById("chatNotification").value + 1;
-		} else {
-			getById("chatNotification").value = 1;
-		}
-		getById("chatNotification").classList.add("notification", "red");
-	}
+	notifyChat();
 
 	//if (session.broadcastChannel !== false) {
 	//	session.broadcastChannel.postMessage(data); /* send */
@@ -49483,16 +49534,16 @@ function loadIframe(iframesrc, target, whep = false) {
 	return iframe;
 }
 
-function dropDownButtonAction(ele) {
+function dropDownButtonAction(event) {
 	var ele = getById("dropButton");
 	if (ele) {
+		var first = null;
 		ele.parentNode.removeChild(ele);
-		//getById('container-5').classList.remove('hidden');
-		//getById('container-8').classList.remove('hidden');
-		//getById('container-6').classList.remove('hidden');
-		document.querySelectorAll("div.column.card").forEach(child => {
+		document.querySelectorAll("div.column.card.hidden").forEach(function (child) {
 			child.classList.remove("hidden");
+			if (!first && child.tabIndex >= 0 && child.offsetWidth) first = child;
 		});
+		if (ele.tabIndex === 1 && event && event.detail === 0 && first) first.focus();
 	}
 }
 
@@ -56688,18 +56739,15 @@ async function requestBasicPermissions(constraint = { video: true, audio: true }
 									if (window.obsstudio) {
 										warnUser("Permissions denied.\n\nTo access the camera or microphone from within OBS, please refer to:\n<a href='https://docs.vdo.ninja/guides/share-webcam-from-inside-obs'>docs.vdo.ninja/guides/share-webcam-from-inside-obs</a>.", false, false);
 									} else if (ChromiumVersion && !session.mobile) {
-										warnUser("<h1>Camera/mic permissions denied</h1>\nPlease ensure you have allowed the mic/camera permissions in your browser, such as like:\n\n<img src='./media/permissions_chrome.jpg' style='max-height:50vh;' />\n\nFor further help on how to resolve this issue, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.", false, false);
+										warnCameraAccess("<h1>Camera/mic permissions denied</h1>\nPlease ensure you have allowed the mic/camera permissions in your browser, as shown here:\n\n<img src='./media/permissions_chrome.jpg' alt='Allow camera and microphone access in browser site settings' style='max-width:100%; max-height:50vh;' />\n\nFor further help on how to resolve this issue, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.");
 									} else if (Firefox && session.mobile) {
-										warnUser(
+										warnCameraAccess(
 											"<h3>Camera/mic permission denied</h3>\nPlease allow mic/camera access.\n\n\
 								If not prompted, go to Settings -> Site permissions -> exceptions (at bottom) -> vdo.ninja, and then manually enable the permissions.\n\n\
 								If Firefox still gives you issues, try in incognito mode or a different browser.\
-								For further help, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.",
-											false,
-											false
-										);
+								For further help, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.");
 									} else {
-										warnUser("Permission access to the camera or microphone was denied.\n\nPlease ensure you have allowed the mic/camera permissions in your browser.\n\nFor guides on how to resolve this issue, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.", false, false);
+										warnCameraAccess("Permission access to the camera or microphone was denied.\n\nPlease ensure you have allowed the mic/camera permissions in your browser.\n\nFor guides on how to resolve this issue, please refer to:\n\n<a target='_blank' href='https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions'>https://docs.vdo.ninja/common-errors-and-known-issues/enable-camera-microphone-permissions</a>.");
 									}
 								}, 1);
 							}
@@ -57176,7 +57224,7 @@ function setupWebcamSelection(miconly = false) {
 						miniTranslate(document.getElementById("gowebcam"), "start");
 						document.getElementById("gowebcam").dataset.audioready = "true";
 						document.getElementById("gowebcam").dataset.ready = "true";
-						document.getElementById("gowebcam").focus();
+						focusPreviewStart();
 						setTimeout(function () {
 							updateForceRotate();
 						}, 1000);
@@ -57205,7 +57253,7 @@ function setupWebcamSelection(miconly = false) {
 						if (document.getElementById("gowebcam").dataset.audioready == "true") {
 							document.getElementById("gowebcam").disabled = false;
 							miniTranslate(document.getElementById("gowebcam"), "start");
-							document.getElementById("gowebcam").focus();
+							focusPreviewStart();
 							//document.getElementById("gowebcam").innerHTML = getTranslation("start");
 						}
 					}
@@ -57693,6 +57741,22 @@ function createIframePopup(roomid = session.roomid) {
 	return; // ignore the rest.
 }
 
+function focusPreviewStart() {
+	// A late device update must not move focus away from a control or a warning.
+	var active = document.activeElement;
+	if (active === document.body || active.id === "main" || active.id === "container-3" || active.id === "container-3a") {
+		getById("gowebcam").focus();
+	}
+}
+
+function openGuestCard(card) {
+	var heading = card.querySelector("h2");
+	card.setAttribute("role", "region");
+	if (heading) card.setAttribute("aria-labelledby", heading.id);
+	card.removeAttribute("aria-pressed");
+	card.tabIndex = -1;
+}
+
 function previewWebcam(miconly = false) {
 	if (session.taintedSession === null) {
 		log("STILL WAITING ON HASH TO VALIDATE");
@@ -57716,6 +57780,8 @@ function previewWebcam(miconly = false) {
 		return;
 	}
 	activatedPreview = true;
+
+	openGuestCard(getById(miconly ? "container-3a" : "container-3"));
 
 	if (miconly) {
 		// this just shares the preview section with the mic-only and video+mic modes
@@ -57805,7 +57871,7 @@ function previewWebcam(miconly = false) {
 				document.getElementById("gowebcam").disabled = false;
 				//document.getElementById("gowebcam").innerHTML = getTranslation("start");
 				miniTranslate(document.getElementById("gowebcam"), "start");
-				document.getElementById("gowebcam").focus();
+				focusPreviewStart();
 			}
 		}
 		return;
@@ -59996,17 +60062,7 @@ function getChatMessage(msg, label = false, director = false, overlay = false, U
 	}
 	updateMessages();
 
-	if (session.chat == false) {
-		getById("chattoggle").className = "las la-comments toggleSize pulsate";
-		getById("chatbutton").className = "float";
-
-		if (getById("chatNotification").value) {
-			getById("chatNotification").value = getById("chatNotification").value + 1;
-		} else {
-			getById("chatNotification").value = 1;
-		}
-		getById("chatNotification").classList.add("notification", "red");
-	}
+	notifyChat(true);
 
 	if (session.broadcastChannel !== false) {
 		session.broadcastChannel.postMessage(data); /* send */
@@ -60204,8 +60260,8 @@ function updateMessages() {
 		return;
 	}
 
-	getById("chatNotification").classList.remove("notification", "red");
 	if (session.chat) {
+		getById("chatNotification").classList.remove("notification", "red");
 		getById("chattoggle").classList.remove("pulsate");
 	}
 
@@ -76891,6 +76947,9 @@ addEventToAll(".column", "click", function (e, ele) {
 	if (!bounding_box) {
 		errorlog("No bounding box for ele found");
 	}
+	if (ele.parentNode.classList.contains("mainmenuclass") && (ele.id === "container-2" || ele.id === "container-5" || ele.id === "container-6")) {
+		openGuestCard(ele);
+	}
 	ele.style.top = bounding_box.y + "px";
 	ele.style.left = bounding_box.x - 20 + "px";
 	ele.classList.add("in-animation");
@@ -76997,6 +77056,12 @@ addEventToAll(".close", "click", function (e, ele) {
 			ele.parentNode.classList.add("out-animation");
 		}, 1);
 	}
+	if (ele.parentNode.getAttribute("role") === "region") {
+		ele.parentNode.setAttribute("role", "button");
+		ele.parentNode.removeAttribute("aria-labelledby");
+		if (ele.parentNode.id !== "container-5" && ele.parentNode.id !== "container-6") ele.parentNode.setAttribute("aria-pressed", "false");
+		ele.parentNode.tabIndex = 1;
+	}
 	// Keyboard navigation returns to the card that opened this panel.
 	if (e.detail === 0 && ele.parentNode.tabIndex >= 0) {
 		ele.parentNode.focus();
@@ -77013,7 +77078,12 @@ addEventToAll(".column", "animationend", function (e, ele) {
 			},
 			ele
 		);
-		document.querySelectorAll("#header, #miniTaskBarm, #credits, .columnfade").forEach(ele2 => {
+		if (ele.getAttribute("role") === "region") {
+			getById("miniTaskBar").classList.add("hidden2");
+			var more = document.getElementById("dropButton");
+			if (more) more.classList.add("hidden2");
+		}
+		document.querySelectorAll("#header, #credits, .columnfade").forEach(ele2 => {
 			if (ele2 !== ele) {
 				ele2.classList.add("hidden2");
 			}
@@ -77046,6 +77116,11 @@ addEventToAll(".column", "animationend", function (e, ele) {
 		delete ele.dataset.originalWidth;
 		delete ele.dataset.originalHeight;
 
+		// Back restores focus before the guest card returns to its place in the grid.
+		if (document.activeElement === ele && ele.parentNode.classList.contains("mainmenuclass")) {
+			ele.scrollIntoView({ block: "nearest" });
+		}
+
 		if (document.getElementById("empty-container")) {
 			getById("empty-container").parentNode.removeChild(getById("empty-container"));
 		}
@@ -77054,207 +77129,32 @@ addEventToAll(".column", "animationend", function (e, ele) {
 		}
 	}
 });
-addEventToAll("#audioSource", "mousedown touchend focusin focusout", function (e, ele) {
-	var state = getById("multiselect-trigger").dataset.state || 0; // Does this return TRU instead?? GAH. #TODO:
-	if (state == 0) {
-		getById("multiselect-trigger").dataset.state = 1;
-		getById("multiselect-trigger").classList.add("open");
-		getById("multiselect-trigger").classList.remove("closed");
-		mapToAll(
-			".chevron",
-			function (ele) {
-				ele.classList.remove("bottom");
-			},
-			(parentElement = getById("multiselect-trigger"))
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (ele) {
-				ele.style.display = "block";
-				mapToAll(
-					'input[type="checkbox"]',
-					function (ele2) {
-						ele2.parentNode.style.display = "block";
-						ele2.style.display = "inline-block";
-					},
-					ele
-				);
-			},
-			(parentElement = getById("multiselect-trigger").parentNode)
-		);
-	}
-	e.stopPropagation();
-	//e.preventDefault();
-});
-addEventToAll("#audioSource3", "mousedown touchend focusin focusout", function (e, ele) {
-	var state = getById("multiselect-trigger3").dataset.state || 0; // Does this return TRU instead?? GAH. #TODO:
-	if (state == 0) {
-		getById("multiselect-trigger3").dataset.state = 1;
-		getById("multiselect-trigger3").classList.add("open");
-		getById("multiselect-trigger3").classList.remove("closed");
-		mapToAll(
-			".chevron",
-			function (target) {
-				target.classList.remove("bottom");
-			},
-			getById("multiselect-trigger3")
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				target.style.display = "block";
-			},
-			getById("multiselect-trigger3").parentNode
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				mapToAll(
-					'input[type="checkbox"]',
-					function (target2) {
-						target2.style.display = "inline-block";
-						target2.parentNode.style.display = "block";
-					},
-					target
-				);
-			},
-			getById("multiselect-trigger3").parentNode
-		);
-	}
-	e.stopPropagation();
-	//e.preventDefault();
-});
-addEventToAll("#multiselect-trigger", "mousedown touchend focusin focusout", function (e, ele) {
-	var state = ele.dataset.state || 0; //  Does this return TRU instead?? GAH. #TODO:
-	if (state == 0) {
-		// open the dropdown
-		ele.dataset.state = 1;
-		ele.classList.add("open");
-		ele.classList.remove("closed");
-		mapToAll(
-			".chevron",
-			function (target) {
-				target.classList.remove("bottom");
-			},
-			getById("multiselect-trigger")
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				target.style.display = "block";
-			},
-			ele.parentNode
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				mapToAll(
-					'input[type="checkbox"]',
-					function (target2) {
-						target2.style.display = "inline-block";
-						target2.parentNode.style.display = "block";
-					},
-					target
-				);
-			},
-			ele.parentNode
-		);
-	} else {
-		// close the dropdown
-		ele.dataset.state = 0;
-		ele.classList.add("closed");
-		ele.classList.remove("open");
-		mapToAll(
-			".chevron",
-			function (target) {
-				target.classList.add("bottom");
-			},
-			ele
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				mapToAll(
-					'input[type="checkbox"]',
-					function (target2) {
-						target2.style.display = "none";
-						if (!target2.checked) {
-							target2.parentNode.style.display = "none";
-						}
-					},
-					target
-				);
-			},
-			ele.parentNode
-		);
-	}
-	e.preventDefault();
+function setAudioSourceOpen(trigger, open) {
+	if (!trigger || !trigger.parentNode) return;
+	trigger.dataset.state = open ? "1" : "0";
+	trigger.setAttribute("aria-expanded", open);
+	trigger.classList.toggle("open", open);
+	trigger.classList.toggle("closed", !open);
+	var arrow = trigger.querySelector(".chevron");
+	if (arrow) arrow.classList.toggle("bottom", !open);
+	var list = getById(trigger.getAttribute("aria-controls"));
+	if (open) list.style.display = "block";
+	list.querySelectorAll('input[type="checkbox"]').forEach(function (input) {
+		input.style.display = open ? "inline-block" : "none";
+		input.parentNode.style.display = open || input.checked ? "block" : "none";
+	});
+}
+
+addEventToAll("#audioSource, #audioSource3", "mousedown touchend focusin", function (e, ele) {
+	var trigger = ele.parentNode.querySelector(".multiselect-trigger");
+	if (trigger && trigger.dataset.state == 0) setAudioSourceOpen(trigger, true);
 	e.stopPropagation();
 });
-addEventToAll("#multiselect-trigger3", "mousedown touchend focusin focusout", function (e, ele) {
-	var state = ele.dataset.state || 0; // Does this return TRU instead?? GAH. #TODO:
-	if (state == 0) {
-		// open the dropdown
-		ele.dataset.state = 1;
-		ele.classList.add("open");
-		ele.classList.remove("closed");
-		mapToAll(
-			".chevron",
-			function (target) {
-				target.classList.remove("bottom");
-			},
-			ele
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				target.style.display = "block";
-			},
-			ele.parentNode
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				mapToAll(
-					'input[type="checkbox"]',
-					function (target2) {
-						target2.style.display = "inline-block";
-						target2.parentNode.style.display = "block";
-					},
-					target
-				);
-			},
-			ele.parentNode
-		);
-	} else {
-		// close the dropdown
-		ele.dataset.state = 0;
-		ele.classList.add("closed");
-		ele.classList.remove("open");
-		mapToAll(
-			".chevron",
-			function (target) {
-				target.classList.add("bottom");
-			},
-			ele
-		);
-		mapToAll(
-			".multiselect-contents",
-			function (target) {
-				mapToAll(
-					'input[type="checkbox"]',
-					function (target2) {
-						target2.style.display = "none";
-						if (!target2.checked) {
-							target2.parentNode.style.display = "none";
-						}
-					},
-					target
-				);
-			},
-			ele.parentNode
-		);
-	}
+
+addEventToAll("#multiselect-trigger, #multiselect-trigger3", "mousedown touchend click", function (e, ele) {
+	// Pointer presses already toggled the list. Keep clicks from keyboards and assistive technology.
+	if (e.type === "click" && e.detail !== 0) return;
+	setAudioSourceOpen(ele, ele.dataset.state == 0);
 	e.preventDefault();
 	e.stopPropagation();
 });
