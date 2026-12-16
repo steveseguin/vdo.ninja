@@ -92,7 +92,6 @@
 					<section class="stage-shell">
 						<div class="stage-aspect" id="stage" data-testid="stage-drop-target">
 							<iframe id="director-frame" title="VDO.Ninja program preview" allow="autoplay; camera; microphone; fullscreen; picture-in-picture; display-capture; screen-wake-lock; accelerometer; midi; geolocation; clipboard-write"></iframe>
-							<div id="stage-bg" class="stage-bg"></div>
 							<div id="stage-overlay" class="stage-overlay" tabindex="0" aria-label="Layout editor surface"></div>
 							<div class="stage-empty" id="stage-empty">No sources on stage</div>
 						</div>
@@ -107,6 +106,8 @@
 								<button type="button" class="button button--secondary" id="box-fit-toggle" data-translate="studio-fit">Fit</button>
 								<button type="button" class="button button--secondary" id="box-reset" data-translate="studio-reset">Reset</button>
 								<button type="button" class="button button--danger" id="box-remove" data-translate="studio-remove">Remove</button>
+								<button type="button" class="button button--secondary hidden" id="restore-layout"></button>
+								<button type="button" class="button button--secondary" id="toggle-guides" aria-controls="stage-overlay" aria-expanded="true">Hide guides</button>
 							</div>
 							<div class="box-inspector__fields">
 								<label><span>X</span><input id="box-x" type="number" min="0" max="100" step="0.1" autocomplete="off" /></label>
@@ -239,11 +240,16 @@
 						</div>
 						<label class="field-row">
 							<span data-translate="studio-preview-background">Preview background</span>
-							<input type="color" id="brand-background" value="#05070d" autocomplete="off" />
+							<input type="color" id="brand-background" aria-describedby="scene-background-help" value="#05070d" autocomplete="off" />
 						</label>
+						<label class="check-row">
+							<input type="checkbox" id="scene-background" autocomplete="off" aria-describedby="scene-background-help" />
+							<span data-translate="studio-use-color-in-output">Use color in output</span>
+						</label>
+						<p class="output-help" id="scene-background-help"></p>
 						<label class="field-row">
-							<span data-translate="studio-corner-radius">Corner radius</span>
-							<input type="range" id="brand-radius" min="0" max="32" value="10" />
+							<span><span id="radius-label" data-translate="studio-corner-radius">Corner radius</span> <span id="brand-radius-value" aria-hidden="true"></span></span>
+							<input type="range" id="brand-radius" aria-labelledby="radius-label" aria-valuetext="10 px" min="0" max="32" value="10" />
 						</label>
 						<label class="check-row">
 							<input type="checkbox" id="brand-labels" checked autocomplete="off" />

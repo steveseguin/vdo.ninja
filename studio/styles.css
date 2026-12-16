@@ -477,11 +477,12 @@ button {
 	aspect-ratio: 16 / 9;
 	overflow: hidden;
 	border-radius: 5px;
-	background: #05070d;
+	background: var(--stage-bg);
 }
 
 .scene-thumb__box {
 	position: absolute;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
 	border-radius: 2px;
 	background: rgba(37, 208, 255, 0.72);
 	outline: 1px solid #05070d;
@@ -608,8 +609,21 @@ button {
 	overflow: hidden;
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	border-radius: var(--radius);
-	background: #000;
+	background: var(--stage-bg);
 	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+}
+
+/* Match the scene link in clean preview. A checkerboard represents alpha here only. */
+.stage-aspect[data-layout-mode="custom"][data-guides="hidden"] {
+	background: var(--scene-bg, #141926);
+}
+
+.stage-aspect[data-layout-mode="custom"][data-guides="hidden"][data-transparent="true"] {
+	background-color: #252b34;
+	background-image: linear-gradient(45deg, #383f49 25%, transparent 25%, transparent 75%, #383f49 75%),
+		linear-gradient(45deg, #383f49 25%, transparent 25%, transparent 75%, #383f49 75%);
+	background-position: 0 0, 8px 8px;
+	background-size: 16px 16px;
 }
 
 #director-frame {
@@ -623,25 +637,12 @@ button {
 	width: 100%;
 	height: 100%;
 	border: 0;
-}
-
-.stage-bg {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	z-index: 0;
-	pointer-events: none;
-	background: var(--stage-bg);
-	opacity: 0;
+	background: transparent;
 }
 
 .stage-aspect[data-director-open="true"] .stage-overlay,
-.stage-aspect[data-director-open="true"] .stage-bg,
 .stage-aspect[data-director-open="true"] .stage-empty,
 .stage-aspect[data-dialog-open="true"] .stage-overlay,
-.stage-aspect[data-dialog-open="true"] .stage-bg,
 .stage-aspect[data-dialog-open="true"] .stage-empty {
 	display: none;
 }
@@ -651,8 +652,9 @@ button {
 	color: #05070d;
 }
 
-.stage-aspect[data-layout-mode="custom"] .stage-bg {
-	opacity: 0.32;
+.stage-aspect[data-guides="hidden"] .stage-overlay,
+.stage-aspect[data-layout-mode="auto"] .stage-overlay {
+	touch-action: auto;
 }
 
 .stage-overlay {
@@ -695,6 +697,7 @@ button {
 	color: var(--soft);
 }
 
+.stage-aspect[data-layout-mode="custom"][data-guides="hidden"] .stage-empty,
 .stage-aspect[data-has-layout="true"] .stage-empty {
 	display: none;
 }
@@ -710,6 +713,7 @@ button {
 	min-height: 8%;
 	border: 2px solid var(--accent);
 	border-radius: var(--source-radius);
+	background: transparent;
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.38);
 	cursor: move;
 	transition:
@@ -730,6 +734,7 @@ button {
 
 .layout-box[data-selected="true"] {
 	border-color: var(--accent-2);
+	box-shadow: inset 0 0 0 1px #061014, 0 0 0 1px #061014;
 }
 
 .layout-box[data-selected="true"] .layout-box__handle {
@@ -738,7 +743,6 @@ button {
 
 .layout-box[data-drop-target="true"] {
 	border-color: #7af2bc;
-	background: rgba(24, 198, 127, 0.24);
 	box-shadow:
 		inset 0 0 0 1px rgba(0, 0, 0, 0.38),
 		0 0 0 3px rgba(24, 198, 127, 0.28);
@@ -750,8 +754,9 @@ button {
 
 .layout-box__label {
 	position: absolute;
-	left: 8px;
-	bottom: 8px;
+	top: 8px;
+	right: 8px;
+	pointer-events: none;
 	max-width: calc(100% - 16px);
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -766,8 +771,8 @@ button {
 
 .layout-box__handle {
 	position: absolute;
-	right: -6px;
-	bottom: -6px;
+	right: -4px;
+	bottom: -4px;
 	width: 15px;
 	height: 15px;
 	border: 2px solid #061014;
@@ -776,9 +781,20 @@ button {
 	cursor: nwse-resize;
 }
 
+@media (pointer: coarse) {
+	.layout-box__handle::after {
+		content: "";
+		position: absolute;
+		top: -12px;
+		right: -4px;
+		bottom: -4px;
+		left: -12px;
+	}
+}
+
 .box-inspector {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-columns: minmax(7rem, 1fr) auto;
 	gap: 12px;
 	width: 100%;
 	max-width: 1180px;
@@ -793,7 +809,8 @@ button {
 	align-items: center;
 }
 
-.box-inspector[data-empty="true"] .box-inspector__actions,
+.box-inspector[data-empty="true"] .box-inspector__actions > :not(#toggle-guides):not(#restore-layout),
+.box-inspector[data-empty="true"] .box-inspector__eyebrow,
 .box-inspector[data-empty="true"] .box-inspector__fields {
 	display: none;
 }
@@ -818,8 +835,13 @@ button {
 	white-space: nowrap;
 }
 
+.box-inspector[data-empty="true"] strong {
+	white-space: normal;
+}
+
 .box-inspector__actions {
 	display: flex;
+	justify-content: flex-end;
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 8px;
@@ -1580,6 +1602,17 @@ button {
 	margin-bottom: 0;
 }
 
+#scene-background-help {
+	margin: -8px 16px 20px;
+}
+
+#brand-radius-value {
+	float: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--text);
+	text-transform: none;
+}
+
 .output-help {
 	margin: 10px 16px;
 	color: var(--muted);
@@ -1770,8 +1803,9 @@ button {
 		max-width: none;
 	}
 
-	.box-inspector {
-		grid-template-columns: 1fr;
+	.box-inspector[data-empty="false"],
+	.box-inspector[data-can-restore="true"] {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.box-inspector__actions {
