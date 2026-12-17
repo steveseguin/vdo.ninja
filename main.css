@@ -4374,6 +4374,15 @@ img {
 	max-width: 100%;
 }
 
+/* Keep the Share Website field, preview and tips inside the card at narrow widths. */
+#container-6 #iframeURL {
+	max-width: calc(100% - 20px);
+}
+#container-6 #previewIframe,
+#container-6 .message-card.info {
+	max-width: 100%;
+}
+
 /* In-animation, out-animation, and skip-animation are used for the card/buttons on the home page */
 .in-animation {
 	animation: inlightbox 0.5s forwards; /* @keyframes found in animations.css */
