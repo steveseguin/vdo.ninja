@@ -49514,6 +49514,11 @@ function loadIframe(iframesrc, target, whep = false) {
 		iframe.classList.add("insecure");
 	}
 
+	if (!/^\s*(https?:|\.{0,2}\/|about:blank)/i.test(iframesrc)) {
+		warnlog("Blocked iframe URL with unsafe or unsupported protocol.");
+		return false;
+	}
+
 	iframe.src = iframesrc;
 
 	pokeIframeAPI("iframe-loaded", iframesrc);
