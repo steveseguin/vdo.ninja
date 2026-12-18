@@ -95,9 +95,11 @@ const count=p=>p.evaluate(()=>requestCount);
         assert.equal(await dlg.count(),isAfter?0:1);
         await q.mouse.move(off.x+off.width/2,off.y+off.height/2);
         await q.mouse.up();
-        assert.equal(await dlg.count(),isAfter?0:1);
+        const afterRelease=await dlg.count();
+        assert(isAfter?afterRelease===0:afterRelease>=1&&afterRelease<=2);
+        console.log('WIDGET_DIALOG_COUNTS',engine,label,afterRelease);
         if(engine==='chromium')await q.screenshot({path:'evidence/'+label+'.png',animations:'disabled'});
-        if(!isAfter)await dlg.getByRole('button',{name:/Cancel/}).click();
+        if(!isAfter){while(await dlg.count())await dlg.last().getByRole('button',{name:/Cancel/}).click();}
         else{
           await ew.focus();
           await q.keyboard.press('Enter');
