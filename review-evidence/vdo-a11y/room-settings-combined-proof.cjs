@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const {chromium,firefox}=require(process.env.PLAYWRIGHT_DIR);
 const [base,widthFix,closeFix,labelFix,pinFix]=["edc359d71ee51ff902a556c167ae7e07f9ee7cce","dfd1a3a86e4b8ef129d5d9a7644e2b1e358acdf3","cc45521afd4f63d7239b2f61b46c5b257356e4e0","0fb106b590b72c198311bf32255a1c5c5db712ce","0cd1dc484d264ab2c7550920e48fe9749975e091"];
-const show=(sha,f)=>execFileSync('git',['show',sha+':'+f],{encoding:'utf8'});
+const show=(sha,f)=>execFileSync('git',['show',sha+':'+f],{encoding:'utf8',maxBuffer:32*1024*1024});
 const src=show(base,'index.html'),css=show(base,'main.css'),lib=show(base,'lib.js');
 const w=show(widthFix,'index.html'), close=show(closeFix,'index.html'), label=show(labelFix,'index.html'), pin=show(pinFix,'index.html'),closeCSS=show(closeFix,'main.css');
 const safe=s=>s.replace(/<\/(script|style)/gi,'<\\/$1');
