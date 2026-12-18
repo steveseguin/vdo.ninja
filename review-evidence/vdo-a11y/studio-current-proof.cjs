@@ -114,7 +114,8 @@ async function checkRestore(p,side){
  await p.locator('[data-source-id="guestA"]').getByRole('button',{name:'Solo',exact:true}).click();
  await count(p,1);await button.waitFor({state:'visible'});
  await frameEval(p,'leave');
- await guestB.getByText('Disconnected',{exact:true}).waitFor();
+ const status=guestB.locator('.source-card__state');
+ await status.getByText('Disconnected',{exact:true}).waitFor();
  await button.waitFor({state:'hidden'});
  await frameEval(p,'return');
  await guestB.getByRole('button',{name:'Solo',exact:true}).waitFor();
