@@ -1,0 +1,37 @@
+name: Verify sidebar widget URL control
+on:
+  push:
+    branches: [dot/sidebar-widget-browser-proof]
+    paths: ['.github/workflows/sidebar-widget-browser-proof.yml','review-evidence/vdo-a11y/sidebar-widget-proof.cjs']
+permissions:
+  contents: read
+jobs:
+  widget-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Fetch pinned product sources
+        run: git fetch --no-tags origin edc359d71ee51ff902a556c167ae7e07f9ee7cce fe7670d2ff6537e65c9cf8a98bcb9e4255b10d5e
+      - name: Install pinned browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/widget-proof" playwright@1.56.1
+          "$RUNNER_TEMP/widget-proof/node_modules/.bin/playwright" install --with-deps chromium firefox
+      - name: Test exact sidebar URL controls
+        run: |
+          echo "WIDGET_TREE $(git rev-parse HEAD^{tree})"
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/widget-proof/node_modules/playwright" node review-evidence/vdo-a11y/sidebar-widget-proof.cjs
+      - name: Record portable proof bytes
+        if: always()
+        run: |
+          shopt -s nullglob
+          for f in evidence/*.png; do
+            echo "WIDGET_IMAGE_BEGIN $(basename "$f")"
+            base64 -w 120 "$f"
+            echo WIDGET_IMAGE_END
+          done
