@@ -20911,40 +20911,53 @@ function updateRemoteSceneMuteState(UUID, muted, status) {
 	}
 }
 
+var pendingMicTouchCleanup = null;
 function toggleMute(apply = false, event = false) {
 	// TODO: I need to have this be MUTE, toggle, with volume not touched.
 
-	var mouseUp = null;
-	var touchEnd = null;
-	var timeStart = Date.now();
-	if (event) {
-		mouseUp = document.onmouseup;
-		touchEnd = document.ontouchend;
-		document.onmouseup = function () {
-			document.onmouseup = mouseUp;
-			document.ontouchend = touchEnd;
-			if (Date.now() - timeStart < 500) {
-				return;
-			} else {
-				toggleMute();
-			}
-		};
-		document.ontouchend = function () {
-			document.onmouseup = mouseUp;
-			document.ontouchend = touchEnd;
-			if (Date.now() - timeStart < 300) {
-				return;
-			} else {
-				toggleMute();
-			}
-		};
+	if (session.director && !session.directorEnabledPPT) {
+		log("Director doesn't have PPT enabled yet");
+		return;
 	}
 
-	if (session.director) {
-		if (!session.directorEnabledPPT) {
-			log("Director doesn't have PPT enabled yet");
-			// director has not enabled PTT yet.
-			return;
+	// An independent mute action supersedes any temporary touch press.
+	if (pendingMicTouchCleanup) pendingMicTouchCleanup();
+
+	if (event) {
+		var mouseUp = document.onmouseup;
+		var touchEnd = document.ontouchend;
+		var timeStart = Date.now();
+		var touchId = event.type === "touchstart" ? event.changedTouches?.[0]?.identifier : null;
+		var wasMuted = session.muted;
+		var matchesTouch = function (touchEvent) {
+			return Array.from(touchEvent?.changedTouches || []).some(touch => touch.identifier === touchId);
+		};
+		var cleanup = function () {
+			if (document.onmouseup === finishMouse) document.onmouseup = mouseUp;
+			if (document.ontouchend === finishTouch) document.ontouchend = touchEnd;
+			if (touchId != null) document.removeEventListener("touchcancel", cancelTouch, true);
+			if (pendingMicTouchCleanup === cleanup) pendingMicTouchCleanup = null;
+		};
+		var finishMouse = function () {
+			if (touchId != null) return;
+			cleanup();
+			if (Date.now() - timeStart >= 500) toggleMute();
+		};
+		var finishTouch = function (touchEvent) {
+			if (touchId != null && !matchesTouch(touchEvent)) return;
+			cleanup();
+			if (Date.now() - timeStart >= 300) toggleMute();
+		};
+		var cancelTouch = function (touchEvent) {
+			if (!matchesTouch(touchEvent)) return;
+			cleanup();
+			if (session.muted !== wasMuted) toggleMute();
+		};
+		document.onmouseup = finishMouse;
+		document.ontouchend = finishTouch;
+		if (touchId != null) {
+			pendingMicTouchCleanup = cleanup;
+			document.addEventListener("touchcancel", cancelTouch, true);
 		}
 	}
 
