@@ -1106,7 +1106,35 @@
     "podcast-icecast-relay-rejected-the-stream-status-detail-": "Il relay Icecast ha rifiutato lo stream ({status}): {detail}",
     "podcast-icecast-relay-rejected-the-stream-status-": "Il relay Icecast ha rifiutato lo stream ({status}).",
     "podcast-icecast-relay-socket-closed-code-": "Socket del relay Icecast chiuso ({code}).",
-    "podcast-stop-sharing-your-screen-to-change-the-host-mic-": "Interrompi la condivisione dello schermo per modificare il microfono dell'host."
+    "podcast-stop-sharing-your-screen-to-change-the-host-mic-": "Interrompi la condivisione dello schermo per modificare il microfono dell'host.",
+    "audio-compressor-short": "Compressore",
+    "audio-reset": "Ripristina",
+    "audio-eq-reset": "Ripristina equalizzatore",
+    "audio-slider-reset": "Doppio clic per ripristinare",
+    "audio-eq-flat": "Piatto",
+    "audio-band-low": "Bassi",
+    "audio-band-mid": "Medi",
+    "audio-band-high": "Alti",
+    "audio-short-threshold": "Soglia",
+    "audio-short-ratio": "Rapporto",
+    "audio-short-attack": "Attacco",
+    "audio-short-release": "Rilascio",
+    "audio-short-knee": "Ginocchio",
+    "audio-short-gain": "Compensazione",
+    "audio-plot-in": "Ingresso (dB)",
+    "audio-plot-out": "Uscita",
+    "audio-master-gain": "Guadagno master",
+    "audio-mic-delay": "Ritardo microfono",
+    "mixer-replace-layouts": "Un'altra scheda ha salvato layout di Mixer diversi. Sostituirli con i layout di questa scheda?",
+    "countdown-timer": "Timer conto alla rovescia",
+    "timer-in-scenes": "Questo timer apparirà anche nelle scene.",
+    "minutes": "Minuti",
+    "seconds": "Secondi",
+    "count-up-from-zero": "Conta invece da zero in avanti",
+    "publish-window-instructions": "Scegli questa finestra nel selettore del browser. La pubblicazione inizia quando condividi.",
+    "record-window-instructions": "Scegli questa finestra nel selettore del browser. Includi l'audio se necessario.",
+    "publish-record-instructions": "Scegli questa finestra nel selettore del browser. Le impostazioni seguenti si applicano alla pubblicazione WHIP.",
+    "close-to-stop-publishing": "Chiudi questa finestra per interrompere la pubblicazione."
   },
   "titles": {
     "studio-director-controls": "Apri i controlli del regista per condividere OBS Virtual Camera",
@@ -1746,6 +1774,8 @@
     "whep-test-preview-starting": "Avvio dell'anteprima di prova WHEP (audio disattivato)...",
     "whep-test-preview-stopped": "Anteprima di prova WHEP interrotta.",
     "whep-test-preview-stopped-before-share": "Anteprima di prova interrotta prima della condivisione.",
-    "whep-test-preview-stopped-url-change": "Anteprima di prova interrotta perché l'URL è cambiato."
+    "whep-test-preview-stopped-url-change": "Anteprima di prova interrotta perché l'URL è cambiato.",
+    "stream-id-length-warning": "Usa al massimo 64 caratteri per l'ID stream.",
+    "room-name-too-long": "I nomi delle stanze possono avere al massimo 30 caratteri.\n\nLo taglieremo alla lunghezza consentita."
   }
 }
