@@ -1731,10 +1731,12 @@ function renderBoxInspector() {
 	const scene = getActiveScene();
 	const preset = scene && (scene.auto ? "auto" : scene.preset);
 	presetButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.preset === preset)));
-	if (previousPreset && !canRestoreLayout()) previousPreset = null;
-	restoreButton.classList.toggle("hidden", !previousPreset);
-	boxInspector.dataset.canRestore = String(!!previousPreset);
-	if (previousPreset) {
+	const restoreState = layoutRestoreState();
+	if (restoreState === "invalid") previousPreset = null;
+	const canRestore = restoreState === "ready";
+	restoreButton.classList.toggle("hidden", !canRestore);
+	boxInspector.dataset.canRestore = String(canRestore);
+	if (canRestore) {
 		restoreButton.textContent = tr("Restore layout") + " (" + previousPreset.layout.length + ")";
 		restoreButton.title = previousPreset.layout.map(sourceLabelForItem).join(", ");
 	}
@@ -2180,17 +2182,37 @@ function setPresetLayout(scene, layout, name) {
 	if (name) scene.name = name;
 }
 
-function canRestoreLayout() {
+function layoutRestoreState() {
 	const scene = getActiveScene();
-	if (!previousPreset || previousPreset.scene !== scene || scene.auto) return false;
+	if (!previousPreset || previousPreset.scene !== scene || scene.auto) return "invalid";
+	let pending = false;
 	function sameSources(layout, ids) {
 		if (layout.length !== ids.length) return false;
 		for (let i = 0; i < layout.length; i++) {
-			if (!ids[i] || presetSourceId(layout[i]) !== ids[i]) return false;
+			const item = layout[i];
+			const id = ids[i];
+			if (!id) return false;
+			const source = sourceForLayoutItem(item);
+			if (source && source.streamID === id && !source.disconnected && !source.queued) continue;
+
+			// Only a retained, disconnected original can temporarily block Restore.
+			// A different live guest occupying a slot still invalidates the snapshot.
+			const retained = state.sources.get(id);
+			if (!retained || !retained.disconnected || retained.queued) return false;
+			if (item.streamID ? item.streamID !== id :
+				(source && !source.placeholder) || retained.slot !== parseInt(item.slot, 10) + 1) return false;
+			pending = true;
 		}
 		return true;
 	}
-	return sameSources(previousPreset.layout, previousPreset.before) && sameSources(scene.layout, previousPreset.after);
+	if (!sameSources(previousPreset.layout, previousPreset.before) || !sameSources(scene.layout, previousPreset.after)) {
+		return "invalid";
+	}
+	return pending ? "pending" : "ready";
+}
+
+function canRestoreLayout() {
+	return layoutRestoreState() === "ready";
 }
 
 function restoreLayout() {
