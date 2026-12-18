@@ -18,6 +18,7 @@ const presetButtons = document.querySelectorAll(".layout-preset");
 const layoutPresets = Array.from(presetButtons, button => button.dataset.preset);
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
+const boxPicker = document.getElementById("box-picker");
 const sceneList = document.getElementById("scene-list");
 const sourceList = document.getElementById("source-list");
 const activeSceneTitle = document.getElementById("active-scene-title");
@@ -1727,6 +1728,26 @@ function getSelectedLayoutItem() {
 	return scene.layout.find(item => item.id === state.selectedBoxId) || null;
 }
 
+function renderBoxPicker(item) {
+	const scene = getActiveScene();
+	const available = scene && !scene.auto && stage.dataset.guides !== "hidden" && scene.layout.length > 0;
+	boxPicker.hidden = !available;
+	boxInspectorTitle.hidden = Boolean(available);
+	boxInspector.dataset.canSelect = String(Boolean(available));
+	if (!available) return;
+	const options = [["", tr("Select a source to edit")], ...scene.layout.map((box, index) => {
+		return [box.id, `${index + 1}. ${sourceLabelForItem(box)}`];
+	})];
+	// Keep an unchanged native picker intact during scene renders and state polls.
+	if (options.length !== boxPicker.options.length ||
+		options.some(([value, label], index) => boxPicker.options[index].value !== value ||
+			boxPicker.options[index].text !== label)) {
+		boxPicker.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+	}
+	const value = item ? item.id : "";
+	if (boxPicker.value !== value) boxPicker.value = value;
+}
+
 function renderBoxInspector() {
 	const scene = getActiveScene();
 	const preset = scene && (scene.auto ? "auto" : scene.preset);
@@ -1739,6 +1760,7 @@ function renderBoxInspector() {
 		restoreButton.title = previousPreset.layout.map(sourceLabelForItem).join(", ");
 	}
 	const item = getSelectedLayoutItem();
+	renderBoxPicker(item);
 	if (!item) {
 		boxInspector.dataset.empty = "true";
 		boxInspectorTitle.removeAttribute("title");
@@ -3052,6 +3074,10 @@ function bindEvents() {
 			event.preventDefault();
 			activeSceneTitle.blur();
 		}
+	});
+	boxPicker.addEventListener("change", () => {
+		state.selectedBoxId = boxPicker.value || null;
+		renderLayout();
 	});
 	document.getElementById("box-remove").addEventListener("click", removeSelectedBox);
 	document.getElementById("box-backward").addEventListener("click", () => moveSelectedBoxLayer(-1));
