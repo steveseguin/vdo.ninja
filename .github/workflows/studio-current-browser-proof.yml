@@ -1,0 +1,43 @@
+name: Verify current Studio keyboard and Restore behavior
+on:
+  push:
+    branches: [dot/studio-current-browser-proof]
+    paths: ['.github/workflows/studio-current-browser-proof.yml', 'review-evidence/vdo-a11y/studio-current-proof.cjs']
+permissions:
+  contents: read
+jobs:
+  studio-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Fetch the exact source and draft revisions
+        run: git fetch --no-tags origin edc359d71ee51ff902a556c167ae7e07f9ee7cce 6cb3a4fe6b46c10a50e4b1360b03b32089cc4339 7c7722e098ac6fd7086ea7e1ba6e97cc7a80b061 e53097b894ab4f14cef09f8fb30ccd0774eafa66
+      - name: Install the pinned test browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/studio-proof" playwright@1.56.1
+          "$RUNNER_TEMP/studio-proof/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test actual Studio controls against a simulated local director
+        run: |
+          echo "STUDIO_TREE $(git rev-parse HEAD^{tree})"
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/studio-proof/node_modules/playwright" node review-evidence/vdo-a11y/studio-current-proof.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-current-browser-evidence
+          path: evidence/*.png
+          retention-days: 7
+      - name: Record portable proof bytes
+        if: always()
+        run: |
+          shopt -s nullglob
+          for f in evidence/*.png; do
+            echo "STUDIO_IMAGE_BEGIN $(basename "$f")"
+            base64 -w 120 "$f"
+            echo STUDIO_IMAGE_END
+          done
