@@ -48,9 +48,9 @@ function fixture(text,locale) {
   try {
     const context = await browser.newContext({viewport:{width:840,height:400}});
     await context.route('**/*', route=>route.abort());
-    const page = await context.newPage(), cdp = await context.newCDPSession(page);
     for (const [stage,text] of [['before',src],['after',candidate]]) {
       for (const locale of ['en','de']) {
+        const page = await context.newPage(), cdp = await context.newCDPSession(page);
         await page.setContent(fixture(text,locale));
         const s = JSON.parse(fs.readFileSync('translations/'+locale+'.json','utf8')).innerHTML;
         const {root} = await cdp.send('DOM.getDocument');
@@ -83,6 +83,7 @@ function fixture(text,locale) {
           await page.locator('#ax-proof').evaluate((el,text)=>{el.hidden=false;el.textContent=text;},summary);
           await page.locator('#roomSettings').screenshot({path:path.join('evidence',stage+'.png'),animations:'disabled',caret:'hide'});
         }
+        await page.close();
       }
     }
     console.log('Browser '+browser.version());
