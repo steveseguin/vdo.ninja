@@ -2,7 +2,7 @@ const {execFileSync}=require('node:child_process');
 const {mkdirSync}=require('node:fs');
 const assert=require('node:assert/strict');
 const {chromium,firefox}=require(process.env.PLAYWRIGHT_DIR);
-const refs={before:'edc359d71ee51ff902a556c167ae7e07f9ee7cce',after:'fe7670d2ff6537e65c9cf8a98bcb9e4255b10d5e'};
+const refs={before:'edc359d71ee51ff902a556c167ae7e07f9ee7cce',after:'66c4080be90cb94194376863ba7f006b46226143'};
 const git=(ref,p)=>execFileSync('git',['show',ref+':'+p],{encoding:'utf8',maxBuffer:32*1024*1024});
 const url='https://example.test/sidebar';
 const markup=(ref, actual=false)=>{
@@ -13,7 +13,9 @@ const markup=(ref, actual=false)=>{
   assert(start>0&&end>start);
   const ps=lib.indexOf('async function promptAlt('), pe=lib.indexOf('async function promptRecordingOptions(',ps);
   assert(ps>0&&pe>ps);
-  return '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px system-ui;background:#e8ebef;margin:12px;color:#171717}main{max-width:500px;padding:12px;background:#fff;border:1px solid #8b939f;border-radius:8px}h2{margin:0 0 12px;font-size:20px}.hidden{display:none!important}.modalBackdrop{position:fixed;inset:0;background:#0005}.promptModal{position:fixed;inset:44px 20px auto;background:white;padding:18px;border:1px solid #bbb;border-radius:8px;max-width:480px}.promptModal input{display:block;width:95%;margin:8px 0}aside{min-height:45px;padding:10px;margin-top:12px;background:#edf2fa}#outside{margin:12px 0 0}#widgetURL:focus-visible{outline:3px solid #0050aa;outline-offset:2px}</style><main><h2>Room Settings: sidebar widget</h2><div style="margin:5px 0">'+m[0]+'</div><button id="outside" type="button">Next control</button><aside>URL editor requests from last action: <strong id="counter">0</strong><br><small>Local fixture; no widgets or rooms are loaded.</small></aside></main><script>'+lib.slice(start,end)+(actual?lib.slice(ps,pe):'')+'</script>';
+  const ks=lib.indexOf('function enterPressedClick('), ke=lib.indexOf('function enterPressed(',ks);
+  assert(ks>0&&ke>ks);
+  return '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px system-ui;background:#e8ebef;margin:12px;color:#171717}main{max-width:500px;padding:12px;background:#fff;border:1px solid #8b939f;border-radius:8px}h2{margin:0 0 12px;font-size:20px}.hidden{display:none!important}.modalBackdrop{position:fixed;inset:0;background:#0005}.promptModal{position:fixed;inset:44px 20px auto;background:white;padding:18px;border:1px solid #bbb;border-radius:8px;max-width:480px}.promptModal input{display:block;width:95%;margin:8px 0}aside{min-height:45px;padding:10px;margin-top:12px;background:#edf2fa}#outside{margin:12px 0 0}#widgetURL:focus-visible{outline:3px solid #0050aa;outline-offset:2px}</style><main><h2>Room Settings: sidebar widget</h2><div style="margin:5px 0">'+m[0]+'</div><button id="outside" type="button">Next control</button><aside>URL editor requests from last action: <strong id="counter">0</strong><br><small>Local fixture; no widgets or rooms are loaded.</small></aside></main><script>'+lib.slice(start,end)+lib.slice(ks,ke)+(actual?lib.slice(ps,pe):'')+'</script>';
 };
 async function setup(page, ref, actual=false){
   await page.setContent(markup(ref,actual));
@@ -91,10 +93,10 @@ const count=p=>p.evaluate(()=>requestCount);
         await q.mouse.move(dimensions.x+dimensions.width/2,dimensions.y+dimensions.height/2);
         await q.mouse.down();
         assert.equal(await dlg.count(),isAfter?0:1);
-        if(engine==='chromium'&&!isAfter) await q.screenshot({path:'evidence/before.png',animations:'disabled'});
         await q.mouse.move(off.x+off.width/2,off.y+off.height/2);
         await q.mouse.up();
         assert.equal(await dlg.count(),isAfter?0:1);
+        if(engine==='chromium')await q.screenshot({path:'evidence/'+label+'.png',animations:'disabled'});
         if(!isAfter)await dlg.getByRole('button',{name:/Cancel/}).click();
         else{
           await ew.focus();
@@ -103,10 +105,15 @@ const count=p=>p.evaluate(()=>requestCount);
           assert.equal(await dlg.count(),1);
           assert.equal(await dlg.getByRole('textbox').inputValue(),url);
           assert.equal(await dlg.getByRole('textbox').evaluate(e=>document.activeElement===e),true);
-          if(engine==='chromium')await q.screenshot({path:'evidence/after.png',animations:'disabled'});
+          if(engine==='chromium')await q.screenshot({path:'evidence/keyboard.png',animations:'disabled'});
           await dlg.getByRole('textbox').fill('https://example.test/replaced');
-          await dlg.getByRole('button',{name:/OK/}).click();
+          await q.keyboard.press('Enter');
           assert.equal(await dlg.count(),0);
+          assert.equal(await ew.inputValue(),'https://example.test/replaced');
+          await ew.focus();
+          await q.keyboard.press('Space');
+          assert.equal(await dlg.count(),1);
+          await dlg.getByRole('button',{name:/Cancel/}).click();
           assert.equal(await ew.inputValue(),'https://example.test/replaced');
         }
         console.log('WIDGET_PASS',engine,b.version(),label);
