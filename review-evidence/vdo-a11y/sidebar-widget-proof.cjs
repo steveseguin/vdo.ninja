@@ -81,31 +81,36 @@ const count=p=>p.evaluate(()=>requestCount);
         await p.locator('#widgetURCheck').check();
         assert.equal(await count(p),1);
         assert.equal(await w.inputValue(),'https://example.test/re-enabled');
-        await setup(p,ref,true);
-        const ew=p.locator('#widgetURL'), dlg=p.locator('.promptModal'), abort=p.locator('#outside');
+        await p.close();
+        const q=await b.newPage({viewport:{width:552,height:260}});
+        q.on('pageerror',e=>console.error('Page error: '+e.message));
+        await setup(q,ref,true);
+        const ew=q.locator('#widgetURL'), dlg=q.locator('.promptModal'), abort=q.locator('#outside');
+        await ew.locator('..').evaluate(e=>document.querySelector('aside').textContent='Local browser fixture · no widgets or rooms are loaded.');
         const dimensions=await ew.boundingBox(), off=await abort.boundingBox();
-        await p.mouse.move(dimensions.x+dimensions.width/2,dimensions.y+dimensions.height/2);
-        await p.mouse.down();
+        await q.mouse.move(dimensions.x+dimensions.width/2,dimensions.y+dimensions.height/2);
+        await q.mouse.down();
         assert.equal(await dlg.count(),isAfter?0:1);
-        if(engine==='chromium'&&!isAfter) await p.screenshot({path:'evidence/before.png',animations:'disabled'});
-        await p.mouse.move(off.x+off.width/2,off.y+off.height/2);
-        await p.mouse.up();
+        if(engine==='chromium'&&!isAfter) await q.screenshot({path:'evidence/before.png',animations:'disabled'});
+        await q.mouse.move(off.x+off.width/2,off.y+off.height/2);
+        await q.mouse.up();
         assert.equal(await dlg.count(),isAfter?0:1);
         if(!isAfter)await dlg.getByRole('button',{name:/Cancel/}).click();
         else{
           await ew.focus();
-          await p.keyboard.press('Enter');
+          await q.keyboard.press('Enter');
+          await dlg.waitFor({state:'visible',timeout:2500});
           assert.equal(await dlg.count(),1);
           assert.equal(await dlg.getByRole('textbox').inputValue(),url);
           assert.equal(await dlg.getByRole('textbox').evaluate(e=>document.activeElement===e),true);
-          if(engine==='chromium')await p.screenshot({path:'evidence/after.png',animations:'disabled'});
+          if(engine==='chromium')await q.screenshot({path:'evidence/after.png',animations:'disabled'});
           await dlg.getByRole('textbox').fill('https://example.test/replaced');
           await dlg.getByRole('button',{name:/OK/}).click();
           assert.equal(await dlg.count(),0);
           assert.equal(await ew.inputValue(),'https://example.test/replaced');
         }
         console.log('WIDGET_PASS',engine,b.version(),label);
-        await p.close();
+        await q.close();
       }
     }finally{await b.close();}
   }
