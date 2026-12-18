@@ -31,7 +31,7 @@ function fixture(dir) {
   return '<!doctype html><html lang="en"><meta charset=utf-8><title>VDO Room Settings speech fixture</title><style>'+
     safe(css)+'\n#roomsettingsbutton {display:inline-block;position:static;padding:6px} #proof-positive{margin:10px}</style>'+
     '<p id="fixture-heading">Isolated director settings test</p>'+launcher+
-    '<button id="proof-positive" tabindex="3">Speech check alpha</button>'+panel+
+    '<button id="proof-start" tabindex="3">Speech check start</button><button id="proof-positive" tabindex="4">Speech check alpha</button>'+panel+
     '<script>const getById=id=>document.getElementById(id); const session={totalRoomBitrate:500,limitTotalBitrate:false}; let zindex=0; const watchSettingsPanels=()=>{};\n'+
     safe(handlers)+'</script></html>';
 }
@@ -55,7 +55,7 @@ async function capture(action, tests, stage) {
     }
     await sleep(180);
   } while(Date.now()<deadline);
-  throw Error(stage+' missing speech '+String(tests)+'; captured '+phrases.length+' phrases');
+  throw Error(stage+' missing speech '+String(tests)+'; '+phrases.filter(Boolean).length+' nonempty phrases in '+phrases.length+' entries');
 }
 async function foreground(page) {
   await page.bringToFront();
@@ -108,8 +108,17 @@ async function openPanel(page) {
       const page=await ctx.newPage();
       await page.goto(base+route);
       await foreground(page);
-      await page.locator('#'+ids.launcher).focus();
-      await capture(()=>press(keys.Tab),[/\bspeech check alpha\b/i,/\bbutton\b/i],stage+' positive control');
+      await page.locator('#proof-positive').focus();
+      await focused(page,'proof-positive');
+      await capture(()=>nvda.perform(cmd.reportCurrentFocus,{capture:true}),[/\bspeech check alpha\b/i,/\bbutton\b/i],stage+' positive control');
+      await page.locator('#proof-start').focus();
+      await focused(page,'proof-start');
+      try {
+        await capture(()=>press(keys.Tab),[/\bspeech check alpha\b/i,/\bbutton\b/i],stage+' positive Tab');
+      } catch (error) {
+        const active=await page.evaluate(()=>document.activeElement?.id);
+        throw Error(error.message+'; fixture focus '+(active||'(no id)'));
+      }
       await focused(page,'proof-positive');
       await openPanel(page);
       if(!closeKey) {
