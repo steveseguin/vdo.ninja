@@ -55,8 +55,13 @@ async function install(page, ref) {
       }
       rx.ontrack=e=>{
         const el=document.createElement('audio');
-        el.muted=true;el.autoplay=true;
-        el.srcObject=e.streams[0];document.body.append(el);el.play().catch(()=>{});
+        el.autoplay=true;
+        el.srcObject=e.streams[0];document.body.append(el);
+        const sinkGain=audio.createGain(); sinkGain.gain.value=0;
+        window.remoteSource=audio.createMediaStreamSource(e.streams[0]);
+        window.remoteMeter=audio.createAnalyser(); remoteMeter.fftSize=2048;
+        remoteSource.connect(remoteMeter).connect(sinkGain).connect(audio.destination);
+        el.play().catch(e=>console.error('receiver audio element',e));
       };
       tx.addTrack(track,dest.stream);
       await tx.setLocalDescription(await tx.createOffer()); await iceDone(tx);
@@ -109,7 +114,12 @@ async function sample(page) {
   assert(before?.every(Number.isFinite)&&after?.every(Number.isFinite),JSON.stringify({before,after}));
   const [joules,seconds]=after.map((x,i)=>x-before[i]);
   assert(seconds>=0.2, JSON.stringify({joules,seconds}));
-  return {energy:joules,duration:seconds,mean:joules/seconds};
+  const meter=await page.evaluate(()=>{
+    const values=new Float32Array(remoteMeter.fftSize);
+    remoteMeter.getFloatTimeDomainData(values);
+    return {rms:Math.sqrt(values.reduce((acc,x)=>acc+x*x,0)/values.length),context:audio.state,time:audio.currentTime};
+  });
+  return {energy:joules,duration:seconds,mean:joules/seconds,...meter};
 }
 (async()=>{
   const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
@@ -142,7 +152,7 @@ async function sample(page) {
         const outsideResult=await sample(page);
         await page.evaluate(()=>toggleMute());
         const remute=await sample(page);
-        assert(silent.mean<0.0001&&remute.mean<0.0001&&audible.mean>0.001&&outsideResult.mean>0.001,
+        assert(silent.rms<0.005&&remute.rms<0.005&&audible.rms>0.03&&outsideResult.rms>0.03,
                JSON.stringify({silent,audible,outsideResult,remute}));
         console.log('PASS receive',JSON.stringify({label,type,...ev,silent,audible,outsideResult,remute}));
         await page.context().close();
