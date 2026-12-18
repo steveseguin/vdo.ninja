@@ -2,7 +2,7 @@ name: Room Settings NVDA speech pilot
 on:
   push:
     branches: [dot/vdo-room-settings-nvda-proof]
-    paths: ['.github/workflows/room-settings-nvda-proof.yml']
+    paths: ['.github/workflows/room-settings-nvda-proof.yml', 'review-evidence/vdo-a11y/room-settings-nvda-proof.cjs']
 permissions:
   contents: read
 jobs:
