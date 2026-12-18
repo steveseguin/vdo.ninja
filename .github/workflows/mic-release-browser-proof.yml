@@ -1,0 +1,26 @@
+name: Verify microphone release in isolated Chromium
+on:
+  push:
+    branches: [dot/mic-release-browser-proof]
+    paths: ['.github/workflows/mic-release-browser-proof.yml', 'review-evidence/vdo-a11y/mic-release-proof.cjs']
+permissions:
+  contents: read
+jobs:
+  microphone-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Fetch the exact source and draft revisions
+        run: git fetch --no-tags origin edc359d71ee51ff902a556c167ae7e07f9ee7cce 50f1e26f91e4e0c63aef8e01eda7b757b9509295
+      - name: Install the pinned test browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mic-proof" playwright@1.56.1
+          "$RUNNER_TEMP/mic-proof/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test exact microphone handlers without joining a VDO.Ninja room
+        run: PLAYWRIGHT_DIR="$RUNNER_TEMP/mic-proof/node_modules/playwright" node review-evidence/vdo-a11y/mic-release-proof.cjs
