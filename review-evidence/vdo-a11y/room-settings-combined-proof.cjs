@@ -44,7 +44,7 @@ function pageHTML(candidate,locale,wide){
  const style=css+'\n'+(candidate?addon:'')+
   '\nbody{background:#e8edf4} #roomsettingsbutton {display:inline-block;position:static;padding:6px} #roomSettings {box-sizing:border-box;width:min(680px, calc(100vw - 12px));max-width:none;left:6px;right:auto;top:48px;transform:none} #roomSettings .promptModalInner{box-sizing:border-box;max-width:100%} #roomSettings input[id$="Manual"]{font-size:'+(wide?'200%':'100%')+'}';
  const setup='const getById=id=>document.getElementById(id); const calls=[]; const session={totalRoomBitrate:4000,limitTotalBitrate:10000,sendMessage:m=>calls.push(m),limitTotalBitrateGuests:()=>calls.push("apply limit")}; let zindex=0,fitCalls=0; function pokeIframeAPI(k,v){calls.push([k,v]);} const watchSettingsPanels=()=>{}; function fitRoomSettings(){fitCalls++;}\n';
- return '<!doctype html><html lang="'+locale+'"><meta charset="utf-8"><style>'+safe(style)+'</style><div id="main"></div>'+launcher+panel+'</div></div><script>'+safe(setup+helpers)+'</script></html>';
+ return '<!doctype html><html lang="'+locale+'"><meta charset="utf-8"><style>'+safe(style)+'</style><div id="main"></div>'+launcher+panel+'<button type="button" id="fixture-next" style="position:absolute;left:8px;top:380px">Next fixture control</button></div></div><script>'+safe(setup+helpers)+'</script></html>';
 }
 const focused=(p,id)=>p.waitForFunction(x=>document.activeElement?.id===x,id,{timeout:3500});
 async function open(p){
@@ -99,7 +99,7 @@ async function probe(browser,browserName,variant,locale,screenWidth){
    }
   }
   await p.locator('#trbSettingInputManual').fill('3900');await p.keyboard.press('Tab');
-  await p.locator('#ltbSettingInputManual').fill('9900');await p.keyboard.press('Tab');
+  await p.locator('#ltbSettingInputManual').fill('9900');await p.keyboard.press('Tab');await focused(p,'fixture-next');
   const backend=await p.evaluate(ids=>({v:ids.map(x=>document.getElementById(x).value),calls}),rowIds);
   assert.deepEqual(backend,{v:['3900','3900','9900','9900'],calls:[{directorSettings:{totalRoomBitrate:3900}},['total-room-bitrate',3900],['limit-total-bitrate',9900],'apply limit']});
   console.log('ROOM_PASS '+JSON.stringify({browser:browserName,variant,locale,screenWidth,dims}));
