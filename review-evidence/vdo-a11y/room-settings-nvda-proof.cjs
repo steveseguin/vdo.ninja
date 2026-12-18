@@ -55,7 +55,9 @@ async function capture(action, tests, stage) {
     }
     await sleep(180);
   } while(Date.now()<deadline);
-  throw Error(stage+' missing speech '+String(tests)+'; '+phrases.filter(Boolean).length+' nonempty phrases in '+phrases.length+' entries');
+  const diagnostic = phrases.filter(Boolean).map(value=>String(value).replace(/https?:\/\/[^ ]+/g,'[URL]').replace(/[A-Za-z]:\\[^ ]+/g,'[path]').slice(0,180));
+  console.log('NVDA_DIAGNOSTIC '+JSON.stringify({stage,phrases:diagnostic}));
+  throw Error(stage+' missing speech '+String(tests)+'; '+diagnostic.length+' nonempty phrases in '+phrases.length+' entries');
 }
 async function foreground(page) {
   await page.bringToFront();
@@ -108,8 +110,11 @@ async function openPanel(page) {
       const page=await ctx.newPage();
       await page.goto(base+route);
       await foreground(page);
-      await page.locator('#proof-positive').focus();
+      await page.locator('#proof-positive').click();
       await focused(page,'proof-positive');
+      const systemFocus = await page.evaluate(()=>document.hasFocus());
+      console.log('NVDA_FIXTURE_FOCUS '+JSON.stringify({stage,systemFocus,id:'proof-positive'}));
+      await sleep(300);
       await capture(()=>nvda.perform(cmd.reportCurrentFocus,{capture:true}),[/\bspeech check alpha\b/i,/\bbutton\b/i],stage+' positive control');
       await page.locator('#proof-start').focus();
       await focused(page,'proof-start');
