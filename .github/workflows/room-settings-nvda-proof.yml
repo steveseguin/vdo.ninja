@@ -1,0 +1,50 @@
+name: Room Settings NVDA speech pilot
+on:
+  push:
+    branches: [dot/vdo-room-settings-nvda-proof]
+    paths: ['.github/workflows/room-settings-nvda-proof.yml']
+permissions:
+  contents: read
+jobs:
+  offline-speech:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cc45521afd4f63d7239b2f61b46c5b257356e4e0
+          path: patched
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /lib.js
+            /main.css
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: guidepup/guidepup
+          ref: 93a141884e1c7da5eebfc6301114632cde25937b
+          path: vendor/guidepup
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Build the pinned screen-reader driver and install its Firefox
+        working-directory: vendor/guidepup
+        run: |
+          npm install --global npm@12
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm ci --include=optional --no-audit --no-fund --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm ci --prefix examples/playwright-nvda --include=optional --no-audit --no-fund --no-progress
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --min-release-age=0 --include=optional --allow-scripts=ffmpeg-static -y @guidepup/setup@0.30.0 install
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & .\examples\playwright-nvda\node_modules\.bin\playwright.cmd install firefox
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Observe NVDA output and keyboard focus on synthetic settings only
+        run: node review-evidence/vdo-a11y/room-settings-nvda-proof.cjs
