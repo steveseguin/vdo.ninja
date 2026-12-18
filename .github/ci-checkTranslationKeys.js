@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { visitTranslatedAttributes } = require("./translation-attribute-keys");
 
 const rootDir = path.join(__dirname, "..");
 const translationsDir = path.join(rootDir, "translations");
@@ -141,7 +142,8 @@ function hasKeyCharacters(key) {
 
 function addExpectedKeysFromSource(filePath) {
   const source = fs.readFileSync(filePath, "utf8");
-  const htmlSource = extractHtmlLikeTags(source).join("\n");
+  const tags = extractHtmlLikeTags(source);
+  const htmlSource = tags.join("\n");
 
   extractAttributeValues(htmlSource, "data-translate").forEach((value) => {
     const key = decodeHtmlEntities(unescapeSourceString(value)).trim();
@@ -150,19 +152,11 @@ function addExpectedKeysFromSource(filePath) {
     }
   });
 
-  extractAttributeValues(htmlSource, "title").forEach((value) => {
-    const key = keyFromVisibleText(value);
-    if (key && !value.includes("${") && hasKeyCharacters(key)) {
-      expected.titles.add(key);
-    }
-  });
-
-  extractAttributeValues(htmlSource, "placeholder").forEach((value) => {
-    const key = keyFromVisibleText(value);
-    if (key && !value.includes("${") && hasKeyCharacters(key)) {
-      expected.placeholders.add(key);
-    }
-  });
+  visitTranslatedAttributes(
+    tags, extractAttributeValues, (value) => decodeHtmlEntities(unescapeSourceString(value)),
+    keyFromVisibleText, hasKeyCharacters,
+    (section, key, value) => expected[section].add(key)
+  );
 }
 
 function readJson(filePath) {
@@ -290,7 +284,7 @@ function buildReport(currentMissing, newMissing, hasBaseline) {
   let report = "# Translation Key Check\n\n";
   report += "Expected keys were extracted from ";
   report += sourceFiles.map((file) => `\`${file}\``).join(", ");
-  report += " using the same key rules as `translations/translate.js`.\n\n";
+  report += " using the runtime title and placeholder key rules.\n\n";
   report += `- innerHTML keys: ${counts.innerHTML}\n`;
   report += `- title keys: ${counts.titles}\n`;
   report += `- placeholder keys: ${counts.placeholders}\n\n`;

@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { visitTranslatedAttributes } = require("./translation-attribute-keys");
 const { createOpenCodeClient } = require('./opencode-client.cjs');
 
 const rootDir = path.join(__dirname, "..");
@@ -239,23 +240,15 @@ function addExpectedInnerHtml(source) {
 
 function addExpectedKeysFromSource(filePath) {
   const source = fs.readFileSync(filePath, "utf8");
-  const htmlSource = extractHtmlLikeTags(source).join("\n");
+  const tags = extractHtmlLikeTags(source);
 
   addExpectedInnerHtml(source);
 
-  extractAttributeValues(htmlSource, "title").forEach((value) => {
-    const key = keyFromVisibleText(value);
-    if (key && !value.includes("${") && hasKeyCharacters(key)) {
-      expected.titles[key] = decodeHtmlEntities(unescapeSourceString(value));
-    }
-  });
-
-  extractAttributeValues(htmlSource, "placeholder").forEach((value) => {
-    const key = keyFromVisibleText(value);
-    if (key && !value.includes("${") && hasKeyCharacters(key)) {
-      expected.placeholders[key] = decodeHtmlEntities(unescapeSourceString(value));
-    }
-  });
+  visitTranslatedAttributes(
+    tags, extractAttributeValues, (value) => decodeHtmlEntities(unescapeSourceString(value)),
+    keyFromVisibleText, hasKeyCharacters,
+    (section, key, value) => { expected[section][key] = value; }
+  );
 }
 
 function readJson(filePath) {
