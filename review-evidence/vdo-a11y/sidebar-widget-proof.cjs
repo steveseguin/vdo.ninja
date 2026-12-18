@@ -5,17 +5,19 @@ const {chromium,firefox}=require(process.env.PLAYWRIGHT_DIR);
 const refs={before:'edc359d71ee51ff902a556c167ae7e07f9ee7cce',after:'fe7670d2ff6537e65c9cf8a98bcb9e4255b10d5e'};
 const git=(ref,p)=>execFileSync('git',['show',ref+':'+p],{encoding:'utf8',maxBuffer:32*1024*1024});
 const url='https://example.test/sidebar';
-const markup=ref=>{
+const markup=(ref, actual=false)=>{
   const m=git(ref,'index.html').match(/<input id="widgetURCheck"[^>]*>[\s\S]*?<input id="widgetURL"[^>]*>/);
   assert(m);
   const lib=git(ref,'lib.js');
   const start=lib.indexOf('async function toggleWidgetURL('), end=lib.indexOf('async function createRoomCallback(',start);
   assert(start>0&&end>start);
-  return '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px system-ui;background:#e8ebef;margin:12px;color:#171717}main{max-width:500px;padding:12px;background:#fff;border:1px solid #8b939f;border-radius:8px}h2{margin:0 0 12px;font-size:20px}.hidden{display:none!important}aside{min-height:45px;padding:10px;margin-top:12px;background:#edf2fa}#outside{margin:12px 0 0}#widgetURL:focus-visible{outline:3px solid #0050aa;outline-offset:2px}</style><main><h2>Room Settings: sidebar widget</h2><div style="margin:5px 0">'+m[0]+'</div><button id="outside" type="button">Next control</button><aside>URL editor requests from last action: <strong id="counter">0</strong><br><small>Local fixture; no widgets or rooms are loaded.</small></aside></main><script>'+lib.slice(start,end)+'</script>';
+  const ps=lib.indexOf('async function promptAlt('), pe=lib.indexOf('async function promptRecordingOptions(',ps);
+  assert(ps>0&&pe>ps);
+  return '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px system-ui;background:#e8ebef;margin:12px;color:#171717}main{max-width:500px;padding:12px;background:#fff;border:1px solid #8b939f;border-radius:8px}h2{margin:0 0 12px;font-size:20px}.hidden{display:none!important}.modalBackdrop{position:fixed;inset:0;background:#0005}.promptModal{position:fixed;inset:44px 20px auto;background:white;padding:18px;border:1px solid #bbb;border-radius:8px;max-width:480px}.promptModal input{display:block;width:95%;margin:8px 0}aside{min-height:45px;padding:10px;margin-top:12px;background:#edf2fa}#outside{margin:12px 0 0}#widgetURL:focus-visible{outline:3px solid #0050aa;outline-offset:2px}</style><main><h2>Room Settings: sidebar widget</h2><div style="margin:5px 0">'+m[0]+'</div><button id="outside" type="button">Next control</button><aside>URL editor requests from last action: <strong id="counter">0</strong><br><small>Local fixture; no widgets or rooms are loaded.</small></aside></main><script>'+lib.slice(start,end)+(actual?lib.slice(ps,pe):'')+'</script>';
 };
-async function setup(page, ref){
-  await page.setContent(markup(ref));
-  await page.evaluate(initial=>{
+async function setup(page, ref, actual=false){
+  await page.setContent(markup(ref,actual));
+  await page.evaluate(({initial,actual})=>{
     window.getById=id=>document.getElementById(id);
     window.session={widget:initial,director:false,pcs:{},sendMessage(){}};
     window.last=null;
@@ -24,12 +26,14 @@ async function setup(page, ref){
     getById('widgetURCheck').checked=true;
     getById('widgetURL').value=initial;
     getById('widgetURL').classList.remove('hidden');
-    window.getTranslation=x=>x;
+    window.getTranslation=()=> 'Enter a URL for a page to embed as a sidebar';
+    window.Prompts={};
+    window.miniTranslate=window.enhanceDialogAccessibility=()=>{};
     window.pokeIframeAPI=(event,value)=>{last=[event,value];};
-    window.promptAlt=async()=>{getById('counter').textContent=++requestCount;return replies.length?replies.shift():null;};
+    if(!actual)window.promptAlt=async()=>{getById('counter').textContent=++requestCount;return replies.length?replies.shift():null;};
     window.updateMixer=()=>{};
     window.reset=()=>{requestCount=0;getById('counter').textContent='0';};
-  },url);
+  },{initial:url,actual});
 }
 const count=p=>p.evaluate(()=>requestCount);
 (async()=>{
@@ -46,7 +50,6 @@ const count=p=>p.evaluate(()=>requestCount);
         assert.equal(await textField.count(),isAfter?0:1);
         await w.click();
         assert.equal(await count(p),isAfter?1:2);
-        if(engine==='chromium')await p.locator('main').screenshot({path:'evidence/'+label+'.png',animations:'disabled'});
         await p.evaluate(()=>reset());
         if(!isAfter) await w.fill(url);
         else assert.equal(await w.getAttribute('title'),'Edit sidebar widget URL');
@@ -78,6 +81,29 @@ const count=p=>p.evaluate(()=>requestCount);
         await p.locator('#widgetURCheck').check();
         assert.equal(await count(p),1);
         assert.equal(await w.inputValue(),'https://example.test/re-enabled');
+        await setup(p,ref,true);
+        const ew=p.locator('#widgetURL'), dlg=p.locator('.promptModal'), abort=p.locator('#outside');
+        const dimensions=await ew.boundingBox(), off=await abort.boundingBox();
+        await p.mouse.move(dimensions.x+dimensions.width/2,dimensions.y+dimensions.height/2);
+        await p.mouse.down();
+        assert.equal(await dlg.count(),isAfter?0:1);
+        if(engine==='chromium'&&!isAfter) await p.screenshot({path:'evidence/before.png',animations:'disabled'});
+        await p.mouse.move(off.x+off.width/2,off.y+off.height/2);
+        await p.mouse.up();
+        assert.equal(await dlg.count(),isAfter?0:1);
+        if(!isAfter)await dlg.getByRole('button',{name:/Cancel/}).click();
+        else{
+          await ew.focus();
+          await p.keyboard.press('Enter');
+          assert.equal(await dlg.count(),1);
+          assert.equal(await dlg.getByRole('textbox').inputValue(),url);
+          assert.equal(await dlg.getByRole('textbox').evaluate(e=>document.activeElement===e),true);
+          if(engine==='chromium')await p.screenshot({path:'evidence/after.png',animations:'disabled'});
+          await dlg.getByRole('textbox').fill('https://example.test/replaced');
+          await dlg.getByRole('button',{name:/OK/}).click();
+          assert.equal(await dlg.count(),0);
+          assert.equal(await ew.inputValue(),'https://example.test/replaced');
+        }
         console.log('WIDGET_PASS',engine,b.version(),label);
         await p.close();
       }
