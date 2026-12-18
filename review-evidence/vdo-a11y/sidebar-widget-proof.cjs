@@ -2,7 +2,7 @@ const {execFileSync}=require('node:child_process');
 const {mkdirSync}=require('node:fs');
 const assert=require('node:assert/strict');
 const {chromium,firefox}=require(process.env.PLAYWRIGHT_DIR);
-const refs={before:'edc359d71ee51ff902a556c167ae7e07f9ee7cce',after:'66c4080be90cb94194376863ba7f006b46226143'};
+const refs={before:'edc359d71ee51ff902a556c167ae7e07f9ee7cce',after:'a2a4199313a08d07729ea34bb251a52dfbf6a823'};
 const git=(ref,p)=>execFileSync('git',['show',ref+':'+p],{encoding:'utf8',maxBuffer:32*1024*1024});
 const url='https://example.test/sidebar';
 const markup=(ref, actual=false)=>{
@@ -15,7 +15,8 @@ const markup=(ref, actual=false)=>{
   assert(ps>0&&pe>ps);
   const ks=lib.indexOf('function enterPressedClick('), ke=lib.indexOf('function enterPressed(',ks);
   assert(ks>0&&ke>ks);
-  return '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px system-ui;background:#e8ebef;margin:12px;color:#171717}main{max-width:500px;padding:12px;background:#fff;border:1px solid #8b939f;border-radius:8px}h2{margin:0 0 12px;font-size:20px}.hidden{display:none!important}.modalBackdrop{position:fixed;inset:0;background:#0005}.promptModal{position:fixed;inset:44px 20px auto;background:white;padding:18px;border:1px solid #bbb;border-radius:8px;max-width:480px}.promptModal input{display:block;width:95%;margin:8px 0}aside{min-height:45px;padding:10px;margin-top:12px;background:#edf2fa}#outside{margin:12px 0 0}#widgetURL:focus-visible{outline:3px solid #0050aa;outline-offset:2px}</style><main><h2>Room Settings: sidebar widget</h2><div style="margin:5px 0">'+m[0]+'</div><button id="outside" type="button">Next control</button><aside>URL editor requests from last action: <strong id="counter">0</strong><br><small>Local fixture; no widgets or rooms are loaded.</small></aside></main><script>'+lib.slice(start,end)+lib.slice(ks,ke)+(actual?lib.slice(ps,pe):'')+'</script>';
+  const description=git(ref,'index.html').match(/<span id="sidebarWidgetUrlDescription"[^>]*>[^<]*<\/span>/)?.[0]||'';
+  return '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px system-ui;background:#e8ebef;margin:12px;color:#171717}main{max-width:500px;padding:12px;background:#fff;border:1px solid #8b939f;border-radius:8px}h2{margin:0 0 12px;font-size:20px}.hidden{display:none!important}.modalBackdrop{position:fixed;inset:0;background:#0005}.promptModal{position:fixed;inset:44px 20px auto;background:white;padding:18px;border:1px solid #bbb;border-radius:8px;max-width:480px}.promptModal input{display:block;width:95%;margin:8px 0}aside{min-height:45px;padding:10px;margin-top:12px;background:#edf2fa}#outside{margin:12px 0 0}#widgetURL:focus-visible{outline:3px solid #0050aa;outline-offset:2px}</style><main><h2>Room Settings: sidebar widget</h2><div style="margin:5px 0">'+m[0]+description+'</div><button id="outside" type="button">Next control</button><aside>URL editor requests from last action: <strong id="counter">0</strong><br><small>Local fixture; no widgets or rooms are loaded.</small></aside></main><script>'+lib.slice(start,end)+lib.slice(ks,ke)+(actual?lib.slice(ps,pe):'')+'</script>';
 };
 async function setup(page, ref, actual=false){
   await page.setContent(markup(ref,actual));
@@ -54,7 +55,21 @@ const count=p=>p.evaluate(()=>requestCount);
         assert.equal(await count(p),isAfter?1:2);
         await p.evaluate(()=>reset());
         if(!isAfter) await w.fill(url);
-        else assert.equal(await w.getAttribute('title'),'Edit sidebar widget URL');
+        else{
+          const id=await w.getAttribute('aria-describedby');
+          assert.equal(await p.locator('#'+id).textContent(),'Edit URL manually');
+          assert.equal(await p.locator('#'+id).getAttribute('data-translate'),'edit-url');
+          assert.equal(await w.getAttribute('aria-haspopup'),'dialog');
+          if(engine==='chromium'){
+            const c=await p.context().newCDPSession(p);
+            const root=(await c.send('DOM.getDocument')).root.nodeId;
+            const nodeId=(await c.send('DOM.querySelector',{nodeId:root,selector:'#widgetURL'})).nodeId;
+            const {nodes}=await c.send('Accessibility.getPartialAXTree',{nodeId});
+            const ax=nodes.find(n=>n.role?.value==='button'&&n.name?.value===url);
+            assert.equal(ax?.description?.value,'Edit URL manually');
+            await c.detach();
+          }
+        }
         await p.locator('#widgetURCheck').focus();
         await p.keyboard.press('Tab');
         assert.equal(await p.evaluate(()=>document.activeElement.id),'widgetURL');

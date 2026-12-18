@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - name: Fetch pinned product sources
-        run: git fetch --no-tags origin edc359d71ee51ff902a556c167ae7e07f9ee7cce 66c4080be90cb94194376863ba7f006b46226143
+        run: git fetch --no-tags origin edc359d71ee51ff902a556c167ae7e07f9ee7cce a2a4199313a08d07729ea34bb251a52dfbf6a823
       - name: Install pinned browsers
         run: |
           npm install --prefix "$RUNNER_TEMP/widget-proof" playwright@1.56.1
@@ -26,12 +26,3 @@ jobs:
         run: |
           echo "WIDGET_TREE $(git rev-parse HEAD^{tree})"
           PLAYWRIGHT_DIR="$RUNNER_TEMP/widget-proof/node_modules/playwright" node review-evidence/vdo-a11y/sidebar-widget-proof.cjs
-      - name: Record portable proof bytes
-        if: always()
-        run: |
-          shopt -s nullglob
-          for f in evidence/*.png; do
-            echo "WIDGET_IMAGE_BEGIN $(basename "$f")"
-            base64 -w 120 "$f"
-            echo WIDGET_IMAGE_END
-          done
