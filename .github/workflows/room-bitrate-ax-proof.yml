@@ -1,0 +1,37 @@
+name: Capture Room Settings accessibility evidence
+on:
+  push:
+    branches: [dot/vdo-bitrate-label-evidence-run]
+    paths: ['.github/workflows/room-bitrate-ax-proof.yml']
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Install the pinned test browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ax-proof" playwright@1.56.1
+          "$RUNNER_TEMP/ax-proof/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture measured names and compare browser screenshots
+        run: |
+          PLAYWRIGHT_DIR="$RUNNER_TEMP/ax-proof/node_modules/playwright" node review-evidence/vdo-a11y/room-bitrate-label-check.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: room-bitrate-labels
+          path: evidence/*.png
+          retention-days: 7
+      - name: Record portable proof bytes
+        run: |
+          for f in evidence/*.png; do
+            echo "AX_IMAGE_BEGIN $(basename "$f")"
+            base64 -w 120 "$f"
+            echo AX_IMAGE_END
+          done
