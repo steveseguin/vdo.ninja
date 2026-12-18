@@ -862,4 +862,3 @@
 * [Useful Links](important-links.md)
 * [FAQ](faq.md)
 * [Sponsor ❤](getting-started/sponsor.md)
-* [Edit this documentation](https://app.gitbook.com/invite/-MZHZncFvSR7JqXHwUKe/-MZHZo3beLi-WKccV59-)
