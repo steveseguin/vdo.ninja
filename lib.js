@@ -31781,7 +31781,7 @@ async function toggleWidgetURL(ele) {
 async function createRoomCallback(passAdd, passAdd2) {
 	if (session.meshcast) {
 		if (!session.cleanOutput && !session.cleanDirector) {
-			document.getElementById("meshcastMenu").classList.remove("hidden");
+			showMeshcastMenu();
 		}
 	}
 
@@ -33809,6 +33809,11 @@ function updateWhepDirectorControls(UUID) {
 	if (indicator) {
 		var status = peer.meshcastStatus || {};
 		indicator.title = status.busy || status.error || (status.on ? getTranslation("meshcast-publishing") : whep ? getTranslation("whep-receiving") : "");
+		if (status.on && status.sponsored && peer.meshcastSponsor) {
+			var preview = peer.meshcastSponsor.preview;
+			var node = preview.servers.find(function (item) { return item.id === preview.server_id; });
+			indicator.title = "Using your Meshcast account" + (node ? " · " + node.name : "");
+		}
 		indicator.setAttribute("aria-label", indicator.title);
 		indicator.classList.toggle("hidden", !indicator.title);
 	}
@@ -33821,7 +33826,7 @@ function updateWhepDirectorControls(UUID) {
 		warning.title = getTranslation(signaling ? "whep-only-controls" : "whep-controls-unavailable");
 		warning.setAttribute("aria-label", warning.title);
 	}
-	var remoteActions = ["volume", "direct-chat", "forward", "solo-chat", "mute-video-guest", "toggle-remote-speaker", "hide-guest", "toggle-remote-display", "refresh-mic", "change-params", "change-url", "advanced-audio-settings", "advanced-camera-settings", "custom-mix", "messaging-box-send", "create-timer", "recorder-remote", "recorder-google-drive-remote", "restart-whip", "meshcast-toggle", "open-file-share", "hand-raised"];
+	var remoteActions = ["volume", "direct-chat", "forward", "solo-chat", "mute-video-guest", "toggle-remote-speaker", "hide-guest", "toggle-remote-display", "refresh-mic", "change-params", "change-url", "advanced-audio-settings", "advanced-camera-settings", "custom-mix", "messaging-box-send", "create-timer", "recorder-remote", "recorder-google-drive-remote", "restart-whip", "meshcast-toggle", "meshcast-account", "open-file-share", "hand-raised"];
 	controls.querySelectorAll("button[data-action-type], input[data-action-type]").forEach(function (button) {
 		var action = button.dataset.actionType;
 		var unavailable = fallback && (remoteActions.indexOf(action) !== -1 || (!signaling && (action === "mute-guest" || action === "hangup")));
@@ -36752,9 +36757,272 @@ function meshReconnectWhep(uuid) {
 	return false;
 }
 
+// Keep the account out of session snapshots, links and guest messages.
+var meshcastAccounts = { guests: null, camera: null };
+var meshcastTarget = "camera";
+
+function fitMeshcastMenu() {
+	var menu = document.getElementById("meshcastMenu");
+	if (!menu || menu.classList.contains("hidden")) return;
+	var toolbar = getById("subControlButtons").getBoundingClientRect();
+	var narrow = toolbar.width && toolbar.left < 396;
+	if (narrow && !menu.classList.contains("in-room")) {
+		getById("widgetURCheck").parentNode.after(menu);
+		menu.classList.add("in-room");
+	} else if (!narrow && menu.classList.contains("in-room")) {
+		getById("meshcastAnchor").after(menu);
+		menu.classList.remove("in-room");
+	}
+}
+
+function meshcastButton(parent, label, action, icon) {
+	var button = document.createElement("button");
+	button.type = "button";
+	button.title = label;
+	if (icon) {
+		var i = document.createElement("i");
+		i.className = "las la-" + icon;
+		button.appendChild(i);
+		button.setAttribute("aria-label", label);
+	} else button.textContent = label;
+	button.onclick = action;
+	parent.appendChild(button);
+	return button;
+}
+
+function showMeshcastMenu() {
+	var menu = getById("meshcastMenu");
+	menu.classList.remove("hidden");
+	if (menu.dataset.ready) return fitMeshcastMenu();
+	menu.dataset.ready = "1";
+	window.addEventListener("resize", fitMeshcastMenu);
+	if (window.ResizeObserver) new ResizeObserver(fitMeshcastMenu).observe(getById("subControlButtons"));
+	drawMeshcastMenu();
+}
+
+function directorMeshcastServer(preview) {
+	var select = document.createElement("select");
+	Meshcast.servers(select, preview);
+	if (!select.disabled) return select;
+	// A pinned server needs no picker. Let its name wrap on smaller screens.
+	var name = document.createElement("span");
+	name.className = "meshcast-fixed";
+	name.textContent = select.options[select.selectedIndex].text;
+	name.title = select.title;
+	return name;
+}
+
+function drawMeshcastMenu(view) {
+	var menu = document.getElementById("meshcastMenu");
+	if (!menu || !menu.dataset.ready) return;
+	var row = getById("meshcastAccount");
+	var region = getById("meshcastRegion");
+	row.textContent = "";
+	row.classList.remove("meshcast-selected");
+	region.hidden = false;
+	var allowed = window.Meshcast && Meshcast.enabled && !session.noMeshcast &&
+		!urlParams.has("meshcast1") && (session.meshcast2 === "any" || session.meshcast2 === "anon" || session.meshcast2 === "video" || session.meshcast2 === "audio");
+	if (!allowed) return fitMeshcastMenu();
+	var account = meshcastAccounts[meshcastTarget];
+	function back() { drawMeshcastMenu(); }
+	function sign(kind) {
+		if (meshcastAccounts[kind]) {
+			meshcastTarget = kind;
+			return back();
+		}
+		connectDirectorMeshcast(kind, row);
+	}
+	var cameraBusy = !!(session.whipOutput || session.meshcast2Pending);
+	if (view === "choose") {
+		region.hidden = true;
+		row.append("Sign in for ");
+		var camera = meshcastButton(row, "My feed", function () { sign("camera"); });
+		camera.disabled = cameraBusy;
+		if (cameraBusy) camera.title = "Stop publishing before changing your feed";
+		meshcastButton(row, "Guests", function () { sign("guests"); });
+		meshcastButton(row, "Cancel", back, "times");
+	} else if (!account) {
+		if (!Meshcast.anonymous) region.hidden = true;
+		if (region.hidden) row.append("Meshcast");
+		meshcastButton(row, "Sign in", function () { drawMeshcastMenu("choose"); });
+	} else if (view === "info") {
+		region.hidden = true;
+		meshcastAccountDetails(row, meshcastTarget, back);
+	} else {
+		region.hidden = true;
+		var label = document.createElement("span");
+		label.textContent = "Meshcast";
+		row.appendChild(label);
+		var target = document.createElement("select");
+		target.add(new Option("My feed", "camera"));
+		target.add(new Option("Guests", "guests"));
+		target.value = meshcastTarget;
+		target.title = "Choose which feed to configure";
+		target.options[0].disabled = cameraBusy && !meshcastAccounts.camera;
+		target.onchange = function () { sign(target.value); };
+		row.appendChild(target);
+		if (account.preview && account.preview.servers.length) {
+			var select = directorMeshcastServer(account.preview);
+			if (select.tagName === "SELECT") {
+				select.disabled = meshcastTarget === "camera" && cameraBusy;
+				select.onchange = function () { checkDirectorMeshcast(meshcastTarget, select.value, row); };
+			}
+			row.appendChild(select);
+		}
+		var info = meshcastButton(row, "Account", function () { drawMeshcastMenu("info"); });
+		info.className = "meshcast-details";
+		row.classList.add("meshcast-selected");
+		info.title = account.grant.label + " - Usage, change stream or disconnect";
+		if (account.error) {
+			var error = document.createElement("span");
+			error.className = "meshcast-issue";
+			error.textContent = account.error;
+			row.appendChild(error);
+			meshcastButton(error, "Retry", function () { checkDirectorMeshcast(meshcastTarget, account.server, row); }, "sync");
+		}
+	}
+	fitMeshcastMenu();
+}
+
+function meshcastAccountDetails(row, kind, back) {
+	var account = meshcastAccounts[kind];
+	var preview = account.preview;
+	var text = document.createElement("span");
+	text.textContent = account.grant.label;
+	if (preview && preview.remaining_gb != null) text.textContent += " · " + Number(Number(preview.remaining_gb).toFixed(1)) + " GB left";
+	text.title = text.textContent;
+	row.appendChild(text);
+	var change = meshcastButton(row, "Change", function () { connectDirectorMeshcast(kind, row); });
+	change.disabled = kind === "camera" && !!(session.whipOutput || session.meshcast2Pending);
+	meshcastButton(row, "Disconnect", function () {
+		meshcastAccounts[kind] = null;
+		if (meshcastTarget === kind) meshcastTarget = kind === "camera" ? "guests" : "camera";
+		drawMeshcastMenu();
+		if (row.classList.contains("meshcast-guest")) row.remove();
+	});
+	meshcastButton(row, "Back", back, "times");
+}
+
+async function connectDirectorMeshcast(kind, row) {
+	var guest = row.classList.contains("meshcast-guest");
+	var uuid = row.dataset.uuid;
+	row.textContent = "Connecting…";
+	try {
+		var grant = await Meshcast.connect(kind);
+		if (grant) {
+			if (!guest) meshcastTarget = kind;
+			meshcastAccounts[kind] = { grant: grant, id: {} };
+			return checkDirectorMeshcast(kind, "", row);
+		}
+	} catch (e) {
+		promptAlt(e.message, false, false, false, 5);
+	}
+	if (guest) showGuestAccount(uuid, row);
+	else drawMeshcastMenu();
+}
+
+async function checkDirectorMeshcast(kind, server, row) {
+	var account = meshcastAccounts[kind];
+	var check = account.grant.check(server);
+	account.check = check;
+	account.server = server;
+	account.preview = null;
+	row.textContent = "Checking…";
+	try {
+		var preview = await check;
+		if (account.check !== check) return;
+		account.preview = preview;
+		account.server = preview.server_id || server;
+		account.error = Meshcast.problem(preview, kind);
+	} catch (e) {
+		if (account.check !== check) return;
+		account.preview = null;
+		account.error = e.message;
+	}
+	if (account !== meshcastAccounts[kind]) return;
+	drawMeshcastMenu();
+	if (row.classList.contains("meshcast-guest")) showGuestAccount(row.dataset.uuid, row);
+}
+
+function showGuestAccount(uuid, row, details) {
+	var peer = session.rpcs[uuid];
+	if (!peer || !row.isConnected) return;
+	var account = meshcastAccounts.guests;
+	row.textContent = "";
+	function close() { row.remove(); }
+	if (details && account) {
+		meshcastAccountDetails(row, "guests", function () { showGuestAccount(uuid, row); });
+		return;
+	}
+	if (!account) {
+		meshcastButton(row, "Sign in to Meshcast", function () { connectDirectorMeshcast("guests", row); }).style.flex = "1";
+	} else {
+		var preview = account.preview;
+		if (preview && preview.servers.length) {
+			var select = directorMeshcastServer(preview);
+			if (select.tagName === "SELECT") select.onchange = function () { checkDirectorMeshcast("guests", select.value, row); };
+			row.appendChild(select);
+		}
+		if (account.error) {
+			row.append(account.error);
+			meshcastButton(row, "Retry", function () { checkDirectorMeshcast("guests", account.server, row); }, "sync");
+		} else if (preview && !peer.meshcastStatus.on) {
+			var use = meshcastButton(row, "Use", async function () {
+				if (account !== meshcastAccounts.guests || preview !== account.preview) return showGuestAccount(uuid, row);
+				use.disabled = true;
+				try {
+					var url = await account.grant.ticket(preview);
+					if (!row.isConnected || account !== meshcastAccounts.guests || session.rpcs[uuid] !== peer) return;
+					if (preview !== account.preview || !peer.meshcastStatus.relay || !peer.meshcastStatus.available || peer.meshcastStatus.on || peer.meshcastStatus.busy || !session.sendRequest({ meshcastRelay: url }, uuid)) throw new Error("Guest unavailable.");
+					peer.meshcastSponsor = { preview: preview, id: account.id };
+					close();
+				} catch (error) {
+					promptAlt(error.message, false, false, false, 5);
+					checkDirectorMeshcast("guests", preview.server_id, row);
+				}
+			});
+			use.title = "Use your account for this guest";
+		}
+		meshcastButton(row, "Account", function () { showGuestAccount(uuid, row, true); }, "user");
+	}
+	meshcastButton(row, "Close", close, "times");
+}
+
+function addGuestMeshcastOptions(button, uuid, available) {
+	var holder = button.parentElement;
+	if (available && !holder.classList.contains("meshcast-switch")) {
+		holder = document.createElement("span");
+		holder.className = "row meshcast-switch mainonly";
+		button.before(holder);
+		holder.appendChild(button);
+		button.querySelector("span").textContent = "Meshcast";
+		var gear = meshcastButton(holder, "Meshcast account for this guest", function () {
+			var existing = holder.parentNode.querySelector(".meshcast-guest");
+			if (existing) return existing.remove();
+			var row = document.createElement("span");
+			row.className = "row meshcast-guest mainonly";
+			row.dataset.uuid = uuid;
+			(holder.nextElementSibling || holder).after(row);
+			if (meshcastAccounts.guests) checkDirectorMeshcast("guests", meshcastAccounts.guests.server, row);
+			else showGuestAccount(uuid, row);
+		}, "cog");
+		gear.dataset.actionType = "meshcast-account";
+	}
+	if (holder.classList.contains("meshcast-switch")) {
+		holder.classList.toggle("hidden", button.classList.contains("hidden"));
+		holder.querySelector('[data-action-type="meshcast-account"]').classList.toggle("hidden", !available);
+		if (!available) {
+			var options = holder.parentNode.querySelector(".meshcast-guest");
+			if (options) options.remove();
+		}
+	}
+}
+
 function getMeshcastControlStatus() {
 	// Older Firefox disables a shared video source instead of an individual sender.
 	return {
+		relay: !!(window.Meshcast && Meshcast.enabled),
+		sponsored: !!guestMeshcastRelay,
 		available: !!(session.seeding && session.videoElement && session.videoElement.srcObject && !session.noMeshcast && session.whipPublishPrimary !== false && (!session.whipOutput || session.meshcast || session.meshcast2) && !(Firefox && Firefox < 110)),
 		on: !!((session.meshcast || session.meshcast2) && session.whipOut && session.whipOut.connectionState === "connected"),
 		busy: session.meshcastSwitchBusy || false,
@@ -36770,7 +37038,10 @@ function updateMeshcastDirector(UUID, status) {
 	var controls = getById("controls_" + UUID);
 	var button = controls.querySelector('[data-action-type="meshcast-toggle"]');
 	if (button) {
-		button.classList.toggle("hidden", !status.available || location.hostname !== "vdo.ninja");
+		var sponsor = !!(window.Meshcast && Meshcast.enabled && status.relay && !session.noMeshcast);
+		button.classList.toggle("hidden", !status.available || (!sponsor && location.hostname !== "vdo.ninja"));
+		if (sponsor || button.parentElement.classList.contains("meshcast-switch")) addGuestMeshcastOptions(button, UUID, sponsor && status.available);
+		if (!status.on && !status.busy && !status.sponsored) delete peer.meshcastSponsor;
 		button.classList.toggle("pressed", !!status.on);
 		button.setAttribute("aria-pressed", status.on ? "true" : "false");
 		button.disabled = !!status.busy || button.dataset.whepDisabled === "true";
@@ -36782,6 +37053,11 @@ function toggleMeshcastDirector(ele) {
 	var UUID = ele.dataset.UUID;
 	var peer = session.rpcs[UUID];
 	if (!peer || !peer.meshcastStatus || peer.meshcastStatus.busy) return;
+	if (!peer.meshcastStatus.on && window.Meshcast && !Meshcast.anonymous) {
+		var gear = ele.parentElement.querySelector('[data-action-type="meshcast-account"]');
+		if (gear) gear.click();
+		return;
+	}
 	if (session.sendRequest({ requestMeshcast: !peer.meshcastStatus.on }, UUID)) ele.disabled = true;
 }
 
@@ -36811,6 +37087,7 @@ function pauseMeshcastPeer(UUID, paused, media = { audio: true, video: true }) {
 }
 
 function stopGuestMeshcastPublisher() {
+	guestMeshcastRelay = null;
 	if (session.stopWhipRetries) session.stopWhipRetries();
 	session.whipOutput = false; // Stop the existing reconnect loop before closing its peer.
 	if (session.whipOut) {
@@ -36830,7 +37107,71 @@ function stopGuestMeshcastPublisher() {
 	}
 }
 
-async function setGuestMeshcast(enabled) {
+// Only an approved, live guest connection can request a replacement one-use URL.
+async function renewGuestMeshcast(uuid, requestId) {
+	var peer = session.rpcs[uuid];
+	var sponsor = peer && peer.meshcastSponsor;
+	var account = meshcastAccounts.guests;
+	if (!session.director || !sponsor || !account || sponsor.id !== account.id || sponsor.pending || !peer.meshcastStatus.sponsored) return;
+	sponsor.pending = true;
+	try {
+		var url = await account.grant.ticket(sponsor.preview);
+		if (session.rpcs[uuid] === peer && peer.meshcastSponsor === sponsor && account === meshcastAccounts.guests && peer.meshcastStatus.sponsored) {
+			session.sendRequest({ meshcastRenewed: requestId, meshcastRelay: url }, uuid);
+		}
+	} catch (e) {
+		peer.meshcastStatus.error = e.message;
+		updateWhepDirectorControls(uuid);
+	} finally {
+		sponsor.pending = false;
+	}
+}
+
+var guestMeshcastRelay = null;
+function receiveGuestMeshcast(uuid, msg) {
+	if (!window.Meshcast || !Meshcast.enabled || !Meshcast.validTicket(msg.meshcastRelay)) return;
+	if (session.directorUUID && session.directorUUID !== uuid) return;
+	if (msg.meshcastRenewed) {
+		var relay = guestMeshcastRelay;
+		if (relay && relay.uuid === uuid && relay.pending && relay.id === msg.meshcastRenewed) relay.pending(msg.meshcastRelay);
+		return;
+	}
+	setGuestMeshcast(true, { url: msg.meshcastRelay, uuid: uuid });
+}
+
+async function guestMeshcastTicket() {
+	var relay = guestMeshcastRelay;
+	if (!relay) throw new Error("Guest relay stopped.");
+	if (relay.url) {
+		var url = relay.url;
+		relay.url = null;
+		return url;
+	}
+	return new Promise(function (resolve, reject) {
+		relay.id = Date.now();
+		var timer = setTimeout(function () {
+			relay.pending = null;
+			reject(new Error("Guest relay expired."));
+		}, 8000);
+		relay.pending = function (url) {
+			clearTimeout(timer);
+			relay.pending = null;
+			resolve(url);
+		};
+		session.sendMessage({ meshcastRenew: relay.id }, relay.uuid);
+	});
+}
+
+async function directorMeshcastTicket(account) {
+	if (account !== meshcastAccounts.camera || !account.preview) throw new Error("Check your Meshcast account.");
+	var current = account.preview;
+	var preview = await account.grant.check(current.server_id);
+	if (account !== meshcastAccounts.camera || account.preview !== current) throw new Error("Meshcast settings changed.");
+	if (preview.server_id !== current.server_id) throw new Error("Check the selected server.");
+	return account.grant.ticket(preview);
+}
+
+async function setGuestMeshcast(enabled, relay) {
 	if (session.meshcastSwitchBusy) return;
 	if (privateMicActive()) { announceMeshcastStatus(); return; }
 	if (!getMeshcastControlStatus().available) { announceMeshcastStatus(); return; }
@@ -36845,7 +37186,8 @@ async function setGuestMeshcast(enabled) {
 			if (!getMeshcastControlStatus().on) {
 				session.meshcastSwitch = Date.now();
 				session.meshcast = session.meshcastSwitchSettings.meshcast;
-				session.meshcast2 = session.meshcastSwitchSettings.meshcast2;
+				guestMeshcastRelay = relay || null;
+				session.meshcast2 = relay ? "any" : session.meshcastSwitchSettings.meshcast2;
 				await meshcast(false, true);
 				var started = Date.now();
 				while (!getMeshcastControlStatus().on || !session.whipoutSettings || !session.whipoutSettings.url) {
@@ -69801,7 +70143,7 @@ function setMeshcastStudioPublishStatus(state, messageKey) {
 	panel.querySelector("button").disabled = messageKey === "meshcast-publish-capture-ended";
 }
 
-function whipOut() {
+function whipOut(ticket = null) {
 	log("whipOut");
 	if (session.whipPublishPrimary === false) {
 		log("whipOut skipped: primary WHIP disabled");
@@ -70207,7 +70549,28 @@ function whipOut() {
 
 					sdp = cleanupStereoSettings(sdp);
 
-					ajax(sdp, "sdp");
+					var endpoint = session.whipOutput;
+					if (ticket) {
+						try {
+							endpoint = await ticket();
+						} catch (e) {
+							if (session.whipOut !== publishingPeer) return;
+							session.meshcast2LastError = e.message;
+							session.meshcastSwitchError = e.message;
+							announceMeshcastStatus();
+							if (guestMeshcastRelay) {
+								if (!session.meshcastSwitchBusy) setGuestMeshcast(false);
+							} else {
+								stopWhipRetries();
+								session.whipOutput = false;
+								session.whipoutSettings = false;
+								if (meshcastAccounts.camera) meshcastAccounts.camera.error = e.message;
+								drawMeshcastMenu();
+							}
+							return;
+						}
+					}
+					if (session.whipOut === publishingPeer) ajax(sdp, "sdp", false, endpoint);
 				})
 				.catch(function (err) {
 					if (session.whipOut !== publishingPeer) return;
@@ -70243,12 +70606,12 @@ function whipOut() {
 		return true;
 	}
 
-	function ajax(data, type, callback = false) {
+	function ajax(data, type, callback = false, endpoint = null) {
 		log("AJAX: " + type);
 		//log(data);
 		try {
 			const reportingPeer = session.whipOut;
-			const requestURL = session.whipOutput, requestToken = session.whipOutputToken;
+			const requestURL = ticket ? endpoint : session.whipOutput, requestToken = ticket ? false : session.whipOutputToken;
 			if (!reportingPeer) return;
 			const trickle = session.whipOut && session.whipOut.meshcastTrickle;
 			var xhttp = new XMLHttpRequest();
@@ -70288,7 +70651,7 @@ function whipOut() {
 							const locationHeader = this.getResponseHeader("location");
 							if (locationHeader) {
 								session.whipOut.location = completeLocationURL(this.responseURL || requestURL, locationHeader);
-							} else if (!session.whipOut.location && session.whipOutput) {
+							} else if (!ticket && !session.whipOut.location && session.whipOutput) {
 								session.whipOut.location = session.whipOutput;
 								session.whipOut.location = completeLocationURL(session.whipOutput, session.whipOut.location);
 							}
@@ -70301,7 +70664,7 @@ function whipOut() {
 							if (!WHELPlaybackURL) {
 								console.log("Note: No WHEP key/value was found in the WHIP header response or it was not exposed.\n\nProviding the WHEP URL for this WHIP output via the WHEP header key will allow p2p access to the WHEP stream for others conneted to this peer.");
 							}
-							if (!WHELPlaybackURL && session.whipOutput) {
+							if (!ticket && !WHELPlaybackURL && session.whipOutput) {
 								var targetDomain = session.whipOutput.split("/");
 							try {
 								if (targetDomain.length > 2 && targetDomain[2].endsWith(".cloudflarestream.com") && targetDomain[3].length == 65) {
@@ -70340,11 +70703,15 @@ function whipOut() {
 						errorlog(e);
 					}
 
-					if (session.meshcast2 && WHELPlaybackURL && /\/whep\/(?:pk_|live_)/.test(WHELPlaybackURL)) {
+					if (session.meshcast2 && WHELPlaybackURL && /\/whep\/(?:pk_|live_|wt_)/.test(WHELPlaybackURL)) {
 						errorlog("Meshcast returned a private publishing credential as its playback URL; refusing to share it.");
 						WHELPlaybackURL = false;
 					}
 					updateMeshcast2Stats(session.whipOut, session.whipOutput, WHELPlaybackURL, "camera");
+					if (ticket && guestMeshcastRelay && WHELPlaybackURL && session.whipoutSettings && session.whipoutSettings.url && session.whipoutSettings.url !== WHELPlaybackURL) {
+						// A renewed relay is a new playback path. Viewers ignore duplicate handoffs.
+						session.meshcastSwitch = Date.now();
+					}
 					if (WHELPlaybackURL) {
 						if (WHELPlaybackURL.includes("|")) {
 							var tmp = WHELPlaybackURL.split("|");
@@ -70580,7 +70947,7 @@ function whipOut() {
 		if (type === "trickle-ice-sdpfrag") {
 			xhttp.open("PATCH", session.whipOutput, true); // Not supported by most sites yet
 		} else {
-			xhttp.open("POST", session.whipOutput, true);
+			xhttp.open("POST", requestURL, true);
 		}
 		if (type === "sdp") {
 			whipRequest = xhttp;
@@ -70590,8 +70957,8 @@ function whipOut() {
 			};
 		}
 
-		if (session.whipOutputToken) {
-			xhttp.setRequestHeader("Authorization", "Bearer " + session.whipOutputToken);
+		if (requestToken) {
+			xhttp.setRequestHeader("Authorization", "Bearer " + requestToken);
 		}
 
 		xhttp.setRequestHeader("Content-Type", "application/" + type);

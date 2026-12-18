@@ -1488,6 +1488,11 @@ async function main() {
 	//	getById("hideusers").classList.add("hidden");
 	//}
 
+	if (window.Meshcast && !Meshcast.anonymous) {
+		if (!Meshcast.enabled) getById("container-27").style.display = "none";
+		getById("meshcastInvite").hidden = true;
+	}
+
 	if (urlParams.has("meshcastcode") || urlParams.has("mccode")) {
 		session.meshcastCode = urlParams.get("meshcastcode") || urlParams.get("mccode") || false;
 	}
@@ -1497,6 +1502,7 @@ async function main() {
 		queryMeshcastServers();
 		if (["any", "anon", "audio", "video"].includes(session.meshcast2.toLowerCase())) {
 			session.meshcast = session.meshcast2.toLowerCase();
+			if (window.Meshcast && !Meshcast.anonymous && !Meshcast.enabled) session.meshcast = session.meshcast2 = false;
 		}
 		meshcast2();
 	} else if (urlParams.has("meshcast1") && !urlParams.has("meshcastfailed")) {
@@ -1510,6 +1516,8 @@ async function main() {
 		const customMeshcast = requestedHost.includes(".") && requestedHost !== "meshcast.io" && !requestedHost.endsWith(".meshcast.io");
 		if (customMeshcast) {
 			meshcast(true);
+		} else if (window.Meshcast && !Meshcast.anonymous && !Meshcast.enabled) {
+			session.meshcast = false;
 		} else {
 			session.meshcast = String(session.meshcast).toLowerCase();
 			session.meshcast2 = "any";

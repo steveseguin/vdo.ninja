@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4082" />
+		<link rel="stylesheet" href="./main.css?ver=4083" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -98,7 +98,7 @@
 				}
 			}
 		</script>
-		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1005" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" src="./webrtc.js?ver=1006" onerror="retryStartupOnBackup()"></script>
 		<input id="zoomSlider" type="range" style="display: none;" />
 		<span id="electronDragZone" style="display:none;pointer-events: none; z-index:-10; position:absolute;top:0;left:0;width:100%;height:2%;min-height:20px;"></span>
 		<div id="header">
@@ -1631,6 +1631,7 @@
 					</div>
 					<div>
 
+						<span id="meshcastInvite">
 						<label class="switch" title="Use Meshcast servers to restream video data from this guest to its viewers, reducing the CPU and upload load in some cases. Will increase latency a bit.">
 						  <input type="checkbox" autocomplete="off" data-param="&meshcast" onchange="updateLink(1,this);">
 						  <span class="slider"></span>
@@ -1638,7 +1639,7 @@
 						<span class="tooltip" style='cursor: help;position:relative;bottom:2px;font-family:"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", Times, Symbola, Aegyptus, Code2000, Code2001, Code2002, Musica, serif, LastResort;'>⚠<span class="tooltiptext">Uses a server to restream data, rather than p2p.</span></span>
 						<span data-translate="meshcast-mode">Stream via server</span>
 						
-						<br />
+						<br /></span>
 						<label class="switch" title="The guest's self-video preview will appear tiny in the top right">
 						  <input type="checkbox" autocomplete="off" data-param="&mini" onchange="updateLink(1,this);">
 						  <span class="slider"></span>
@@ -3448,8 +3449,9 @@
 		<span class="hidden" id="hangupTemplate">
 			<span id="hangupContainer">👋<br><button onClick="(function(){try{parent.location.reload();}catch(e){window.location.reload();}})();" title="Reload the page" data-translate="reload-page">Refresh</button></span>
 		</span>
+		<span id="meshcastAnchor" hidden></span>
 		<div id="meshcastMenu" class="hidden">
-			Meshcast publishing region: <select name="edgelist" id="edgelist" autocomplete="off" onchange="selectMeshcast(this);" title="Select a location that is closest to both you and your audience."></select>
+			<span id="meshcastRegion">Meshcast <span class="region-label">region</span> <select name="edgelist" id="edgelist" autocomplete="off" onchange="selectMeshcast(this);" title="Select a location that is closest to both you and your audience."></select></span><span id="meshcastAccount" aria-live="polite"></span>
 		</div>
 		<div aria-hidden="true" style="height: 0; width: 0; position: absolute; overflow: hidden; margin: -1px; clip: rect(0 0 0 0);">
 			<a href="/rawdoc.md" type="text/markdown" rel="documentation" tabindex="-1">Full and User Documentation</a>
@@ -3606,8 +3608,9 @@
 			
 		</script>
 		
-		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14293" onerror="retryStartupOnBackup()"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1128" onerror="retryStartupOnBackup()"></script>
+		<script src="./meshcast.js?ver=1"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14294" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1129" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.
 			function showStartupError(error) {
@@ -3632,7 +3635,7 @@
 			if (new URLSearchParams(window.location.search).has("podcast")) {
 				var podcastScript = document.createElement("script");
 				podcastScript.type = "module";
-				podcastScript.src = "./podcast/bootstrap.js?v=14";
+				podcastScript.src = "./podcast/bootstrap.js?v=15";
 				podcastScript.onerror = function () { console.warn("Podcast studio could not load."); };
 				document.head.appendChild(podcastScript);
 			}

@@ -1,3 +1,4 @@
+import { createMeshcastOutput } from "../meshcast-output.js?ver=1";
 import { initChat } from "./chat.js?ver=20261211-1";
 import { guestLabelText } from "../core/legacy/label-text.js?v=3";
 
@@ -593,6 +594,223 @@ function refreshMeshcastPublisher() {
 	}
 	meshcastMonitor.querySelector("span").textContent = label;
 	setOutputStatus(status ? text : "Select the publisher tab and include tab audio", meshcastMonitor.dataset.state);
+}
+
+function setupMultistream() {
+	const manual = document.getElementById("meshcast-manual");
+	const panel = document.getElementById("multistream-output");
+	const saved = document.getElementById("meshcast-endpoint").value;
+	if (!window.Meshcast || !Meshcast.enabled) {
+		manual.hidden = !saved && !(window.Meshcast && Meshcast.anonymous);
+		return;
+	}
+	let publisher, stream, watch;
+	const output = createMeshcastOutput(render, release);
+	const change = button("Connect", async () => {
+		if (meshcastPublisher && !meshcastPublisher.closed) return meshcastPublisher.focus();
+		change.disabled = true;
+		await output.connect();
+		change.disabled = false;
+		if (output.grant || output.error) {
+			manual.hidden = true;
+			panel.hidden = false;
+		}
+	});
+	manual.querySelector(".panel-heading a").replaceWith(change);
+	manual.hidden = !saved;
+	panel.hidden = !!saved;
+
+	function button(label, handler, primary) {
+		const element = document.createElement("button");
+		element.type = "button";
+		element.className = "button button--" + (primary ? "primary" : "secondary");
+		element.textContent = tr(label);
+		element.onclick = handler;
+		return element;
+	}
+
+	function line(className, text) {
+		const element = document.createElement("div");
+		element.className = className;
+		if (text) element.textContent = text;
+		panel.appendChild(element);
+		return element;
+	}
+
+	function heading(title, label, action) {
+		const row = line("panel-heading");
+		const h2 = document.createElement("h2");
+		h2.textContent = title;
+		h2.title = title;
+		row.appendChild(h2);
+		if (label) row.appendChild(button(label, action));
+	}
+
+	function release() {
+		clearInterval(watch);
+		if (stream) stream.getTracks().forEach(track => track.stop());
+		if (publisher && !publisher.closed) publisher.close();
+		if (publisher) {
+			meshcastMonitor.classList.add("hidden");
+			setOutputStatus("Publisher closed");
+		}
+		stream = null;
+		publisher = null;
+	}
+
+	function preview() {
+		const url = new URL(buildSceneUrl());
+		// Never inherit an input publisher or a private key into an account preview.
+		for (const name of ["meshcast", "meshcast1", "meshcast2", "meshcast2screen", "whippush", "whipout", "pushwhip", "whippushtoken", "whipouttoken", "pushwhiptoken", "recordwindow", "publish"]) url.searchParams.delete(name);
+		url.searchParams.set("cleanviewer", "");
+		url.searchParams.set("nopush", "");
+		url.searchParams.set("nosettings", "");
+		const win = openUrl(url.href, "Share the scene tab with audio");
+		if (!win) return;
+		publisher = win;
+		render();
+		let installed = false;
+		watch = setInterval(function () {
+			if (publisher !== win) return;
+			if (win.closed) return output.stop();
+			try {
+				if (win.location.href === "about:blank") return;
+				const doc = win.document;
+				const panel = doc.getElementById("publishSettings");
+				if (installed || !panel || doc.readyState !== "complete") return;
+				installed = true;
+				panel.classList.add("record-only");
+				panel.style.display = "block";
+				panel.querySelector("h3").textContent = tr("Preview") + " " + getActiveScene().name;
+				const help = panel.querySelector("small");
+				help.textContent = tr("Choose this tab and include tab audio. Start broadcasting from Studio.");
+				const share = doc.getElementById("startPublishingButton");
+				share.classList.remove("hidden");
+				share.textContent = tr("Share tab for preview");
+				share.onclick = async function () {
+					share.disabled = true;
+					try {
+						const capture = await win.navigator.mediaDevices.getDisplayMedia({
+							video: { displaySurface: "browser" }, audio: true, preferCurrentTab: true, selfBrowserSurface: "include"
+						});
+						if (publisher !== win || !capture.getAudioTracks().length || !capture.getVideoTracks().length) {
+							capture.getTracks().forEach(t => t.stop());
+							help.textContent = tr("Share this tab again with tab audio enabled.");
+							return;
+						}
+						stream = capture;
+						for (const track of stream.getTracks()) track.addEventListener("ended", function () {
+							if (publisher === win) output.stop("Capture ended.");
+						}, { once: true });
+						panel.style.display = "none";
+						render();
+						window.focus();
+					} catch (error) {
+						help.textContent = tr("Allow screen sharing and choose this tab with audio.");
+					} finally {
+						share.disabled = false;
+					}
+				};
+			} catch (error) {
+				output.stop("Cannot open the preview. Try again.");
+			}
+		}, 400);
+	}
+
+	function render() {
+		const grant = output.grant;
+		const info = output.preview;
+		const active = output.phase !== "idle";
+		panel.textContent = "";
+		if (!grant) {
+			heading(tr("Multistream"), "Guide", () => window.open("https://app.meshcast.io/docs/restreaming", "_blank", "noopener,noreferrer"));
+			const row = line("output-actions");
+			const connect = button(output.busy ? "Connecting…" : "Connect Meshcast", output.connect);
+			connect.disabled = output.busy;
+			row.appendChild(connect);
+			const key = button("URL or key", () => {
+				panel.hidden = true;
+				manual.hidden = false;
+				document.getElementById("meshcast-endpoint").focus();
+			});
+			key.disabled = output.busy;
+			row.appendChild(key);
+		} else {
+			heading(grant.label, publisher ? "Manage" : "Change stream", publisher ? output.manage : output.connect);
+			if (info && !publisher && info.servers.length) {
+				const field = line("field-row field-row--stacked");
+				const label = document.createElement("span");
+				label.textContent = tr("Publishing server");
+				const select = document.createElement("select");
+				select.setAttribute("aria-label", label.textContent);
+				Meshcast.servers(select, info);
+				select.onchange = () => output.refresh(select.value);
+				field.append(label, select);
+			}
+			if (publisher) {
+				const status = output.phase === "live" ? "Publisher connected" : active ? "Connecting…" : stream ? "Preview only" : "Share the scene tab with audio";
+				setOutputStatus(status, output.phase === "live" ? "live" : "idle");
+				meshcastMonitor.classList.remove("hidden");
+				meshcastMonitor.dataset.state = output.phase === "live" ? "live" : "idle";
+				meshcastMonitor.querySelector("span").textContent = tr(status);
+				const node = info && info.servers.find(item => item.id === info.server_id);
+				if (node) line("output-help", node.name + (stream ? " · " + tr("Tab audio captured") : ""));
+			}
+			if (active || !grant.canPublish) {
+				for (const channel of output.channels()) {
+					const row = line("meshcast-storage");
+					const name = document.createElement("span");
+					name.textContent = channel.name;
+					const status = document.createElement("span");
+					status.className = "status-pill";
+					status.textContent = tr(channel.label);
+					status.dataset.state = channel.label === "Forwarding" ? "live" : channel.label === "Failed" ? "error" : "warning";
+					row.append(name, status);
+					output.updateRetry(status, channel, tr);
+				}
+				if (active && !grant.canRead) line("output-help", tr("Destination status unavailable."));
+			} else if (info) {
+				heading(tr("Destinations"), publisher ? "" : "Manage", output.manage);
+				const names = line("output-help");
+				for (const channel of info.enabled_destinations) {
+					const name = document.createElement("div");
+					name.textContent = channel.name;
+					names.appendChild(name);
+				}
+				if (!names.childNodes.length) names.textContent = tr("No destinations enabled.");
+			}
+			if ((info && info.reconnect_protection) || output.hold) {
+				const notice = line("output-help", tr(output.hold ? "Channels may still be live." : "Reconnect protection is on.") + " ");
+				const link = document.createElement("a");
+				link.href = grant.dashboard;
+				link.textContent = tr("End the broadcast in Meshcast");
+				link.target = "_blank";
+				link.rel = "noopener noreferrer";
+				notice.appendChild(link);
+			}
+			const row = line("output-actions");
+			if (active) {
+				row.appendChild(button(output.phase === "live" ? "Stop publishing" : "Cancel", () => output.stop()));
+			} else if (output.busy) {
+				line("output-help", tr("Checking…"));
+			} else if (info && !output.error) {
+				const count = info.enabled_destinations.length;
+				if (publisher) {
+					if (stream) row.appendChild(button(count === 0 ? "Publish stream" : count === 1 ? "Go live on 1 channel" : "Go live on " + count + " channels", () => output.start(stream), true));
+					else row.appendChild(button("Show preview", () => publisher.focus()));
+					row.appendChild(button("Cancel", () => output.stop()));
+				} else {
+					if (!count) row.appendChild(button("Add destination", output.manage, true));
+					row.appendChild(button(count ? "Preview program" : "Stream only", preview, !!count));
+				}
+			} else if (grant.canPublish) row.appendChild(button("Check stream", () => output.refresh()));
+			if (publisher && (output.busy || (!active && output.error))) row.appendChild(button("Cancel", () => output.stop()));
+			if (!publisher && !output.busy) row.appendChild(button("Disconnect", output.disconnect));
+		}
+		if (output.error) line("output-help multistream-error", tr(output.error));
+	}
+	meshcastMonitor.addEventListener("click", () => { if (publisher) publisher.focus(); });
+	render();
 }
 
 function currentExtraParams(forDirector = false) {
@@ -3236,6 +3454,7 @@ if (typeof ResizeObserver !== "undefined") {
 	stageResizeObserver.observe(boxInspector);
 }
 loadMeshcastEndpoint();
+setupMultistream();
 initChat(function (text) {
 	state.featuredChat = text;
 	renderLayout();

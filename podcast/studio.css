@@ -1651,6 +1651,35 @@ body.podcast-studio-mode > :not(#podcast-root):not(#podcast-room-gate):not([data
   gap: 10px 12px;
 }
 
+.multistream-row .iso-config-row__actions,
+.multistream-row .iso-config-row__status,
+.multistream-config .icecast-config__field {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.multistream-config .icecast-config__body {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 10px;
+}
+
+.multistream-config .iso-config-row__actions > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.multistream-config button[hidden] {
+  display: none;
+}
+
+.multistream-config canvas {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  background: #080b12;
+  border-radius: 6px;
+}
+
 .icecast-config__field {
   display: flex;
   flex-direction: column;

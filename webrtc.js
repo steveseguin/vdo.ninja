@@ -9492,6 +9492,7 @@ WebRTC.Media = (function () {
 					return;
 				}
 				if (msg.meshcastStatus) updateMeshcastDirector(UUID, msg.meshcastStatus);
+				if (typeof msg.meshcastRenew === "number" && session.director) renewGuestMeshcast(UUID, msg.meshcastRenew);
 
 				if ("lowerhand" in msg) {
 					if (session.directorList.indexOf(UUID) >= 0) {
@@ -14631,7 +14632,8 @@ WebRTC.Media = (function () {
 							log("WHIP restart requested but no WHIP connection active");
 						}
 					}
-					if (typeof msg.requestMeshcast === "boolean") setGuestMeshcast(msg.requestMeshcast);
+					if (msg.meshcastRelay) receiveGuestMeshcast(altUUID || UUID, msg);
+					else if (typeof msg.requestMeshcast === "boolean") setGuestMeshcast(msg.requestMeshcast);
 
 					if ("reconnectPeer" in msg) {
 						// Restart ICE on one specific mesh path. Closing here used to leave
@@ -25131,9 +25133,11 @@ function selectMeshcast(ele) {
 	if (!option.url) {
 		if (!session.meshcast2) session.meshcast2 = "any";
 		session.meshcastCode = ele.value || "any";
+		if (typeof drawMeshcastMenu === "function") drawMeshcastMenu();
 		return;
 	}
 	session.meshcast2 = false;
+	if (typeof drawMeshcastMenu === "function") drawMeshcastMenu();
 	meshcastServer = {};
 	meshcastServer.url = option.url;
 	meshcastServer.code = option.code || null;
@@ -25254,6 +25258,7 @@ function selectBestMeshcastServer() {
 }
 
 async function queryMeshcastServers(callback = false) {
+	if (session.meshcast2 && window.Meshcast && !Meshcast.anonymous) return;
 	// Directors using the default mode can also choose a legacy node.
 	var includeLegacy = session.meshcast2 && session.director && urlParams.has("meshcast") && !urlParams.has("meshcast2");
 	if (session.meshcast2) {
@@ -25264,7 +25269,7 @@ async function queryMeshcastServers(callback = false) {
 			select.innerHTML = "";
 			var automatic = document.createElement("option");
 			automatic.value = "";
-			automatic.textContent = "Automatic (v2 - new)";
+			automatic.textContent = "Automatic";
 			select.appendChild(automatic);
 			select.disabled = !!session.meshcast2Pending || !!session.whipOutput || !!session.whipOutputScreen;
 			const response = await fetch("https://app.meshcast.io/api/publish/anonymous/servers", { signal: controller.signal });
@@ -25273,13 +25278,13 @@ async function queryMeshcastServers(callback = false) {
 			for (const server of payload.servers || []) {
 				const option = document.createElement("option");
 				option.value = server.id;
-				option.textContent = (server.name || server.region || server.id) + " (v2 - new)";
+				option.textContent = server.name || server.region || server.id;
 				select.appendChild(option);
 			}
 			const preferred = preferredMeshcast2Server(payload.servers || []);
 			if (preferred) select.value = preferred.id;
 			select.disabled = !!session.meshcast2Pending || !!session.whipOutput || !!session.whipOutputScreen;
-			if (session.director && !session.cleanOutput && !session.cleanDirector) document.getElementById("meshcastMenu").classList.remove("hidden");
+			if (session.director && !session.cleanOutput && !session.cleanDirector) showMeshcastMenu();
 
 		} catch (e) {
 			warnlog("Meshcast region list unavailable; automatic routing remains available.");
@@ -25400,7 +25405,7 @@ async function queryMeshcastServers(callback = false) {
 		}
 
 		if (session.director && !session.cleanOutput && !session.cleanDirector) {
-			document.getElementById("meshcastMenu").classList.remove("hidden");
+			showMeshcastMenu();
 		}
 	} catch (error) {
 		console.error("Error fetching meshcast servers:", error);
@@ -25518,13 +25523,21 @@ async function meshcast2(primaryOnly = false) {
 		const screen = media === "screen";
 		const settingsName = screen ? "whipoutScreenSettings" : "whipoutSettings";
 		const outputName = screen ? "whipOutputScreen" : "whipOutput";
+		const camera = !screen && anonymous && session.director && typeof meshcastAccounts !== "undefined" && meshcastAccounts.camera;
+		var ticket = null;
+		if (!screen && typeof guestMeshcastRelay !== "undefined" && guestMeshcastRelay) ticket = guestMeshcastTicket;
+		else if (camera) {
+			if (camera.error || !camera.preview) return;
+			ticket = function () { return directorMeshcastTicket(camera); };
+		}
+		if (!ticket && anonymous && window.Meshcast && !Meshcast.anonymous) return;
 		const previous = session.meshcast2Sessions && session.meshcast2Sessions[media];
 		if (previous && previous.expiresAt <= Date.now()) session[settingsName] = false;
 		if (session[settingsName] !== false) {
 			const peer = screen ? session.whipOutScreen : session.whipOut;
 			if (!peer || ["closed", "failed"].includes(peer.connectionState)) {
 				if (screen) whipOutScreen();
-				else whipOut();
+				else whipOut(ticket);
 			}
 			return;
 		}
@@ -25538,7 +25551,10 @@ async function meshcast2(primaryOnly = false) {
 		else if (["us-east", "us-west", "us-central", "eu-west", "eu-central", "ca-east", "ca-west", "asia-east", "asia-southeast", "oceania"].includes(requestedRegion)) routing.set("region_hint", requestedRegion);
 		else if (!["any", "anon", "audio", "video", "false"].includes(requestedRegion)) routing.set("server", requestedRegion);
 		const serverQuery = "?" + routing.toString();
-		if (anonymous) {
+		if (ticket) {
+			// The actual URL is issued only when the SDP is ready.
+			streamKey = "";
+		} else if (anonymous) {
 			session.meshcast2LastError = null;
 			const response = await fetch(baseUrl + "/api/publish/anonymous", {
 				method: "POST",
@@ -25570,15 +25586,15 @@ async function meshcast2(primaryOnly = false) {
 				throw new Error("Screen sharing with an account requires a separate Publish Key in &meshcast2screen=.");
 			}
 		}
-		if (!streamKey || typeof streamKey !== "string") throw new Error("Meshcast returned no publishing credential");
-		session.meshcast2Anonymous = anonymous;
+		if (!ticket && (!streamKey || typeof streamKey !== "string")) throw new Error("Meshcast returned no publishing credential");
+		session.meshcast2Anonymous = anonymous && !ticket;
 		session.meshcast2LastError = null;
 		const select = document.getElementById("edgelist");
 		if (select) {
 			select.disabled = true;
 			select.title = "Can't change the location once started streaming";
 		}
-		session[outputName] = baseUrl + "/api/gateway/whip/" + encodeURIComponent(streamKey) + serverQuery;
+		session[outputName] = baseUrl + "/api/gateway/whip/" + (ticket ? "" : encodeURIComponent(streamKey) + serverQuery);
 		// Account playback is populated from the WHIP response's public WHEP URL.
 		// Never distribute an account Publish Key in peer settings.
 		session[settingsName] = {
@@ -25590,7 +25606,7 @@ async function meshcast2(primaryOnly = false) {
 		if (screen) {
 			whipOutScreen();
 		} else {
-			whipOut();
+			whipOut(ticket);
 		}
 	}
 
@@ -25616,6 +25632,7 @@ async function meshcast2(primaryOnly = false) {
 	} finally {
 		clearTimeout(requestTimeout);
 		session.meshcast2Pending = null;
+		if (session.director && typeof drawMeshcastMenu === "function" && (session.whipOutput || session.whipOutputScreen)) drawMeshcastMenu();
 		if (select) select.disabled = !!session.whipOutput || !!session.whipOutputScreen;
 	}
 }
@@ -25924,6 +25941,10 @@ function whepSettingsHasStarted(settings) {
 				}
 			} else {
 				if (previous && previous.id === settings.handoff && previous.target === !!settings.url) return;
+				if (previous && previous.target && peer.primaryWhepRequested && settings.url !== peer.lastPrimaryWhepUrl && /^https:\/\/app\.meshcast\.io\/api\/gateway\/whep\/st_guest_/.test(settings.url)) {
+					// Do not count frames from the old receiver as proof of the replacement.
+					stopPrimaryWhep(UUID, false);
+				}
 				peer.meshcastHandoff = { id: settings.handoff, target: !!settings.url, active: previous ? previous.active : !!peer.whep, audio: settings.audio, video: settings.video };
 				finishMeshcastHandoff(UUID, peer.meshcastHandoff).catch(errorlog);
 			}

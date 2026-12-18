@@ -292,18 +292,12 @@ export class IcecastPublisher extends EventTarget {
       timesliceMs: Number.isFinite(config.timesliceMs) ? Math.max(250, config.timesliceMs) : DEFAULT_TIMESLICE_MS,
       audioBitsPerSecond
     };
-    this.destination = audioContext.createMediaStreamDestination();
-    this.masterGain = audioContext.createGain();
-    this.masterGain.gain.value = 1;
-    this.masterGain.connect(this.destination);
     this.bytesSent = 0;
     this.startedAt = Date.now();
     this.closeRequested = false;
     this.pendingWrites = 0;
     this.stopping = false;
-    this.live = true;
-
-    this.refreshSources();
+    this.startMix(audioContext);
     if (!this.sourceNodes.size) {
       await this.stop({ quiet: true });
       throw new Error('No mixed audio sources are available.');
@@ -600,6 +594,17 @@ export class IcecastPublisher extends EventTarget {
       console.warn('Icecast stream close failed', error);
     }
     this.streamController = null;
+  }
+
+  // A separate instance can mix the same participants without an Icecast upload.
+  startMix(audioContext) {
+    this.destination = audioContext.createMediaStreamDestination();
+    this.masterGain = audioContext.createGain();
+    this.masterGain.gain.value = 1;
+    this.masterGain.connect(this.destination);
+    this.live = true;
+    this.refreshSources();
+    return this.destination.stream;
   }
 
   refreshSources() {

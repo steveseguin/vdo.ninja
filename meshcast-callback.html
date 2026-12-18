@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="referrer" content="no-referrer">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Meshcast | VDO.Ninja</title>
+	<style>body{background:#141923;color:white;font:16px system-ui;text-align:center;margin:15vh auto}</style>
+</head>
+<body>
+	<p>Return to VDO.Ninja to finish connecting.</p>
+	<script>
+		var params = new URLSearchParams(location.search);
+		history.replaceState(null, "", location.pathname);
+		if (window.opener && params.get("state")) {
+			window.opener.postMessage({
+				type: "meshcast-connect",
+				state: params.get("state"),
+				code: params.get("code"),
+				error: params.get("error")
+			}, location.origin);
+			window.close();
+		}
+	</script>
+</body>
+</html>

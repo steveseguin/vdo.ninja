@@ -134,7 +134,8 @@ button {
 }
 
 .studio-switch:hover,
-.meshcast-output .panel-heading a {
+.meshcast-output .panel-heading a,
+#multistream-output .output-help a {
 	color: var(--accent);
 }
 
@@ -1623,6 +1624,21 @@ button {
 	line-height: 1.4;
 }
 
+.meshcast-output .panel-heading .button {
+	min-height: 0;
+	padding: 3px 0;
+	color: var(--accent);
+	background: none;
+	border: 0;
+	text-decoration: underline;
+	font-size: 0.78rem;
+	flex: none;
+}
+.meshcast-output h2, #multistream-output .output-help, #multistream-output .meshcast-storage { overflow-wrap: anywhere; }
+#multistream-output .multistream-error, #multistream-output .status-pill[data-state="warning"] { color: var(--warning); }
+#multistream-output[hidden] + #meshcast-manual[hidden] + .field-row { margin-top: 16px; }
+#multistream-output .meshcast-storage + .output-actions { margin-top: 8px; }
+#multistream-output .meshcast-storage + .meshcast-storage { margin-top: 4px; }
 #meshcast-help {
 	margin-bottom: 0;
 }

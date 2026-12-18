@@ -9,7 +9,8 @@ import {
   convertBlobToWav,
 } from '../core/index.js?v=20261018.1';
 import { AudioRecoveryWriter, listAudioRecoverySessions, loadRecoveryTrack, clearAudioRecoverySession } from './audio-recovery.js?v=1';
-import { IcecastPublisher, ICECAST_MIME_OPTIONS } from './icecast-publisher.js?v=5';
+import { IcecastPublisher, ICECAST_MIME_OPTIONS } from './icecast-publisher.js?v=6';
+import { addPodcastOutput } from './multistream.js?v=1';
 import { guestLabelText } from '../core/legacy/label-text.js?v=2';
 
 const STUDIO_ROOT_ID = 'podcast-root';
@@ -98,7 +99,7 @@ function injectStylesheet() {
   const link = document.createElement('link');
   link.id = 'podcast-studio-style';
   link.rel = 'stylesheet';
-  link.href = new URL('./studio.css?v=24', import.meta.url).toString();
+  link.href = new URL('./studio.css?v=25', import.meta.url).toString();
   document.head.appendChild(link);
 }
 
@@ -4176,6 +4177,9 @@ class PodcastStudioApp {
     });
     icecastPanel.append(icecastBody);
     isoConfigList.append(icecastPanel);
+    if (window.Meshcast && Meshcast.enabled) {
+      this.multistream = addPodcastOutput(this, isoConfigList, createElement, tr);
+    }
 
     // Summary section
     this.isoSummary = createElement('div', 'iso-config-summary');
@@ -7300,6 +7304,7 @@ class PodcastStudioApp {
       this.abortUploadsController.abort();
       this.abortUploadsController = null;
     }
+    if (this.multistream) this.multistream.dispose();
     if (this.icecastPublisher?.isLive()) {
       this.icecastPublisher.stop({ quiet: true }).catch((error) => {
         console.warn('Failed to stop Icecast publisher during dispose', error);

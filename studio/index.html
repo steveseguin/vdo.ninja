@@ -6,7 +6,7 @@
 		<title>VDO.Ninja Live Studio</title>
 		<link rel="icon" href="../media/favicon.ico" />
 		<link rel="stylesheet" href="../lineawesome/css/line-awesome.min.css" />
-		<link rel="stylesheet" href="./styles.css?ver=20261216-1" />
+		<link rel="stylesheet" href="./styles.css?ver=20261218-1" />
 	</head>
 	<body>
 		<div id="studio-root" class="studio-shell" data-state="setup">
@@ -284,7 +284,8 @@
 							<button type="button" class="button button--secondary" id="open-scene" data-translate="studio-open-scene-link">Open Scene Link</button>
 							<button type="button" class="button button--secondary" id="record-scene" data-translate="studio-open-recorder">Open Recorder</button>
 						</div>
-						<section class="meshcast-output" aria-labelledby="meshcast-heading">
+						<section class="meshcast-output" id="multistream-output" aria-label="Multistream" hidden></section>
+						<section class="meshcast-output" id="meshcast-manual" aria-labelledby="meshcast-heading" hidden>
 							<div class="panel-heading">
 								<h2 id="meshcast-heading" data-translate="studio-meshcast-restream">Meshcast Restream</h2>
 								<a href="https://app.meshcast.io/docs/restreaming" target="_blank" rel="noopener noreferrer" data-translate="studio-restream-guide">Guide</a>
@@ -325,6 +326,7 @@
 		</div>
 
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
-		<script type="module" src="./app.js?ver=20261216-2"></script>
+		<script src="../meshcast.js?ver=1"></script>
+		<script type="module" src="./app.js?ver=20261218-1"></script>
 	</body>
 </html>

@@ -765,6 +765,63 @@ button.hint {
 	background-color: #673100 !important;
 }
 
+#meshcastMenu.in-room {
+	display: block;
+	margin: 5px 0 8px;
+	color: inherit;
+}
+#meshcastMenu.in-room .region-label, #meshcastRegion[hidden] { display: none; }
+#meshcastMenu select { max-width: 145px; }
+#meshcastMenu button { padding: 4px 7px; }
+#meshcastAccount {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex-wrap: wrap;
+	max-width: 392px;
+	vertical-align: middle;
+}
+#meshcastRegion:not([hidden]) + #meshcastAccount:not(:empty) { margin-left: 4px; }
+#meshcastAccount > span, .meshcast-guest > span {
+	max-width: 175px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+#meshcastMenu.in-room #meshcastAccount { max-width: 100%; }
+#meshcastMenu.in-room #meshcastAccount.meshcast-selected { display: grid; grid-template-columns: 97px minmax(0, 1fr); width: max-content; }
+#meshcastMenu.in-room .meshcast-details { grid-area: 1 / 2; justify-self: start; }
+#meshcastMenu.in-room #meshcastAccount select { grid-row: 2; }
+#meshcastAccount > span { max-width: 195px; }
+#meshcastAccount > .meshcast-fixed, .controlsGrid .meshcast-guest > span.meshcast-fixed {
+	grid-row: 2;
+	flex: 1 1 auto;
+	max-width: 145px;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	font-weight: normal;
+	font-size: 14px;
+}
+.controlsGrid .meshcast-guest > span { flex-basis: 100%; max-width: 100%; }
+#meshcastAccount > .meshcast-issue {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	grid-column: 1 / -1;
+	font-size: 14px;
+	max-width: 100%;
+	white-space: normal;
+}
+.controlsGrid .row.meshcast-switch { gap: 2px; }
+.controlsGrid .meshcast-switch button:first-child, .controlsGrid .meshcast-guest select {
+	min-width: 0;
+	flex: 1;
+}
+.controlsGrid .row.two > .meshcast-guest {
+	flex: 1 1 100%;
+	align-items: center;
+	font-size: 13px;
+}
 #meshcastMenu{
 	display: inline-block;
 	color: #e0dfdf;
