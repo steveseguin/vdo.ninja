@@ -69,7 +69,8 @@ jobs:
               const data=records.get(id)||(id==='recover'&&times ? [{packetloss:'0.00'}] : synthetic[id]);
               return r.fulfill({status:data?200:404,headers,body:JSON.stringify(data||{})});
              }
-             if(u.origin!==origin)return r.abort();
+             if(u.origin==='https://vdo.ninja'&&u.pathname==='/results')return r.fulfill({status:302,headers:{location:origin+'/results.html'+u.search}});
+           if(u.origin!==origin)return r.abort();
              const pages={'/check.html':html.check,'/check.css':html.css,'/before.html':html.before,'/results.html':html.after};
              if(pages[u.pathname])return r.fulfill({contentType:u.pathname==='/check.css'?'text/css; charset=utf-8':'text/html; charset=utf-8',body:pages[u.pathname]});
              if(u.pathname==='/index.html')return r.fulfill({contentType:'text/html',body:'<!doctype html><p>Simulated feed</p>'});
