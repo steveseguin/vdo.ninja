@@ -20912,6 +20912,24 @@ function updateRemoteSceneMuteState(UUID, muted, status) {
 }
 
 var finishMicTouchPress = null;
+var micMuteGestureRevision = 0;
+
+// A new explicit mute/unmute takes precedence over a still-held toolbar press.
+// Do not call this for passive re-application to a new audio track.
+function noteExplicitMicMuteIntent() {
+	micMuteGestureRevision++;
+	if (finishMicTouchPress) {
+		finishMicTouchPress();
+	}
+}
+
+// Touchend still targets its starting element, so judge release by position.
+function micReleasedOutside(button, point) {
+	if (!button || !point || !Number.isFinite(point.clientX) || !Number.isFinite(point.clientY)) {
+		return false;
+	}
+	return !button.contains(document.elementFromPoint(point.clientX, point.clientY));
+}
 
 function toggleMute(apply = false, event = false) {
 	if (session.director && !session.directorEnabledPPT) {
@@ -20921,6 +20939,8 @@ function toggleMute(apply = false, event = false) {
 
 	var touch = event && event.type === "touchstart" && event.changedTouches && event.changedTouches[0];
 	var timeStart = Date.now();
+	var origin = event && event.currentTarget;
+	var toolbarButton = origin && origin.id === "mutebutton" ? origin : null;
 	if (!apply && touch) {
 		// Only the initiating finger owns this temporary change.
 		if (finishMicTouchPress) {
@@ -20937,7 +20957,8 @@ function toggleMute(apply = false, event = false) {
 			for (var i = 0; i < e.changedTouches.length; i++) {
 				if (e.changedTouches[i].identifier === touchId) {
 					finishTouch();
-					if ((e.type === "touchcancel" || Date.now() - timeStart >= 300) && (session.muted == true) !== wasMuted) {
+					if ((e.type === "touchcancel" || Date.now() - timeStart >= 300 ||
+						micReleasedOutside(toolbarButton, e.changedTouches[i])) && (session.muted == true) !== wasMuted) {
 						toggleMute();
 					}
 					return;
@@ -20954,15 +20975,29 @@ function toggleMute(apply = false, event = false) {
 		}
 		if (event && event.type !== "touchstart") {
 			var mouseUp = document.onmouseup;
-			document.onmouseup = function () {
+			var primaryToolbarPress = !apply && toolbarButton && event.type === "mousedown" && event.button === 0;
+			var pressRevision = micMuteGestureRevision + 1;
+			var wasMutedOnMouseDown = session.muted == true;
+			document.onmouseup = function (e) {
+				if (primaryToolbarPress && e && e.button !== 0) {
+					return;
+				}
 				document.onmouseup = mouseUp;
-				if (Date.now() - timeStart >= 500) {
+				if (primaryToolbarPress) {
+					if (micMuteGestureRevision === pressRevision && (session.muted == true) !== wasMutedOnMouseDown &&
+						(Date.now() - timeStart >= 500 || micReleasedOutside(toolbarButton, e))) {
+						toggleMute();
+					}
+				} else if (Date.now() - timeStart >= 500) {
 					toggleMute();
 				}
 			};
 		}
 	}
 
+	if (!apply) {
+		micMuteGestureRevision++;
+	}
 	if (apply) {
 		session.muted = !session.muted; // we flip here as we are going to flip again in a second.
 	}
@@ -75171,11 +75206,13 @@ function setupCommands() {
 	commands.mic = function (value = null, value2 = null) {
 		if (value === true) {
 			// unmute
+			noteExplicitMicMuteIntent();
 			session.muted = false; // set
 			log(session.muted);
 			toggleMute(true); // apply
 		} else if (value === false) {
 			// mute
+			noteExplicitMicMuteIntent();
 			session.muted = true; // set
 			log(session.muted);
 			toggleMute(true); // apply
