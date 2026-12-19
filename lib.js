@@ -36884,9 +36884,15 @@ function drawMeshcastMenu(view) {
 	fitMeshcastMenu();
 }
 
+function closeGuestMeshcastOptions(except) {
+	document.querySelectorAll(".meshcast-guest").forEach(function (row) {
+		if (row !== except) row.remove();
+	});
+}
+
 function meshcastAccountDetails(row, kind, back) {
 	var account = meshcastAccounts[kind];
-	var preview = account.preview;
+	var preview = row.meshcastCheck ? row.meshcastCheck.preview : account.preview;
 	var text = document.createElement("span");
 	text.textContent = account.grant.label;
 	if (preview && preview.remaining_gb != null) text.textContent += " · " + Number(Number(preview.remaining_gb).toFixed(1)) + " GB left";
@@ -36896,9 +36902,9 @@ function meshcastAccountDetails(row, kind, back) {
 	change.disabled = kind === "camera" && !!(session.whipOutput || session.meshcast2Pending);
 	meshcastButton(row, "Disconnect", function () {
 		meshcastAccounts[kind] = null;
+		if (kind === "guests") closeGuestMeshcastOptions();
 		if (meshcastTarget === kind) meshcastTarget = kind === "camera" ? "guests" : "camera";
 		drawMeshcastMenu();
-		if (row.classList.contains("meshcast-guest")) row.remove();
 	});
 	meshcastButton(row, "Back", back, "times");
 }
@@ -36906,10 +36912,13 @@ function meshcastAccountDetails(row, kind, back) {
 async function connectDirectorMeshcast(kind, row) {
 	var guest = row.classList.contains("meshcast-guest");
 	var uuid = row.dataset.uuid;
+	var previous = meshcastAccounts[kind];
 	row.textContent = "Connecting…";
 	try {
 		var grant = await Meshcast.connect(kind);
+		if (!row.isConnected || previous !== meshcastAccounts[kind]) return;
 		if (grant) {
+			if (kind === "guests") closeGuestMeshcastOptions(row);
 			if (!guest) meshcastTarget = kind;
 			meshcastAccounts[kind] = { grant: grant, id: {} };
 			return checkDirectorMeshcast(kind, "", row);
@@ -36923,25 +36932,30 @@ async function connectDirectorMeshcast(kind, row) {
 
 async function checkDirectorMeshcast(kind, server, row) {
 	var account = meshcastAccounts[kind];
-	var check = account.grant.check(server);
+	if (!account || !row.isConnected) return;
+	var guest = row.classList.contains("meshcast-guest");
+	// Each open guest keeps its selection. Only the latest request updates the default.
+	var check = { server: server, preview: null };
+	if (guest) row.meshcastCheck = check;
+	else account.preview = null;
 	account.check = check;
 	account.server = server;
-	account.preview = null;
 	row.textContent = "Checking…";
 	try {
-		var preview = await check;
-		if (account.check !== check) return;
-		account.preview = preview;
-		account.server = preview.server_id || server;
-		account.error = Meshcast.problem(preview, kind);
+		check.preview = await account.grant.check(server);
+		check.server = check.preview.server_id || server;
+		check.error = Meshcast.problem(check.preview, kind);
 	} catch (e) {
-		if (account.check !== check) return;
-		account.preview = null;
-		account.error = e.message;
+		check.error = e.message;
 	}
 	if (account !== meshcastAccounts[kind]) return;
-	drawMeshcastMenu();
-	if (row.classList.contains("meshcast-guest")) showGuestAccount(row.dataset.uuid, row);
+	if (account.check === check) {
+		account.preview = check.preview;
+		account.server = check.server;
+		account.error = check.error;
+		drawMeshcastMenu();
+	}
+	if (guest && row.meshcastCheck === check) showGuestAccount(row.dataset.uuid, row);
 }
 
 function showGuestAccount(uuid, row, details) {
@@ -36957,26 +36971,28 @@ function showGuestAccount(uuid, row, details) {
 	if (!account) {
 		meshcastButton(row, "Sign in to Meshcast", function () { connectDirectorMeshcast("guests", row); }).style.flex = "1";
 	} else {
-		var preview = account.preview;
+		var check = row.meshcastCheck;
+		var preview = check.preview;
 		if (preview && preview.servers.length) {
 			var select = directorMeshcastServer(preview);
 			if (select.tagName === "SELECT") select.onchange = function () { checkDirectorMeshcast("guests", select.value, row); };
 			row.appendChild(select);
 		}
-		if (account.error) {
-			row.append(account.error);
-			meshcastButton(row, "Retry", function () { checkDirectorMeshcast("guests", account.server, row); }, "sync");
+		if (check.error) {
+			row.append(check.error);
+			meshcastButton(row, "Retry", function () { checkDirectorMeshcast("guests", check.server, row); }, "sync");
 		} else if (preview && !peer.meshcastStatus.on) {
 			var use = meshcastButton(row, "Use", async function () {
-				if (account !== meshcastAccounts.guests || preview !== account.preview) return showGuestAccount(uuid, row);
+				if (!use.isConnected || account !== meshcastAccounts.guests) return;
 				use.disabled = true;
 				try {
 					var url = await account.grant.ticket(preview);
-					if (!row.isConnected || account !== meshcastAccounts.guests || session.rpcs[uuid] !== peer) return;
-					if (preview !== account.preview || !peer.meshcastStatus.relay || !peer.meshcastStatus.available || peer.meshcastStatus.on || peer.meshcastStatus.busy || !session.sendRequest({ meshcastRelay: url }, uuid)) throw new Error("Guest unavailable.");
+					if (!use.isConnected || account !== meshcastAccounts.guests || session.rpcs[uuid] !== peer) return;
+					if (!peer.meshcastStatus.relay || !peer.meshcastStatus.available || peer.meshcastStatus.on || peer.meshcastStatus.busy || !session.sendRequest({ meshcastRelay: url }, uuid)) throw new Error("Guest unavailable.");
 					peer.meshcastSponsor = { preview: preview, id: account.id };
 					close();
 				} catch (error) {
+					if (!use.isConnected || account !== meshcastAccounts.guests) return;
 					promptAlt(error.message, false, false, false, 5);
 					checkDirectorMeshcast("guests", preview.server_id, row);
 				}

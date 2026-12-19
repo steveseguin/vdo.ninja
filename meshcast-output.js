@@ -123,9 +123,8 @@ export function createMeshcastOutput(render, release) {
 	}
 
 	output.channels = function () {
-		const list = output.reports.length ? output.reports : (output.preview && output.preview.enabled_destinations || []).map(item => ({ item, status: {} }));
 		const rows = [];
-		for (const { item, status, expires, timestamp } of list) {
+		for (const { item, status, expires, timestamp } of output.reports) {
 			const fresh = expires > Date.now() && status.fresh;
 			let label = "Unconfirmed";
 			let retry = 0;
@@ -167,6 +166,8 @@ export function createMeshcastOutput(render, release) {
 		const grant = output.grant;
 		const job = {};
 		active = job;
+		// A successful status response replaces the preview, even when it contains no channels.
+		output.reports = preview.enabled_destinations.map(item => ({ item, status: {} }));
 		output.error = "";
 		output.phase = "starting";
 		render();
@@ -198,7 +199,7 @@ export function createMeshcastOutput(render, release) {
 					clearTimeout(expiryTimer);
 					clearTimeout(job.timeout);
 					job.timeout = setTimeout(() => { if (active === job) stop("Publisher disconnected."); }, 15000);
-					output.reports = [];
+					for (const row of output.reports) row.expires = 0;
 					render();
 				}
 			};
