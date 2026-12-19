@@ -1,5 +1,9 @@
 const fs = require("fs");
 const path = require("path");
+const {
+  decodeHtmlEntities, unescapeSourceString, hasKeyCharacters,
+  extractAttributeValues, extractHtmlLikeTags, visitTranslatedAttributes,
+} = require("./translation-attributes");
 
 const rootDir = path.join(__dirname, "..");
 const translationsDir = path.join(rootDir, "translations");
@@ -23,146 +27,18 @@ const expected = {
   placeholders: new Set(),
 };
 
-function decodeHtmlEntities(value) {
-  const namedEntities = {
-    amp: "&",
-    apos: "'",
-    gt: ">",
-    lt: "<",
-    nbsp: " ",
-    quot: "\"",
-  };
-
-  return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, entity) => {
-    if (entity[0] === "#") {
-      const isHex = entity[1] && entity[1].toLowerCase() === "x";
-      const codePoint = parseInt(entity.slice(isHex ? 2 : 1), isHex ? 16 : 10);
-      return Number.isFinite(codePoint) ? String.fromCodePoint(codePoint) : match;
-    }
-    return Object.prototype.hasOwnProperty.call(namedEntities, entity)
-      ? namedEntities[entity]
-      : match;
-  });
-}
-
-function unescapeSourceString(value) {
-  return value
-    .replace(/\\(["'])/g, "$1")
-    .replace(/\\n/g, "\n")
-    .replace(/\\r/g, "\r")
-    .replace(/\\t/g, "\t")
-    .replace(/\\\\/g, "\\");
-}
-
-function keyFromVisibleText(value) {
-  return decodeHtmlEntities(unescapeSourceString(value))
-    .replace(/[\W]+/g, "-")
-    .toLowerCase();
-}
-
-function extractAttributeValues(source, attributeName) {
-  const values = [];
-  const escapedName = attributeName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const matcher = new RegExp(`\\b${escapedName}\\s*=\\s*`, "gi");
-  let match;
-
-  while ((match = matcher.exec(source)) !== null) {
-    let index = matcher.lastIndex;
-    while (index < source.length && /\s/.test(source[index])) {
-      index += 1;
-    }
-
-    let value = "";
-    const first = source[index];
-    const second = source[index + 1];
-
-    if ((first === "\\" && (second === "\"" || second === "'"))) {
-      const close = `\\${second}`;
-      index += 2;
-      const end = source.indexOf(close, index);
-      if (end === -1) {
-        continue;
-      }
-      value = source.slice(index, end);
-      matcher.lastIndex = end + close.length;
-    } else if (first === "\"" || first === "'") {
-      const close = first;
-      index += 1;
-      let end = index;
-      while (end < source.length) {
-        if (source[end] === close && source[end - 1] !== "\\") {
-          break;
-        }
-        end += 1;
-      }
-      if (end >= source.length) {
-        continue;
-      }
-      value = source.slice(index, end);
-      matcher.lastIndex = end + 1;
-    } else {
-      let end = index;
-      while (end < source.length && !/[\s>/]/.test(source[end])) {
-        end += 1;
-      }
-      value = source.slice(index, end);
-      matcher.lastIndex = end;
-    }
-
-    values.push(value);
-  }
-
-  return values;
-}
-
-function extractHtmlLikeTags(source) {
-  const tags = [];
-
-  for (let index = 0; index < source.length; index += 1) {
-    if (source[index] !== "<" || !/[a-zA-Z/!]/.test(source[index + 1] || "")) {
-      continue;
-    }
-
-    const end = source.indexOf(">", index + 1);
-    if (end === -1) {
-      break;
-    }
-
-    tags.push(source.slice(index, end + 1));
-    index = end;
-  }
-
-  return tags;
-}
-
-function hasKeyCharacters(key) {
-  return /[a-z0-9_]/i.test(key);
-}
-
 function addExpectedKeysFromSource(filePath) {
   const source = fs.readFileSync(filePath, "utf8");
-  const htmlSource = extractHtmlLikeTags(source).join("\n");
+  const tags = extractHtmlLikeTags(source);
 
-  extractAttributeValues(htmlSource, "data-translate").forEach((value) => {
+  extractAttributeValues(tags.join("\n"), "data-translate").forEach((value) => {
     const key = decodeHtmlEntities(unescapeSourceString(value)).trim();
     if (key && !value.includes("${") && hasKeyCharacters(key)) {
       expected.innerHTML.add(key);
     }
   });
 
-  extractAttributeValues(htmlSource, "title").forEach((value) => {
-    const key = keyFromVisibleText(value);
-    if (key && !value.includes("${") && hasKeyCharacters(key)) {
-      expected.titles.add(key);
-    }
-  });
-
-  extractAttributeValues(htmlSource, "placeholder").forEach((value) => {
-    const key = keyFromVisibleText(value);
-    if (key && !value.includes("${") && hasKeyCharacters(key)) {
-      expected.placeholders.add(key);
-    }
-  });
+  visitTranslatedAttributes(tags, (section, key) => expected[section].add(key));
 }
 
 function readJson(filePath) {
@@ -290,7 +166,7 @@ function buildReport(currentMissing, newMissing, hasBaseline) {
   let report = "# Translation Key Check\n\n";
   report += "Expected keys were extracted from ";
   report += sourceFiles.map((file) => `\`${file}\``).join(", ");
-  report += " using the same key rules as `translations/translate.js`.\n\n";
+  report += " using the title and placeholder keys from `lib.js`.\n\n";
   report += `- innerHTML keys: ${counts.innerHTML}\n`;
   report += `- title keys: ${counts.titles}\n`;
   report += `- placeholder keys: ${counts.placeholders}\n\n`;

@@ -419,6 +419,8 @@
     "remote-global-record-start": "Grabacion remota - iniciar todo",
     "buffer-settings": "Configuración del Búfer",
     "buffer-ms-label": "Búfer (ms): ",
+    "publish-window-instructions": "Selecciona esta ventana en el selector de uso compartido del navegador. La transmisión empieza al compartirla.",
+    "close-to-stop-publishing": "Cierra esta ventana para detener la transmisión.",
     "publish-settings": "Configuración de publicación",
     "remote-control-obs-menu": "Controlador remoto para OBS Studio",
     "apply-new-guest-settings": "Aplicar configuración",
@@ -782,7 +784,7 @@
     "isolate-to-audio-channel-1": "Aislar al canal de audio 1",
     "isolate-to-audio-channel-2": "Aislar al canal de audio 2",
     "isolate-to-audio-channel-3": "Aislar al canal de audio 3",
-    "isolate-to-audio-channel-4": "Aislar al canal de audio 4",
+    "isolate-to-audio-channel-4": "El canal 4 lleva los graves (LFE) en el modo 7.1 de OBS. Usa otro canal para la voz.",
     "isolate-to-audio-channel-5": "Aislar al canal de audio 5",
     "isolate-to-audio-channel-6": "Aislar al canal de audio 6",
     "isolate-to-audio-channel-7": "Aislar al canal de audio 7",
@@ -990,6 +992,7 @@
     "let-the-guest-choose-audio-only-joining": "Let the guest choose audio-only joining",
     "local-to-this-browser-and-selected-remote-stream-normal-webrtc-buffering-is-browser-limited-chunked-mode-uses-a-separate-buffer-": "Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer.",
     "made-in-canada": "Made in Canada",
+    "source-code-via-github": "Código fuente en GitHub",
     "mute-all-guests-in-room-toggle-": "Silenciar a todos los invitados de la sala (alternar)",
     "open-mesh-network-debug-visualization-to-see-p2p-connections-between-guests": "Open mesh network debug visualization to see P2P connections between guests",
     "opens-in-new-window": "Opens in new window",
@@ -1059,6 +1062,7 @@
     "enter-room-name-here": "Introduce el nombre de la Sala aquí",
     "-alice-email-company-com": "@alice, email:*@company.com",
     "enter-username-or-email-pattern-e-g-johndoe-email-company-com-": "Enter username or email pattern (e.g., @johndoe, email:*@company.com)",
+    "https-": "https://",
     "https-example-com-path-whep": "https://example.com/path/whep"
   },
   "miscellaneous": {

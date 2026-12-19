@@ -249,6 +249,8 @@
     "remote-global-record-start": "Nagranie zdalne - start wszystkich",
     "buffer-settings": "Ustawienia bufora",
     "buffer-ms-label": "Bufor (ms): ",
+    "publish-window-instructions": "Wybierz to okno w oknie dialogowym udostępniania przeglądarki. Transmisja rozpocznie się po udostępnieniu okna.",
+    "close-to-stop-publishing": "Zamknij to okno, aby zakończyć transmisję.",
     "publish-settings": "Ustawienia publikowania",
     "remote-control-obs-menu": "Zdalny kontroler dla OBS Studio",
     "apply-new-guest-settings": "Zastosuj ustawienia",
@@ -608,7 +610,7 @@
     "isolate-to-audio-channel-1": "Izoluj do kanału audio 1",
     "isolate-to-audio-channel-2": "Izoluj do kanału audio 2",
     "isolate-to-audio-channel-3": "Izoluj do kanału audio 3",
-    "isolate-to-audio-channel-4": "Izoluj do kanału audio 4",
+    "isolate-to-audio-channel-4": "Kanał 4 przenosi niskie częstotliwości (LFE) w trybie 7.1 w OBS. Do przesyłania głosu użyj innego kanału.",
     "isolate-to-audio-channel-5": "Izoluj do kanału audio 5",
     "isolate-to-audio-channel-6": "Izoluj do kanału audio 6",
     "isolate-to-audio-channel-7": "Izoluj do kanału audio 7",
@@ -838,6 +840,7 @@
     "let-the-guest-choose-audio-only-joining": "Let the guest choose audio-only joining",
     "local-to-this-browser-and-selected-remote-stream-normal-webrtc-buffering-is-browser-limited-chunked-mode-uses-a-separate-buffer-": "Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer.",
     "made-in-canada": "Made in Canada",
+    "source-code-via-github": "Kod źródłowy na GitHubie",
     "mute-all-guests-in-room-toggle-": "Wycisz wszystkich gości w pokoju (przełącznik)",
     "open-mesh-network-debug-visualization-to-see-p2p-connections-between-guests": "Open mesh network debug visualization to see P2P connections between guests",
     "opens-in-new-window": "Opens in new window",
@@ -905,6 +908,7 @@
     "enter-room-name-here": "Wpisz tutaj nazwę pokoju",
     "-alice-email-company-com": "@alice, email:*@company.com",
     "enter-username-or-email-pattern-e-g-johndoe-email-company-com-": "Enter username or email pattern (e.g., @johndoe, email:*@company.com)",
+    "https-": "https://",
     "https-example-com-path-whep": "https://example.com/path/whep"
   },
   "miscellaneous": {

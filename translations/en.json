@@ -1004,6 +1004,7 @@
     "let-the-guest-choose-audio-only-joining": "Let the guest choose audio-only joining",
     "local-to-this-browser-and-selected-remote-stream-normal-webrtc-buffering-is-browser-limited-chunked-mode-uses-a-separate-buffer-": "Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer.",
     "made-in-canada": "Made in Canada",
+    "source-code-via-github": "Source code on GitHub",
     "open-mesh-network-debug-visualization-to-see-p2p-connections-between-guests": "Open mesh network debug visualization to see P2P connections between guests",
     "opens-in-new-window": "Opens in new window",
     "remote-guest-plays-out-midi-events-on-ch-1only-": "Remote guest plays out MIDI events on Ch 1only.",
@@ -1065,6 +1066,7 @@
     "enter-room-name-here": "Enter Room name here",
     "-alice-email-company-com": "@alice, email:*@company.com",
     "enter-username-or-email-pattern-e-g-johndoe-email-company-com-": "Enter username or email pattern (e.g., @johndoe, email:*@company.com)",
+    "https-": "https://",
     "https-example-com-path-whep": "https://example.com/path/whep"
   },
   "miscellaneous": {

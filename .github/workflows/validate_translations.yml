@@ -1,26 +1,8 @@
 name: Validate translations
 
+# CI Tests already checks every develop push and pull request.
 on:
-  push:
-    branches:
-      - develop
-    paths:
-      - ".github/ci-checkTranslationKeys.js"
-      - ".github/ci-validateTranslations.js"
-      - "index.html"
-      - "main.js"
-      - "translations/translate.js"
-      - "translations/*.json"
-  pull_request:
-    branches:
-      - develop
-    paths:
-      - ".github/ci-checkTranslationKeys.js"
-      - ".github/ci-validateTranslations.js"
-      - "index.html"
-      - "main.js"
-      - "translations/translate.js"
-      - "translations/*.json"
+  workflow_dispatch:
 
 permissions:
   contents: read

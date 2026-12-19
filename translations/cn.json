@@ -249,6 +249,8 @@
     "remote-global-record-start": "Remote record - start all",
     "buffer-settings": "缓冲设置",
     "buffer-ms-label": "缓冲 (ms): ",
+    "publish-window-instructions": "在浏览器的共享选择器中选择此窗口。共享后即开始推流。",
+    "close-to-stop-publishing": "关闭此窗口即可停止推流。",
     "publish-settings": "发布设置",
     "remote-control-obs-menu": "OBS Studio 远程控制菜单",
     "apply-new-guest-settings": "应用新嘉宾设置",
@@ -608,7 +610,7 @@
     "isolate-to-audio-channel-1": "隔离到音频通道 1",
     "isolate-to-audio-channel-2": "隔离到音频通道 2",
     "isolate-to-audio-channel-3": "隔离到音频通道 3",
-    "isolate-to-audio-channel-4": "隔离到音频通道 4",
+    "isolate-to-audio-channel-4": "在 OBS 的 7.1 声道模式下，声道 4 用于低频效果（LFE）。请使用其他声道传输人声。",
     "isolate-to-audio-channel-5": "隔离到音频通道 5",
     "isolate-to-audio-channel-6": "隔离到音频通道 6",
     "isolate-to-audio-channel-7": "隔离到音频通道 7",
@@ -816,6 +818,7 @@
     "let-the-guest-choose-audio-only-joining": "Let the guest choose audio-only joining",
     "local-to-this-browser-and-selected-remote-stream-normal-webrtc-buffering-is-browser-limited-chunked-mode-uses-a-separate-buffer-": "Local to this browser and selected remote stream. Normal WebRTC buffering is browser-limited; chunked mode uses a separate buffer.",
     "made-in-canada": "Made in Canada",
+    "source-code-via-github": "GitHub 上的源代码",
     "mute-all-guests-in-room-toggle-": "将房间内所有嘉宾静音（切换）",
     "open-mesh-network-debug-visualization-to-see-p2p-connections-between-guests": "Open mesh network debug visualization to see P2P connections between guests",
     "opens-in-new-window": "Opens in new window",
@@ -883,6 +886,7 @@
     "enter-room-name-here": "在此处输入房间名称",
     "-alice-email-company-com": "@alice, email:*@company.com",
     "enter-username-or-email-pattern-e-g-johndoe-email-company-com-": "Enter username or email pattern (e.g., @johndoe, email:*@company.com)",
+    "https-": "https://",
     "https-example-com-path-whep": "https://example.com/path/whep"
   },
   "miscellaneous": {

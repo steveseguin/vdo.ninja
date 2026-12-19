@@ -58,15 +58,15 @@ allItems.forEach((ele) => {
 
 const defaultTransTitles = {};
 allTitles.forEach((ele) => {
-    const key = ele.title.replace(/[\W]+/g, "-").toLowerCase();
+    const key = ele.dataset.key || ele.title.replace(/[\W]+/g, "-").toLowerCase();
     ele.dataset.key = key;
     defaultTransTitles[key] = ele.title;
 });
 
 const defaultTransPlaceholders = {};
 allPlaceholders.forEach((ele) => {
-    const key = ele.placeholder.replace(/[\W]+/g, "-").toLowerCase();
-    ele.dataset.key = key;
+    const key = ele.dataset.placeholderKey || ele.placeholder.replace(/[\W]+/g, "-").toLowerCase();
+    ele.dataset.placeholderKey = key;
     defaultTransPlaceholders[key] = ele.placeholder;
 });
 
@@ -100,7 +100,7 @@ for (const lang of updateList) {
             });
 
             allPlaceholders.forEach(ele => {
-                const key = ele.dataset.key;
+                const key = ele.dataset.placeholderKey;
                 if (!(key in outputTrans.placeholders)) {
                     outputTrans.placeholders[key] = defaultTransPlaceholders[key];
                 }

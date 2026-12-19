@@ -8,6 +8,10 @@ on:
     branches:
       - develop
 
+concurrency:
+  group: translation-check-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
