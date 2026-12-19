@@ -1280,11 +1280,12 @@
 					div.textContent = partial ? "Test ended early. These results are partial." : "Test complete";
 					div.tabIndex = -1;
 					if (focusWasOnStop) div.focus();
-					document.getElementById("graphs").classList.remove("hidden");
+					if (shareResults) document.getElementById("graphs").classList.remove("hidden");
 					var payload = JSON.stringify(logged);
 
 					var status = document.createElement("p");
 					status.setAttribute("role", "status");
+					status.tabIndex = -1;
 					buttonContainer.appendChild(status);
 
 					var retry = document.createElement("button");
@@ -1297,8 +1298,9 @@
 					function saveResults() {
 						if (saving) return;
 						saving = true;
-						retry.disabled = true;
 						status.textContent = "Saving results…";
+						if (document.activeElement === retry) status.focus();
+						retry.disabled = true;
 						function failed() {
 							saving = false;
 							status.textContent = "Could not confirm that results were saved. Retry without running the test again.";
