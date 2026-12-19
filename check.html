@@ -332,10 +332,13 @@
 			var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 			var previousResolution;
 			var timer= null;
+			var completionTimeout = null;
+			var senderStatsInterval = null;
 			
 			var statsSent = false;
 
 			eventer(messageEvent, function (e) {
+				if (timer > 90) return;
 				if ("action" in e.data) {
 				
 					if (e.data.action == "available-speedtest-servers"){
@@ -375,9 +378,9 @@
 						showdetails.innerText = "Show testing details";
 						buttonContainer.appendChild(showdetails);
 						
-						setTimeout(function(button){
-							button.click();
-						}, 90000,button);
+						completionTimeout = setTimeout(function () {
+							finishGuestCheck(false);
+						}, 90000);
 					}
 
 					if (e.data.action == "setVideoBitrate") {
@@ -1186,11 +1189,11 @@
 				document.getElementById("container").appendChild(feeds);
 				document.getElementById("feeds").appendChild(iframeContainer);
 				
-				setInterval(function (iframe1) {
+				senderStatsInterval = setInterval(function (iframe1) {
 					try {
 						iframe1.contentWindow.postMessage({ getStats: true }, "*");
 					} catch(e){
-						clearInterval(this);
+						clearInterval(senderStatsInterval);
 					}
 				}, 1000, iframe1);
 				
@@ -1199,6 +1202,7 @@
 			var buttonContainer = document.createElement("div");
 			buttonContainer.id = "controls";
 			var button = document.createElement("button");
+			var finishGuestCheck;
 
 			function loadIframe2(zone="") {
 				
@@ -1251,44 +1255,94 @@
 				button.innerHTML = "Abort the test";
 				
 				button.style.display = "none";
-				button.onclick = function (){
-				
-					logData(statsSent);
-					
-					if (!recordResults){
-						recordResults = "results_"+streamID;
-						var safeRecordResults = recordResults.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); // sid comes from the URL
-						document.getElementById("container").innerHTML = "<br />Link to results: <a target='_blank' href='https://vdo.ninja/results?id="+safeRecordResults+"'>https://vdo.ninja/results?id="+safeRecordResults+"</a><br /><br /><small><i>Results are anonymous and deleted after 7-days</i></small><br /><br /><br />Final Test Results:<br />";
-						document.getElementById("graphs").classList.remove('hidden');
-					} 
-					var request = new XMLHttpRequest();
-					request.open('POST', "https://record.vdo.workers.dev/?name="+recordResults);
-					try {
-						request.send(JSON.stringify(logged));
-					} catch(e){
-						console.error(e);
-					}
-					
+				var completed = false;
+				finishGuestCheck = function (partial) {
+					if (completed) return;
+					completed = true;
 					timer = 91;
-					div.innerHTML = "Test ended";
+					clearTimeout(completionTimeout);
 					clearInterval(interval);
-					
-					try{
-						if (iframe){
-								iframe.contentWindow.postMessage({ close: true }, "*");
+					clearInterval(senderStatsInterval);
+
+					logData(statsSent);
+					var shareResults = !recordResults;
+					var reportName = recordResults || "results_" + streamID;
+					var query = encodeURIComponent(reportName);
+
+					[iframe1, iframe].forEach(function (frame) {
+						try { frame.contentWindow.postMessage({ close: true }, "*"); } catch (e) {}
+						frame.remove();
+					});
+					document.getElementById("feeds").hidden = true;
+					var focusWasOnStop = document.activeElement === button;
+					button.remove();
+					div.textContent = partial ? "Test ended early. These results are partial." : "Test complete";
+					div.tabIndex = -1;
+					if (focusWasOnStop) div.focus();
+					document.getElementById("graphs").classList.remove("hidden");
+					var payload = JSON.stringify(logged);
+
+					var status = document.createElement("p");
+					status.setAttribute("role", "status");
+					buttonContainer.appendChild(status);
+
+					var retry = document.createElement("button");
+					retry.type = "button";
+					retry.textContent = "Retry saving results";
+					retry.hidden = true;
+					buttonContainer.appendChild(retry);
+
+					var saving = false;
+					function saveResults() {
+						if (saving) return;
+						saving = true;
+						retry.disabled = true;
+						status.textContent = "Saving results…";
+						function failed() {
+							saving = false;
+							status.textContent = "Could not confirm that results were saved. Retry without running the test again.";
+							retry.hidden = false;
+							retry.disabled = false;
 						}
-						button.remove();
-						iframe1.remove();
-						iframe.remove();
-						feeds.style.display = "none";
-					} catch(e){};
+						try {
+							var request = new XMLHttpRequest();
+							request.open("POST", "https://record.vdo.workers.dev/?name=" + query);
+							request.timeout = 15000;
+							request.onload = function () {
+								if (request.status < 200 || request.status >= 300) {
+									failed();
+									return;
+								}
+								status.textContent = "Results saved.";
+								retry.hidden = true;
+								if (shareResults) {
+									var link = document.createElement("a");
+									link.href = "https://vdo.ninja/results?id=" + query;
+									link.target = "_blank";
+									link.rel = "noopener";
+									link.textContent = "Open saved results";
+									buttonContainer.appendChild(link);
+									var retention = document.createElement("p");
+									retention.textContent = "Results are anonymous and deleted after 7 days.";
+									buttonContainer.appendChild(retention);
+								}
+							};
+							request.onerror = request.ontimeout = request.onabort = failed;
+							request.send(payload);
+						} catch (e) {
+							failed();
+						}
+					}
+					retry.addEventListener("click", saveResults);
+					saveResults();
 				};
+				button.onclick = function () { finishGuestCheck(true); };
 				buttonContainer.appendChild(button);
 				document.getElementById("container").appendChild(buttonContainer);
 
 				var interval = setInterval(function (iframe1) {
 					if (timer==90){
-						document.body.innerHTML = "<h1>Test complete. Thank you</h1>";
+						finishGuestCheck(false);
 						return;
 					}
 					if (timer>90){
