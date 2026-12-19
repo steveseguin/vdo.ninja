@@ -178,20 +178,20 @@
 			<div id="graphs" hidden>
 				<div class="graph">
 					<h3>Bitrate (kbps)</h3>
-					<span>0</span>
-					<canvas id="bitrate-graph"></canvas>
+					<span>Not measured</span>
+					<canvas id="bitrate-graph" hidden></canvas>
 				</div>
 
 				<div class="graph">
 					<h3>Buffer delay (ms)</h3>
-					<span>0</span>
-					<canvas id="buffer-graph"></canvas>
+					<span>Not measured</span>
+					<canvas id="buffer-graph" hidden></canvas>
 				</div>
 
 				<div class="graph">
 					<h3>Packet Loss (%)</h3>
-					<span>0</span>
-					<canvas id="packetloss-graph"></canvas>
+					<span>Not measured</span>
+					<canvas id="packetloss-graph" hidden></canvas>
 				</div>
 			</div>
 			<div id="details" hidden>
@@ -332,61 +332,56 @@
 			
 			// https://record.vdo.workers.dev/?name="+recordResults
 			
-			var QLR_1 = 0;
-			var QLR_2 = 0;
-			var QLR_3 = 0;
-			
-			var BBB = 0;
-			var counter = 0;
-			
-			var BUFF = 0;
-			var BUFFCCC = 0;
-			
-			var PAK = 0;
-			var PAKCCC = 0;
-			
-			var packetLossSpikes = 0;
-			
+			function measuredValue(value) {
+				// Saved packet loss is a decimal string; null and empty fields are not zero.
+				if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
+				var number = Number(value);
+				return Number.isFinite(number) && number >= 0 ? number : null;
+			}
+
+			function resetResultPanels() {
+				document.getElementById("container").innerHTML = "<h3>Quality Test Results</h3>";
+				document.getElementById("details").innerHTML = "";
+				bitrate.target = 2500;
+				[bitrate, buffer, packetloss].forEach(stat => {
+					var canvas = document.getElementById(stat.element);
+					canvas.hidden = true;
+					canvas.width = canvas.width;
+					canvas.previousElementSibling.textContent = "Not measured";
+				});
+			}
+
 			function process(arr) {
-				  var maxResolution = "0 x 0";
-				  console.log(arr);
-				  
-				  // Clear container
-				  document.getElementById("container").innerHTML = "<h3>Quality Test Results</h3>";
-				  
+				  var maxResolution = "";
+				  var QLR_1 = 0, QLR_2 = 0, QLR_3 = 0;
+				  var BBB = 0, counter = 0, BUFF = 0, BUFFCCC = 0, PAK = 0, PAKCCC = 0;
+				  var packetLossSpikes = 0;
+				  resetResultPanels();
+
 				  arr.forEach(data => {
-					if (!data || typeof data !== "object") {
-					  return;
+					if (!data || typeof data !== "object" || Array.isArray(data)) return;
+					var bitrateValue = measuredValue(data.bitrate);
+					if (bitrateValue !== null) {
+					  updateData("bitrate", bitrateValue);
+					  BBB += bitrateValue;
+					  counter += 1;
 					}
-					if ("bitrate" in data) {
-					  updateData("bitrate", data.bitrate);
-					  if (data.bitrate !== null) {
-						BBB += data.bitrate;
-						counter += 1;
-					  }
+					var targetValue = measuredValue(data.target);
+					if (targetValue !== null) updateData("target", targetValue);
+					var bufferValue = measuredValue(data.buffer);
+					if (bufferValue !== null) {
+					  updateData("buffer", bufferValue);
+					  BUFF += bufferValue;
+					  BUFFCCC += 1;
 					}
-					if ("target" in data) {
-					  updateData("target", data.target);
+					var lossValue = measuredValue(data.packetloss);
+					if (lossValue !== null) {
+					  updateData("packetloss", lossValue);
+					  PAK += lossValue;
+					  PAKCCC += 1;
+					  if (lossValue > 2.0) packetLossSpikes++;
 					}
-					if ("buffer" in data) {
-					  updateData("buffer", data.buffer);
-					  if (data.buffer !== null) {
-						BUFF += data.buffer;
-						BUFFCCC += 1;
-					  }
-					}
-					if (data.packetloss !== undefined && !isNaN(data.packetloss)) {
-					  updateData("packetloss", data.packetloss);
-					  if (data.packetloss !== null) {
-						PAK += parseFloat(data.packetloss) || 0;
-						PAKCCC += 1;
-					  
-						if (parseFloat(data.packetloss) > 2.0) {
-						  packetLossSpikes++;
-						}
-					  }
-					}
-					
+
 					if (data.timestart) {
 					  document.getElementById("details").innerHTML += "<br /><b>Test start time:</b> " + timeConverter(data.timestart) + "<br />";
 					}
@@ -449,7 +444,7 @@
 						//updateData("resolution", data.resolution);
 					}
 					
-					if ("QLR" in data){
+					if (typeof data.QLR === "string"){
 						if (data.QLR == "none"){
 							QLR_1 +=1;
 						} else if (data.QLR.toLowerCase() == "cpu"){
@@ -458,7 +453,7 @@
 							QLR_3 +=1;
 						}
 					}
-					if ("info" in data){
+					if (data.info && typeof data.info === "object" && !Array.isArray(data.info)){
 						if (data.info.Browser){
 							var browserName = String(data.info.Browser);
 							document.getElementById("details").innerHTML += "<br /><b>Browser used:</b> "+escapeHTML(browserName)+"<br />";
@@ -524,42 +519,57 @@
 					document.getElementById("container").innerHTML += "<p>The network quality or bandwidth may have limited the performance.</p>";
 				  }
 				  
-				  document.getElementById("container").innerHTML += "<p><b>Average video bitrate:</b> " + parseInt(BBB/counter) + "-kbps</p>";
+				  if (!counter && !BUFFCCC && !PAKCCC) {
+					document.getElementById("container").innerHTML += "<p>No video measurements were recorded.</p>";
+				  }
+				  if (!counter) {
+					document.getElementById("container").innerHTML += "<p><b>Average video bitrate:</b> Not measured</p>";
+				  } else {
+					  document.getElementById("container").innerHTML += "<p><b>Average video bitrate:</b> " + parseInt(BBB/counter) + "-kbps</p>";
+	
+					  if (BBB/counter < 500) {
+						document.getElementById("container").innerHTML += "<small><i>Did they select an active camera?</i></small><h3>Bitrate is really <span class='error'>bad</span></h3>";
+					  } else if (BBB/counter < 1000) {
+						document.getElementById("container").innerHTML += "<h3>Bitrate is poor</h3>";
+					  } else if (BBB/counter < 2000) {
+						document.getElementById("container").innerHTML += "<h3>Bitrate a bit low</h3>";
+					  } else {
+						document.getElementById("container").innerHTML += "<h3>Bitrate is <span class='success'>good</span></h3>";
+					  }
+				  }
 
-				  if (BBB/counter < 500) {
-					document.getElementById("container").innerHTML += "<small><i>Did they select an active camera?</i></small><h3>Bitrate is really <span class='error'>bad</span></h3>";
-				  } else if (BBB/counter < 1000) {
-					document.getElementById("container").innerHTML += "<h3>Bitrate is poor</h3>";
-				  } else if (BBB/counter < 2000) {
-					document.getElementById("container").innerHTML += "<h3>Bitrate a bit low</h3>";
+				  if (!BUFFCCC) {
+					document.getElementById("container").innerHTML += "<p><b>Average video buffer length:</b> Not measured</p>";
 				  } else {
-					document.getElementById("container").innerHTML += "<h3>Bitrate is <span class='success'>good</span></h3>";
+					  document.getElementById("container").innerHTML += "<p><b>Average video buffer length:</b> " + parseInt(BUFF/BUFFCCC) + "-ms</p>";
+					  
+					  if (BUFF/BUFFCCC > 500) {
+						document.getElementById("container").innerHTML += "<h3>Video delay is really <span class='error'>bad</span></h3>";
+					  } else if (BUFF/BUFFCCC > 200) {
+						document.getElementById("container").innerHTML += "<h3>Video delay is poor</h3>";
+					  } else if (BUFF/BUFFCCC > 100) {
+						document.getElementById("container").innerHTML += "<h3>Video delay is sub-optimal</h3>";
+					  } else {
+						document.getElementById("container").innerHTML += "<h3>Video delay is <span class='success'>good</span></h3>";
+					  }
 				  }
-				  
-				  document.getElementById("container").innerHTML += "<p><b>Average video buffer length:</b> " + parseInt(BUFF/BUFFCCC) + "-ms</p>";
-				  
-				  if (BUFF/BUFFCCC > 500) {
-					document.getElementById("container").innerHTML += "<h3>Video delay is really <span class='error'>bad</span></h3>";
-				  } else if (BUFF/BUFFCCC > 200) {
-					document.getElementById("container").innerHTML += "<h3>Video delay is poor</h3>";
-				  } else if (BUFF/BUFFCCC > 100) {
-					document.getElementById("container").innerHTML += "<h3>Video delay is sub-optimal</h3>";
+
+				  if (!PAKCCC) {
+					document.getElementById("container").innerHTML += "<p><b>Average video packet loss:</b> Not measured</p>";
 				  } else {
-					document.getElementById("container").innerHTML += "<h3>Video delay is <span class='success'>good</span></h3>";
+					  document.getElementById("container").innerHTML += "<p><b>Average video packet loss:</b> " + (parseInt(PAK*1000/PAKCCC)/1000.0) + "%</p>";
+					  
+					  if (PAK/PAKCCC > 3) {
+						document.getElementById("container").innerHTML += "<h3>Packet loss is extremely <span class='error'>bad</span>; Must Fix This</h3>";
+					  } else if (PAK/PAKCCC > 0.8) {
+						document.getElementById("container").innerHTML += "<h3>Packet loss is quite <span class='error'>bad</span>; expect problems with audio and video</h3>";
+					  } else if (PAK/PAKCCC > 0.15) {
+						document.getElementById("container").innerHTML += "<h3>Packet loss is a bit high; might be a testing-server issue though</h3>";
+					  } else {
+						document.getElementById("container").innerHTML += "<h3>Packet loss is <span class='success'>good</span></h3>";
+					  }
 				  }
-				  
-				  document.getElementById("container").innerHTML += "<p><b>Average video packet loss:</b> " + (parseInt(PAK*1000/PAKCCC)/1000.0) + "%</p>";
-				  
-				  if (PAK/PAKCCC > 3) {
-					document.getElementById("container").innerHTML += "<h3>Packet loss is extremely <span class='error'>bad</span>; Must Fix This</h3>";
-				  } else if (PAK/PAKCCC > 0.8) {
-					document.getElementById("container").innerHTML += "<h3>Packet loss is quite <span class='error'>bad</span>; expect problems with audio and video</h3>";
-				  } else if (PAK/PAKCCC > 0.15) {
-					document.getElementById("container").innerHTML += "<h3>Packet loss is a bit high; might be a testing-server issue though</h3>";
-				  } else {
-					document.getElementById("container").innerHTML += "<h3>Packet loss is <span class='success'>good</span></h3>";
-				  }
-				  
+
 				  if (packetLossSpikes > 0) {
 					document.getElementById("details").innerHTML += "<div class='warning'><b>Packet loss spikes detected:</b> " + packetLossSpikes + 
 					  " occurrences of packet loss > 2%<br><small><i>(Spikes in packet loss can cause video freezes or audio dropouts even if average packet loss is low)</i></small></div>";
@@ -628,14 +638,19 @@
 						} catch (e) {
 							report = null;
 						}
-						if (!Array.isArray(report) || !report.length) {
+						if (!Array.isArray(report) || !report.some(row => row && typeof row === "object" && !Array.isArray(row) && Object.keys(row).length)) {
 							failed("No readable test results were returned. Retry or check the results link.");
+							return;
+						}
+						try {
+							process(report);
+						} catch (e) {
+							failed("Could not display this report. Retry or check the results link.");
 							return;
 						}
 						document.getElementById("container").hidden = false;
 						document.getElementById("details").hidden = false;
 						document.getElementById("graphs").hidden = false;
-						process(report);
 						var heading = document.querySelector("#container h3");
 						if (heading && document.activeElement === resultsStatus) {
 							heading.tabIndex = -1;
@@ -686,12 +701,8 @@
 
 				canvas = document.getElementById(stat.element);
 				context = canvas.getContext("2d");
-
-				if (isNaN(stat.data)) {
-					stat.data = 0;
-				}
-
-				var text = (canvas.previousElementSibling.textContent = stat.data);
+				canvas.previousElementSibling.textContent = stat.data;
+				canvas.hidden = false;
 
 				var height = context.canvas.height;
 				var width = context.canvas.width;
@@ -735,17 +746,12 @@
 
 				yScale = height / stat.max;
 
-				if (stat.data > stat.max) {
-					stat.data = stat.max;
-				}
-
-				if (type == "packetloss" && stat.data == 0.0) {
-					stat.data = 0.1;
-				}
+				var plotValue = Math.min(stat.data, stat.max);
+				if (type == "packetloss" && plotValue === 0) plotValue = 0.1;
 
 
 				var x = width - 1;
-				var y = height - stat.data * yScale;
+				var y = height - plotValue * yScale;
 				var w = 1;
 
 				context.fillStyle = grd;
