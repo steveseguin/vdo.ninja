@@ -665,7 +665,7 @@ jobs:
           bDtlbmdpbmUucGxheSgpO30KCgkJPC9zY3JpcHQ+Cgk8L2JvZHk+CjwvaHRtbD4K
           END_BASE64
           cat > /tmp/after.b64 <<'END_BASE64'
-PGh0bWwgbGFuZz0iZW4iPgoJPGhlYWQ+CgkJPGxpbmsgcmVsPSJzdHlsZXNoZWV0IiBocmVmPSIuL2xpbmVhd2Vzb21lL2Nzcy9s
+          PGh0bWwgbGFuZz0iZW4iPgoJPGhlYWQ+CgkJPGxpbmsgcmVsPSJzdHlsZXNoZWV0IiBocmVmPSIuL2xpbmVhd2Vzb21lL2Nzcy9s
           aW5lLWF3ZXNvbWUubWluLmNzcyIgLz4KCQk8bGluayByZWw9InN0eWxlc2hlZXQiIGhyZWY9Ii4vY2hlY2suY3NzP3Zlcj0xIiAv
           PgoJCTxtZXRhIGNoYXJzZXQ9InV0ZjgiIC8+CgkJPGxpbmsgcmVsPSJzaG9ydGN1dCBpY29uIiBocmVmPSJkYXRhOmltYWdlL3gt
           aWNvbjssIiB0eXBlPSJpbWFnZS94LWljb24iIC8+CgkJPGxpbmsgaWQ9ImZhdmljb24xIiByZWw9Imljb24iIHR5cGU9ImltYWdl
