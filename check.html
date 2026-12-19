@@ -82,6 +82,7 @@
 			<h1>
 				Video and stream quality check
 			</h1>
+			<p>This checks your video path. Test two-way audio separately in the room you will use.</p>
 			<div id="container">
 			</div>
 			<div class="hidden" id="graphs">
@@ -332,10 +333,15 @@
 			var messageEvent = eventMethod === "attachEvent" ? "onmessage" : "message";
 			var previousResolution;
 			var timer= null;
+			var checkFinished = false;
+			var checkDeadline;
+			var publisherStatsInterval;
+			var finishCheck;
 			
 			var statsSent = false;
 
 			eventer(messageEvent, function (e) {
+				if (checkFinished) return;
 				if ("action" in e.data) {
 				
 					if (e.data.action == "available-speedtest-servers"){
@@ -352,6 +358,7 @@
 					} 
 					
 					if (e.data.action == "new-view-connection") {
+						if (!finishCheck) return;
 						if (timer===null){
 							timer = 0;
 						} else {
@@ -375,9 +382,9 @@
 						showdetails.innerText = "Show testing details";
 						buttonContainer.appendChild(showdetails);
 						
-						setTimeout(function(button){
-							button.click();
-						}, 90000,button);
+						checkDeadline = setTimeout(function(){
+							finishCheck(false);
+						}, 90000);
 					}
 
 					if (e.data.action == "setVideoBitrate") {
@@ -1138,6 +1145,8 @@
 			
 			
 			function loadIframe(zone="") {
+				if (checkFinished) return;
+				clearInterval(publisherStatsInterval);
 				// this is pretty important if you want to avoid camera permission popup problems. YOu need to load the iFRAME after  you load the parent body. A quick solution is like: <body onload=>loadIframe();"> !!!
 
 				document.getElementById("container").innerHTML = "";
@@ -1186,11 +1195,11 @@
 				document.getElementById("container").appendChild(feeds);
 				document.getElementById("feeds").appendChild(iframeContainer);
 				
-				setInterval(function (iframe1) {
+				publisherStatsInterval = setInterval(function (iframe1) {
 					try {
 						iframe1.contentWindow.postMessage({ getStats: true }, "*");
 					} catch(e){
-						clearInterval(this);
+						clearInterval(publisherStatsInterval);
 					}
 				}, 1000, iframe1);
 				
@@ -1202,7 +1211,7 @@
 
 			function loadIframe2(zone="") {
 				
-				if (document.getElementById("testframe")){
+				if (checkFinished || document.getElementById("testframe")){
 					return;
 				}
 				//document.getElementById("graphs").classList.remove('hidden');
@@ -1251,47 +1260,102 @@
 				button.innerHTML = "Abort the test";
 				
 				button.style.display = "none";
-				button.onclick = function (){
-				
-					logData(statsSent);
-					
-					if (!recordResults){
-						recordResults = "results_"+streamID;
-						var safeRecordResults = recordResults.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); // sid comes from the URL
-						document.getElementById("container").innerHTML = "<br />Link to results: <a target='_blank' href='https://vdo.ninja/results?id="+safeRecordResults+"'>https://vdo.ninja/results?id="+safeRecordResults+"</a><br /><br /><small><i>Results are anonymous and deleted after 7-days</i></small><br /><br /><br />Final Test Results:<br />";
-						document.getElementById("graphs").classList.remove('hidden');
-					} 
-					var request = new XMLHttpRequest();
-					request.open('POST', "https://record.vdo.workers.dev/?name="+recordResults);
-					try {
-						request.send(JSON.stringify(logged));
-					} catch(e){
-						console.error(e);
-					}
-					
-					timer = 91;
-					div.innerHTML = "Test ended";
+				finishCheck = function (partial) {
+					if (checkFinished) return;
+					checkFinished = true;
+					clearTimeout(checkDeadline);
 					clearInterval(interval);
-					
-					try{
-						if (iframe){
-								iframe.contentWindow.postMessage({ close: true }, "*");
-						}
-						button.remove();
-						iframe1.remove();
-						iframe.remove();
-						feeds.style.display = "none";
+					clearInterval(publisherStatsInterval);
+					timer = 91;
+
+					try {
+						iframe.contentWindow.postMessage({ close: true }, "*");
 					} catch(e){};
+					button.remove();
+					iframe1.remove();
+					iframe.remove();
+					document.getElementById("feeds").style.display = "none";
+
+					div.textContent = partial ? "Test stopped early. Results are partial." : "Test complete.";
+					if (!recordResults) document.getElementById("graphs").classList.remove('hidden');
+					var receipt = document.createElement("div");
+					var status = document.createElement("p");
+					status.setAttribute("role", "status");
+					var retry = document.createElement("button");
+					retry.type = "button";
+					retry.textContent = "Retry saving results";
+					retry.hidden = true;
+					receipt.appendChild(status);
+					receipt.appendChild(retry);
+					document.getElementById("container").insertBefore(receipt, buttonContainer);
+
+					logData(statsSent);
+					if (partial) logData({partial: true});
+					var shareResult = !recordResults;
+					var resultId = encodeURIComponent(recordResults || "results_" + streamID);
+					var payload;
+					try {
+						payload = JSON.stringify(logged);
+					} catch(e) {
+						status.textContent = "Could not prepare the results to save.";
+						return;
+					}
+					var saving = false;
+					var saved = false;
+
+					function saveReport() {
+						if (saving || saved) return;
+						saving = true;
+						retry.hidden = true;
+						status.textContent = "Saving test results…";
+						var request;
+						var pending = true;
+						function complete(success) {
+							if (!pending) return;
+							pending = false;
+							saving = false;
+							if (!success) {
+								status.textContent = "Could not confirm that the test results were saved.";
+								retry.hidden = false;
+								return;
+							}
+							saved = true;
+							status.textContent = "Test results saved.";
+							if (shareResult) {
+								var link = document.createElement("a");
+								link.href = "https://vdo.ninja/results?id=" + resultId;
+								link.textContent = "Open or share results";
+								link.target = "_blank";
+								link.rel = "noopener";
+								receipt.appendChild(link);
+								var retention = document.createElement("p");
+								retention.textContent = "Results are anonymous and deleted after 7 days.";
+								receipt.appendChild(retention);
+							}
+						}
+						try {
+							request = new XMLHttpRequest();
+							request.open("POST", "https://record.vdo.workers.dev/?name=" + resultId);
+							request.timeout = 15000;
+							request.onload = function () {
+								complete(request.status >= 200 && request.status < 300);
+							};
+							request.onerror = request.ontimeout = request.onabort = function () { complete(false); };
+							request.send(payload);
+						} catch(e) {
+							complete(false);
+						}
+					}
+
+					retry.onclick = saveReport;
+					saveReport();
 				};
+				button.onclick = function () { finishCheck(true); };
 				buttonContainer.appendChild(button);
 				document.getElementById("container").appendChild(buttonContainer);
 
 				var interval = setInterval(function (iframe1) {
-					if (timer==90){
-						document.body.innerHTML = "<h1>Test complete. Thank you</h1>";
-						return;
-					}
-					if (timer>90){
+					if (timer>=90){
 						clearInterval(interval);
 						return;
 					}
