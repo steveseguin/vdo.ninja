@@ -20914,6 +20914,15 @@ function updateRemoteSceneMuteState(UUID, muted, status) {
 var finishMicTouchPress = null;
 var micMuteGestureRevision = 0;
 
+// A new explicit mute/unmute takes precedence over a still-held toolbar press.
+// Do not call this for passive re-application to a new audio track.
+function noteExplicitMicMuteIntent() {
+	micMuteGestureRevision++;
+	if (finishMicTouchPress) {
+		finishMicTouchPress();
+	}
+}
+
 // Touchend still targets its starting element, so judge release by position.
 function micReleasedOutside(button, point) {
 	if (!button || !point || !Number.isFinite(point.clientX) || !Number.isFinite(point.clientY)) {
@@ -75197,11 +75206,13 @@ function setupCommands() {
 	commands.mic = function (value = null, value2 = null) {
 		if (value === true) {
 			// unmute
+			noteExplicitMicMuteIntent();
 			session.muted = false; // set
 			log(session.muted);
 			toggleMute(true); // apply
 		} else if (value === false) {
 			// mute
+			noteExplicitMicMuteIntent();
 			session.muted = true; // set
 			log(session.muted);
 			toggleMute(true); // apply
