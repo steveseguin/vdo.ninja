@@ -59,7 +59,7 @@
 			  margin: 0 auto;
 			}
 
-			#container {
+			#container, #results-load {
 			  background: var(--card-bg);
 			  border-radius: 2px;
 			  padding: 2rem;
@@ -162,7 +162,7 @@
 				width: 100%;
 			  }
 			}
-			#results-load[hidden], #results-retry[hidden], #graphs[hidden] { display: none; }
+			#results-load[hidden], #results-retry[hidden], #container[hidden], #details[hidden], #graphs[hidden] { display: none; }
 		</style>
 	</head>
 	<body>
@@ -174,7 +174,7 @@
 				<h3 id="results-status" role="status" tabindex="-1">Loading results…</h3>
 				<button type="button" id="results-retry" hidden>Retry loading results</button>
 			</div>
-			<div id="container"></div>
+			<div id="container" hidden></div>
 			<div id="graphs" hidden>
 				<div class="graph">
 					<h3>Bitrate (kbps)</h3>
@@ -194,7 +194,7 @@
 					<canvas id="packetloss-graph"></canvas>
 				</div>
 			</div>
-			<div id="details">
+			<div id="details" hidden>
 			</div>
 			
 		</div>
@@ -632,6 +632,8 @@
 							failed("No readable test results were returned. Retry or check the results link.");
 							return;
 						}
+						document.getElementById("container").hidden = false;
+						document.getElementById("details").hidden = false;
 						document.getElementById("graphs").hidden = false;
 						process(report);
 						var heading = document.querySelector("#container h3");
