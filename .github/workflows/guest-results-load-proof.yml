@@ -691,10 +691,10 @@ jobs:
             assert.equal(actual.length,2);assert.deepEqual(actual[0],actual[1]);
             assert.equal(actual[0][3],15000);
             await reply(p,'onload',200,body);
-            assert.equal(await state(p),prior);assert.equal(await graph(p).isVisible(),true);
+            assert.equal((await state(p)).replace('<h3 tabindex="-1">','<h3>'),prior);assert.equal(await graph(p).isVisible(),true);
             assert.equal(await status(p).isVisible(),false);assert.equal(await p.locator('#container h3').first().evaluate(e=>e===document.activeElement),true);
             assert.deepEqual(errors,[]);await shot(p,'saved');
-            console.log('READ_PROOF retry: identical GET; keyboard focus follows status and heading; legacy report renders byte-identical');
+            console.log('READ_PROOF retry: identical GET; keyboard focus follows status and heading; legacy report renders unchanged except retry focus');
             await ctx.close();
            }
            const cases=[
