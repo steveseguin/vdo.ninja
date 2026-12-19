@@ -58,7 +58,7 @@ jobs:
             await ctx.route('**/*',async r=>{
              const request=r.request(), u=new URL(request.url());
              if(u.origin==='https://record.vdo.workers.dev'&&u.pathname==='/'){
-              const headers={'access-control-allow-origin':origin,'content-type':'application/json'};
+              const headers={'access-control-allow-origin':request.headers().origin||origin,'content-type':'application/json'};
               const id=u.searchParams.get('name');
               if(request.method()==='POST'){
                const body=JSON.parse(request.postData()); posts.push({id,body}); records.set(id,body);
@@ -69,7 +69,7 @@ jobs:
               const data=records.get(id)||(id==='recover'&&times ? [{packetloss:'0.00'}] : synthetic[id]);
               return r.fulfill({status:data?200:404,headers,body:JSON.stringify(data||{})});
              }
-             if(u.origin==='https://vdo.ninja'&&u.pathname==='/results')return r.fulfill({status:302,headers:{location:origin+'/results.html'+u.search}});
+             if(u.origin==='https://vdo.ninja'&&u.pathname==='/results')return r.fulfill({contentType:'text/html; charset=utf-8',body:html.after});
            if(u.origin!==origin)return r.abort();
              const pages={'/check.html':html.check,'/check.css':html.css,'/before.html':html.before,'/results.html':html.after};
              if(pages[u.pathname])return r.fulfill({contentType:u.pathname==='/check.css'?'text/css; charset=utf-8':'text/html; charset=utf-8',body:pages[u.pathname]});
@@ -104,7 +104,7 @@ jobs:
             const opened=ctx.waitForEvent('page');
             await link.click();
             const after=await opened;
-            await after.getByText('No video measurements were recorded.',{exact:true}).waitFor();
+            try { await after.getByText('No video measurements were recorded.',{exact:true}).waitFor({timeout:7000}); } catch(e){ console.error('POPUP',after.url(),gets,await after.locator('body').textContent({timeout:2000}).catch(()=>'')); throw e; }
             assert.equal(await after.locator('#container .success').count(),0);
             assert.equal(await after.locator('#container').getByText('Not measured',{exact:false}).count(),3);
             assert.match(await after.locator('#details').textContent(),/Test start time/);
