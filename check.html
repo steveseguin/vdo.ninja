@@ -1273,7 +1273,8 @@
 						try { frame.contentWindow.postMessage({ close: true }, "*"); } catch (e) {}
 						frame.remove();
 					});
-					document.getElementById("feeds").hidden = true;
+					document.getElementById("feeds").classList.add("hidden");
+					iframeContainer.remove();
 					var focusWasOnStop = document.activeElement === button;
 					button.remove();
 					div.textContent = partial ? "Test ended early. These results are partial." : "Test complete";
