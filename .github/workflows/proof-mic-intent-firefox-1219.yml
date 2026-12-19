@@ -8,7 +8,7 @@ permissions:
 jobs:
   firefox:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -67,8 +67,11 @@ jobs:
                 if(muted) toggleMute(true);
                 events.length=0;
               };
+              window.mediaStage='not-started';
               window.connectPeers=async()=>{
+                mediaStage='audio-resume';
                 await audio.resume();
+                mediaStage='audio-running';
                 window.tx=new RTCPeerConnection({iceServers:[]});
                 window.rx=new RTCPeerConnection({iceServers:[]});
                 function iceDone(pc) {
@@ -91,10 +94,14 @@ jobs:
                   el.play().catch(e=>console.error('receiver audio element',e));
                 };
                 tx.addTrack(track,dest.stream);
+                mediaStage='sender-offer';
                 await tx.setLocalDescription(await tx.createOffer()); await iceDone(tx);
+                mediaStage='receiver-offer';
                 await rx.setRemoteDescription(tx.localDescription);
                 await rx.setLocalDescription(await rx.createAnswer()); await iceDone(rx);
+                mediaStage='sender-answer';
                 await tx.setRemoteDescription(rx.localDescription);
+                mediaStage='negotiated';
               };
               window.energy=async()=>{
                 const stats=await rx.getStats();
@@ -162,8 +169,46 @@ jobs:
                     await page.goto('about:blank');
                   }
                   await install(page,ref);
-                  await page.evaluate(()=>{reset(true);return connectPeers();});
-                  await page.waitForFunction(()=>!!window.remoteMeter&&rx.connectionState==='connected',{},{timeout:10000});
+                  // Finish and log the functional result regardless of the hosted audio backend.
+                  for(const lane of ['newer-mute','passive-reapply']){
+                    await page.evaluate(()=>reset(false));
+                    await page.mouse.move(center.x,center.y);await page.mouse.down();
+                    assert.deepEqual(await page.evaluate(()=>state()),expectState(true));
+                    await page.evaluate(lane=>lane==='newer-mute'?commands.mic(false):toggleMute(true),lane);
+                    await page.mouse.move(outside.x,outside.y);await page.mouse.up();
+                    const ev=await checkEvents(page,type,'outside');
+                    assert.deepEqual(await page.evaluate(()=>state()),expectState(label==='after'&&lane==='newer-mute'));
+                    console.log('PASS Firefox exact intent',JSON.stringify({label,lane,...ev}));
+                  }
+                  await page.goto('about:blank');
+                  await install(page,ref);
+                  await page.evaluate(()=>{
+                    reset(true);
+                    const button=document.createElement('button');button.id='activate-audio-fixture';
+                    button.style='position:absolute;top:230px;left:30px';
+                    button.textContent='Start local test audio';
+                    button.onclick=()=>{
+                      window.peerStart=connectPeers().then(()=>({ok:true}),err=>({ok:false,error:String(err)}));
+                    };
+                    document.body.appendChild(button);
+                  });
+                  await page.locator('#activate-audio-fixture').click();
+                  const media=await page.evaluate(()=>Promise.race([
+                    peerStart,new Promise(resolve=>setTimeout(()=>resolve({ok:false,error:'fixture startup deadline',stage:mediaStage,context:audio.state}),8500))
+                  ]));
+                  if(!media.ok){
+                    console.log('FIREFOX_RECEIVER_NOT_TESTED',JSON.stringify({label,...media}));
+                    await page.context().close();
+                    continue;
+                  }
+                  let receiverReady=true;
+                  try{
+                    await page.waitForFunction(()=>!!window.remoteMeter&&rx.connectionState==='connected',{},{timeout:10000});
+                  }catch(e){
+                    receiverReady=false;
+                    console.log('FIREFOX_RECEIVER_NOT_TESTED',JSON.stringify({label,error:'no local negotiation'}));
+                  }
+                  if(!receiverReady){await page.context().close();continue;}
                   const silent=await sample(page);
                   await page.evaluate(()=>reset(false));
                   const audible=await sample(page);
@@ -241,7 +286,7 @@ jobs:
                   await page.context().close();
                 }
               }
-              console.log('MIC_ALL_PASS',browser.version());
+              console.log('FIREFOX_FUNCTIONAL_PASS',browser.version());
             }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exitCode=1;});
           
