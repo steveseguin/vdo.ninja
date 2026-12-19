@@ -162,6 +162,7 @@
 				width: 100%;
 			  }
 			}
+			#results-load[hidden], #results-retry[hidden], #graphs[hidden] { display: none; }
 		</style>
 	</head>
 	<body>
@@ -169,10 +170,12 @@
 			<h1>
 				Video and stream quality check results
 			</h1>
-			<div id="container">
-				<h3 class="loading-text">RESULTS ARE LOADING...<h3>
+			<div id="results-load">
+				<h3 id="results-status" class="loading-text" role="status" tabindex="-1">Loading results…</h3>
+				<button type="button" id="results-retry" hidden>Retry loading results</button>
 			</div>
-			<div id="graphs">
+			<div id="container"></div>
+			<div id="graphs" hidden>
 				<div class="graph">
 					<h3>Bitrate (kbps)</h3>
 					<span>0</span>
@@ -580,21 +583,72 @@
 				  }
 				}
 			
-			var xmlhttp = new XMLHttpRequest();
-			var url = "https://record.vdo.workers.dev/?name="+encodeURIComponent(streamID);
+			var resultsLoad = document.getElementById("results-load");
+			var resultsStatus = document.getElementById("results-status");
+			var resultsRetry = document.getElementById("results-retry");
+			var resultsPending = false;
 
-			xmlhttp.onreadystatechange = function() {
-				if (this.readyState == 4 && this.status == 200) {
-					var myArr = JSON.parse(this.responseText);
-					document.getElementById("container").innerHTML = "";
-					process(myArr);
+			function loadResults() {
+				if (resultsPending) return;
+				if (!streamID) {
+					resultsStatus.textContent = "This link has no results ID. Open the full link from Guest Check.";
+					return;
 				}
-			};
-			xmlhttp.open("GET", url, true);
-			xmlhttp.send();
+				resultsPending = true;
+				resultsStatus.textContent = "Loading results…";
+				if (document.activeElement === resultsRetry) resultsStatus.focus();
+				resultsRetry.disabled = true;
 
-			
-			
+				function failed(message) {
+					resultsPending = false;
+					resultsStatus.textContent = message;
+					resultsRetry.disabled = false;
+					resultsRetry.hidden = false;
+				}
+				function requestFailed() {
+					failed("Could not load results. Check your connection and retry.");
+				}
+				try {
+					var request = new XMLHttpRequest();
+					request.open("GET", "https://record.vdo.workers.dev/?name=" + encodeURIComponent(streamID), true);
+					request.timeout = 15000;
+					request.onerror = request.ontimeout = request.onabort = requestFailed;
+					request.onload = function () {
+						if (request.status === 404 || request.status === 410) {
+							failed("No report was found. It may still be saving, the link may be incorrect, or the report may have expired.");
+							return;
+						}
+						if (request.status !== 200) {
+							requestFailed();
+							return;
+						}
+						var report;
+						try {
+							report = JSON.parse(request.responseText);
+						} catch (e) {
+							report = null;
+						}
+						if (!Array.isArray(report) || !report.length) {
+							failed("No readable test results were returned. Retry or check the results link.");
+							return;
+						}
+						document.getElementById("graphs").hidden = false;
+						process(report);
+						var heading = document.querySelector("#container h3");
+						if (heading && document.activeElement === resultsStatus) {
+							heading.tabIndex = -1;
+							heading.focus();
+						}
+						resultsLoad.hidden = true;
+					};
+					request.send();
+				} catch (e) {
+					requestFailed();
+				}
+			}
+			resultsRetry.addEventListener("click", loadResults);
+			loadResults();
+
 			function updateData(type, data) {
 			
 				if (type == "target"){
