@@ -1,0 +1,148 @@
+name: Guest Check saved-report proof
+on:
+  push:
+    branches: [dot/proof-guest-unmeasured-1219]
+    paths: ['.github/workflows/dot-guest-unmeasured-proof.yml']
+permissions:
+  contents: read
+jobs:
+  saved-report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install chromium
+      - run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin 944c38c81e9622b4ebe63610b61f553ddb37eda5
+          git show 944c38c81e9622b4ebe63610b61f553ddb37eda5:check.html >/tmp/guest-writer.html
+          git show 944c38c81e9622b4ebe63610b61f553ddb37eda5:check.css >/tmp/guest-check.css
+          git show e6e2116ba37705f50f0f947afe2a207e84f780e7:results.html >/tmp/guest-before.html
+          git show c266141e9ced44bec67cdaf776316da6929019f2:results.html | cmp - results.html
+          echo "EVIDENCE_TREE $(git rev-parse 'HEAD^{tree}')"
+          cat > guest-proof.cjs <<'JS'
+          const {chromium}=require('playwright'), fs=require('node:fs'), assert=require('node:assert/strict');
+          const html={check:fs.readFileSync('/tmp/guest-writer.html'),css:fs.readFileSync('/tmp/guest-check.css'),before:fs.readFileSync('/tmp/guest-before.html'),after:fs.readFileSync('results.html')};
+          const origin='https://guest-proof.invalid';
+          (async()=>{
+           const browser=await chromium.launch();
+           try{
+            const ctx=await browser.newContext({viewport:{width:320,height:760}});
+            await ctx.addInitScript(()=>{
+             window.RTCPeerConnection=function(){throw Error('No real peers')};
+             window.WebSocket=function(){throw Error('No real sockets')};
+             if(location.search.includes('id=recover')) {
+              const original=HTMLCanvasElement.prototype.getContext;
+              let fail=true;
+              HTMLCanvasElement.prototype.getContext=function (...args) {
+               if(fail&&this.id==='buffer-graph'){fail=false; throw Error('Simulated unavailable canvas');}
+               return original.apply(this,args);
+              };
+             }
+            });
+            const records=new Map(), gets=[], posts=[];
+            const synthetic={
+              one:[{timestart:Date.UTC(2026,11,19,11)},{bitrate:null,buffer:'',packetloss:'0.00'},false],
+              zero:[{bitrate:0,buffer:0,packetloss:'0.00'}],
+              complete:[{bitrate:2880,buffer:80,packetloss:'0.20'},{bitrate:3120,buffer:120,packetloss:'0.40'}],
+              legacy:[{info:null},{QLR:null},{timestart:Date.UTC(2026,11,19,11)},{bitrate:'  ',buffer:'not measured',packetloss:null}],
+              empty:[null,false],
+              recover:[{info:{Browser:'Chromium fixture'}},{bitrate:6000},{buffer:20}]
+            };
+            await ctx.route('**/*',async r=>{
+             const request=r.request(), u=new URL(request.url());
+             if(u.origin==='https://record.vdo.workers.dev'&&u.pathname==='/'){
+              const headers={'access-control-allow-origin':origin,'content-type':'application/json'};
+              const id=u.searchParams.get('name');
+              if(request.method()==='POST'){
+               const body=JSON.parse(request.postData()); posts.push({id,body}); records.set(id,body);
+               return r.fulfill({status:204,headers});
+              }
+              assert.equal(request.method(),'GET');
+              const times=gets.filter(i=>i===id).length; gets.push(id);
+              const data=records.get(id)||(id==='recover'&&times ? [{packetloss:'0.00'}] : synthetic[id]);
+              return r.fulfill({status:data?200:404,headers,body:JSON.stringify(data||{})});
+             }
+             if(u.origin!==origin)return r.abort();
+             const pages={'/check.html':html.check,'/check.css':html.css,'/before.html':html.before,'/results.html':html.after};
+             if(pages[u.pathname])return r.fulfill({contentType:u.pathname==='/check.css'?'text/css; charset=utf-8':'text/html; charset=utf-8',body:pages[u.pathname]});
+             if(u.pathname==='/index.html')return r.fulfill({contentType:'text/html',body:'<!doctype html><p>Simulated feed</p>'});
+             return r.abort();
+            });
+            const cap=await ctx.newPage();
+            await cap.goto(origin+'/check.html?sid=guest-fixture');
+            await cap.evaluate(()=>{
+             document.getElementById('page1').classList.add('hidden');
+             document.getElementById('mainapp').classList.remove('hidden');
+             const f=document.createElement('div');f.id='feeds';document.getElementById('container').appendChild(f);
+             iframe1.src='./index.html';f.appendChild(iframe1);
+             loadIframe2();
+             window.dispatchEvent(new MessageEvent('message',{data:{action:'new-view-connection'}}));
+            });
+            const stop=cap.getByRole('button',{name:'Abort the test'});
+            await stop.focus(); await cap.keyboard.press('Enter');
+            const link=cap.getByRole('link',{name:'Open saved results'}); await link.waitFor();
+            assert.equal(posts.length,1);
+            assert.ok(posts[0].body.some(e=>e&&e.timestart));
+            assert.ok(!posts[0].body.some(e=>e&&['bitrate','buffer','packetloss'].some(k=>k in e)));
+            const next=await link.getAttribute('href');
+            assert.equal(new URL(next).searchParams.get('id'),posts[0].id);
+            const heading={name:'Quality Test Results'};
+            const before=await ctx.newPage();
+            await before.goto(origin+'/before.html?id='+encodeURIComponent(posts[0].id));
+            await before.getByRole('heading',heading).waitFor();
+            assert.equal(await before.locator('#container .success').count(),3);
+            assert.match(await before.locator('#container').textContent(),/NaN/);
+            await before.screenshot({path:'/tmp/guest-before.png'});
+            const opened=ctx.waitForEvent('page');
+            await link.click();
+            const after=await opened;
+            await after.getByText('No video measurements were recorded.',{exact:true}).waitFor();
+            assert.equal(await after.locator('#container .success').count(),0);
+            assert.equal(await after.locator('#container').getByText('Not measured',{exact:false}).count(),3);
+            assert.match(await after.locator('#details').textContent(),/Test start time/);
+            assert.equal(await after.locator('canvas:visible').count(),0);
+            assert.equal(await after.evaluate(()=>document.documentElement.scrollWidth),320);
+            await after.screenshot({path:'/tmp/guest-after.png'});
+            console.log('PASS actual Stop → POST (metadata only) → saved link → GET: previous 3 false good ratings, candidate 0, 320 px no horizontal scroll');
+            const report=await ctx.newPage();
+            async function go(id){await report.goto(origin+'/results.html?id='+id);}
+            const result=report.locator('#container');
+            await go('one'); await report.getByRole('heading',heading).waitFor();
+            assert.match(await result.textContent(),/Average video packet loss: 0%/);assert.equal(await result.locator('.success').count(),1);
+            assert.equal(await result.getByText('Not measured',{exact:false}).count(),2);
+            assert.equal(await report.locator('#packetloss-graph').locator('xpath=preceding-sibling::span').textContent(),'0');
+            await go('zero');await report.getByRole('heading',heading).waitFor();assert.match(await result.textContent(),/0-kbps/);
+            assert.match(await result.textContent(),/really bad/);assert.equal(await result.locator('.success').count(),2);
+            await go('complete');await report.getByRole('heading',heading).waitFor();
+            for(const t of [/3000-kbps/,/100-ms/,/0.3%/]) assert.match(await result.textContent(),t);
+            await go('legacy');await report.getByText('No video measurements were recorded.',{exact:true}).waitFor();
+            assert.match(await report.locator('#details').textContent(),/Test start time/);
+            await go('empty');await report.getByText(/No readable test results/).waitFor();
+            assert.ok(await report.getByRole('button',{name:'Retry loading results'}).isVisible());assert.equal(await result.isVisible(),false);
+            await go('recover');await report.getByText(/Could not display this report/).waitFor();
+            assert.equal(await result.isVisible(),false);assert.equal(await report.locator('#graphs').isVisible(),false);
+            const retry=report.getByRole('button',{name:'Retry loading results'});await retry.focus();await report.keyboard.press('Enter');
+            await report.getByRole('heading',heading).waitFor();
+            assert.ok(await report.getByRole('heading',heading).evaluate(el=>el===document.activeElement));
+            assert.equal(await result.getByText('Not measured',{exact:false}).count(),2);
+            assert.equal(await report.locator('canvas:visible').count(),1);
+            assert.doesNotMatch(await report.locator('#details').textContent(),/Chromium fixture/);
+            assert.equal(gets.filter(id=>id==='recover').length,2);
+            const errors=[];
+            report.on('pageerror',e=>errors.push(e.message));
+            assert.deepEqual(errors,[]);
+            console.log('PASS all six saved-report controls: per-metric missing, numeric zero, legacy decimals, incomplete fields, unreadable data, clean same-ID keyboard Retry after render failure');
+            await ctx.close();
+           }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          JS
+          node guest-proof.cjs
+          echo "GUEST_BEFORE $(base64 -w0 /tmp/guest-before.png)"
+          echo "GUEST_AFTER $(base64 -w0 /tmp/guest-after.png)"
