@@ -6,6 +6,8 @@ description: Share an OBS scene and audio, choose a fixed Virtual Camera output,
 
 Send **OBS Virtual Camera** for video and **VB-CABLE** for audio. This Windows walkthrough also covers fixed scenes and switching between two players. For the basic setup, see [Publish from OBS into VDO.Ninja](publish-from-obs-into-vdo.ninja.md).
 
+To keep the guest's mic and game on separate OBS sliders, [use Virtual Camera with two tabs](separate-guest-audio-in-obs.md#use-obs-virtual-camera-and-two-tabs).
+
 ## 1. Prepare the sending OBS scene and audio
 
 Select the scene you want to share. Avoid capturing the VDO.Ninja preview inside that scene.

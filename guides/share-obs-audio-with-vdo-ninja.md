@@ -6,6 +6,8 @@ description: Send selected OBS audio to VDO.Ninja through VB-CABLE on Windows, w
 
 Use OBS to choose the sounds you send, then **VB-CABLE** to carry them into VDO.Ninja. For video too, see [Share OBS Virtual Camera and audio](share-obs-virtual-camera-and-audio.md).
 
+For separate volume sliders on the receiving computer, see [Separate a guest's mic, game and music in OBS](separate-guest-audio-in-obs.md).
+
 These screenshots show **Windows and OBS 32.2**. Older versions use **Monitor and Output** where the screenshots show **Monitoring Enabled**. For other systems, see the [application audio guide](audio.md).
 
 ## 1. Install the cable and keep your headphones as the normal output

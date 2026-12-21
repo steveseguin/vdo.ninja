@@ -22,6 +22,8 @@ It will play back the selected channel as mono audio, dropping other channels fr
 
 This is useful if you wanted to capture the left and right audio channels of a remote guest in OBS in different browser sources, without having to do any fancy audio routing on the studio side.
 
+See [Split left and right](../../guides/separate-guest-audio-in-obs.md#split-left-and-right) to put a mic and game on opposite channels and give each its own OBS slider.
+
 Both left and right audio channels are still sent; it's just during local playback that the non-selected channels are dropped, so it's not as efficient as local routing, nor will both channel be in exact sync anymore either.
 
 This will not currently work in conjunction with [`&panning`](../view-parameters/and-panning.md) of [`&channeloffset`](../view-parameters/and-channeloffset.md); and will override those options.

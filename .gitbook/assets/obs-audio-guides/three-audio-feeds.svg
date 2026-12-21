@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="282" viewBox="0 0 720 282" role="img" aria-labelledby="title desc">
+  <title id="title">Three independent feeds into OBS</title>
+  <desc id="desc">The guest sends the filtered mic through cable A in the room tab. The game and music each have their own cable and audio tab. The receiving OBS has a separate volume slider for each feed.</desc>
+  <rect width="720" height="282" rx="16" fill="#101927"/>
+  <g fill="#1d2c41" stroke="#405776" stroke-width="1.5">
+    <rect x="18" y="53" width="171" height="60" rx="9"/>
+    <rect x="18" y="128" width="171" height="60" rx="9"/>
+    <rect x="18" y="203" width="171" height="60" rx="9"/>
+    <rect x="239" y="53" width="185" height="60" rx="9"/>
+    <rect x="239" y="128" width="185" height="60" rx="9"/>
+    <rect x="239" y="203" width="185" height="60" rx="9"/>
+  </g>
+  <g stroke="#8da7c6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M199 83h29m-8-7 8 7-8 7M434 83h29m-8-7 8 7-8 7"/>
+    <path d="M199 158h29m-8-7 8 7-8 7M434 158h29m-8-7 8 7-8 7"/>
+    <path d="M199 233h29m-8-7 8 7-8 7M434 233h29m-8-7 8 7-8 7"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#f2f6ff">
+    <text x="104" y="35">Guest's OBS</text>
+    <text x="331" y="35">VDO.Ninja tabs</text>
+    <text x="584" y="35">Your OBS</text>
+    <text x="104" y="90">Filtered mic</text>
+    <text x="104" y="165">Game</text>
+    <text x="104" y="240">Music</text>
+    <g font-size="18" font-weight="normal">
+      <text x="331" y="78">Room tab</text>
+      <text x="331" y="153">Game tab</text>
+      <text x="331" y="228">Music tab</text>
+    </g>
+    <g fill="#85f6d7" font-size="18">
+      <text x="331" y="101">Cable A Output</text>
+      <text x="331" y="176">Cable B Output</text>
+      <text x="331" y="251">Cable C Output</text>
+    </g>
+    <g text-anchor="start" font-size="20">
+      <text x="480" y="77">Guest Mic</text>
+      <text x="480" y="152">Guest Game</text>
+      <text x="480" y="227">Guest Music</text>
+    </g>
+  </g>
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path stroke="#405776" d="M483 97h208M483 172h208M483 247h208"/>
+    <path stroke="#67dfc4" d="M483 97h167M483 172h103M483 247h62"/>
+  </g>
+  <g fill="#101927" stroke="#85f6d7" stroke-width="4">
+    <circle cx="650" cy="97" r="8"/>
+    <circle cx="586" cy="172" r="8"/>
+    <circle cx="545" cy="247" r="8"/>
+  </g>
+</svg>
