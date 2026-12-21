@@ -27,6 +27,9 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Check inline startup script syntax
+        run: python3 .github/ci-checkInlineScripts.py index.html
+
       - name: Validate translations
         run: node .github/ci-validateTranslations.js
 
