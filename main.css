@@ -4412,8 +4412,15 @@ iframe {
 }
 
 @media only screen and (max-width: 390px) {
+	#miniTaskBar {
+		z-index: 3;
+		background-color: var(--discord-grey-2);
+		border-radius: 4px 0 0 0;
+	}
 	#translateButton {
-		display: none;
+		min-width: 28px;
+		min-height: 28px;
+		text-align: center;
 	}
 	#helpButton {
 		display: none;
