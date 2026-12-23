@@ -6,7 +6,7 @@
 		<title>VDO.Ninja Live Studio</title>
 		<link rel="icon" href="../media/favicon.ico" />
 		<link rel="stylesheet" href="../lineawesome/css/line-awesome.min.css" />
-		<link rel="stylesheet" href="./styles.css?ver=20261218-1" />
+		<link rel="stylesheet" href="./styles.css?ver=20261222-2" />
 	</head>
 	<body>
 		<div id="studio-root" class="studio-shell" data-state="setup">
@@ -107,6 +107,7 @@
 								<button type="button" class="button button--secondary" id="box-reset" data-translate="studio-reset">Reset</button>
 								<button type="button" class="button button--danger" id="box-remove" data-translate="studio-remove">Remove</button>
 								<button type="button" class="button button--secondary hidden" id="restore-layout"></button>
+								<button type="button" class="button button--secondary" id="save-layout" aria-haspopup="dialog" data-translate="studio-save-layout">Save layout</button>
 								<button type="button" class="button button--secondary" id="toggle-guides" aria-controls="stage-overlay" aria-expanded="true">Hide guides</button>
 							</div>
 							<div class="box-inspector__fields">
@@ -117,6 +118,38 @@
 							</div>
 						</div>
 					</section>
+
+					<section class="custom-layouts hidden" id="custom-layouts" aria-labelledby="custom-layouts-title">
+						<div class="custom-layouts__heading">
+							<span id="custom-layouts-title" data-translate="studio-custom">Custom</span>
+							<button type="button" id="manage-layouts" class="button button--secondary button--compact" aria-haspopup="dialog" data-translate="studio-manage">Manage</button>
+						</div>
+						<div id="custom-layout-list"></div>
+						<div id="layout-scroll" class="hidden">
+							<button type="button" class="icon-button" id="layout-scroll-back" aria-label="Previous layouts" aria-controls="custom-layout-list"><i class="las la-angle-left" aria-hidden="true"></i></button>
+							<button type="button" class="icon-button" id="layout-scroll-forward" aria-label="Next layouts" aria-controls="custom-layout-list"><i class="las la-angle-right" aria-hidden="true"></i></button>
+						</div>
+					</section>
+
+					<dialog id="layout-dialog" aria-labelledby="layout-dialog-title">
+						<form id="layout-form">
+							<h2 id="layout-dialog-title"></h2>
+							<label class="field-row" id="saved-layout-field">
+								<span data-translate="studio-saved-layout">Saved layout</span>
+								<select id="saved-layout"></select>
+							</label>
+							<label class="field-row">
+								<span data-translate="studio-layout-name">Layout name</span>
+								<input id="layout-name" required maxlength="48" autocomplete="off" />
+							</label>
+							<p data-translate="studio-layout-recall">Choosing a layout applies its saved guest slots and pinned sources to the current scene.</p>
+							<div class="layout-dialog__actions">
+								<button type="submit" class="button button--primary" id="layout-submit" data-translate="studio-save">Save</button>
+								<button type="button" class="button button--secondary" id="layout-cancel" data-translate="studio-cancel">Cancel</button>
+								<button type="button" class="button button--danger" id="layout-delete"></button>
+							</div>
+						</form>
+					</dialog>
 
 					<section class="layout-strip" aria-label="Layout presets">
 						<button type="button" class="layout-preset" data-preset="auto">
@@ -327,6 +360,6 @@
 
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
 		<script src="../meshcast.js?ver=1"></script>
-		<script type="module" src="./app.js?ver=20261218-1"></script>
+		<script type="module" src="./app.js?ver=20261222-2"></script>
 	</body>
 </html>
