@@ -2984,16 +2984,16 @@
 				<span></span>
 				<h3 data-translate="change-room-settings">Change room settings</h3><br />
 				
-				<label title="⚠️ Increase this at your peril. This changes the incoming video quailty that guests in the room sees; mobile devices excluded. Set too high and the room may become unstable, leading to lost audio and disconnected guests." for="trbSettingInput" data-translate="change-room-video-quality">Change room video quality:</label>
+				<label title="⚠️ Increase this at your peril. This changes the incoming video quailty that guests in the room sees; mobile devices excluded. Set too high and the room may become unstable, leading to lost audio and disconnected guests." id="trbSettingLabel" for="trbSettingInput" data-translate="change-room-video-quality">Change room video quality:</label>
 				<span style="margin-left: 6px;" id="trbSettingInputFeedback"></span>-kbps
 				<input id="trbSettingInput" type="range" min="0" max="4000" value="500" onchange="changeTRB(parseInt(this.value));" oninput="getById('trbSettingInputFeedback').textContent = this.value;" style="width:calc(100% - 60px);display:inline-block;" />
-				<input id="trbSettingInputManual" autocomplete="off" min="0" value="500" onchange="changeTRB(parseInt(this.value));" oninput="getById('trbSettingInputFeedback').textContent = this.value;" style="width:42px;display:inline-block;text-align: center;" />
+				<input id="trbSettingInputManual" aria-labelledby="trbSettingLabel" autocomplete="off" min="0" value="500" onchange="changeTRB(parseInt(this.value));" oninput="getById('trbSettingInputFeedback').textContent = this.value;" style="width:42px;display:inline-block;text-align: center;" />
 				
 				<span id='limittotalbitrate_director' class="hidden">
-					<label title="Sets YOUR max total allowed upload bandwidth; across all connections" for="ltbSettingInput" data-translate="limit-total-bitrate-quality">Your max allowed total video upload bandwidth:</label>
+					<label title="Sets YOUR max total allowed upload bandwidth; across all connections" id="ltbSettingLabel" for="ltbSettingInput" data-translate="limit-total-bitrate-quality">Your max allowed total video upload bandwidth:</label>
 					<span style="margin-left: 6px;" id="ltbSettingInputFeedback"></span>-kbps
 					<input id="ltbSettingInput" type="range" min="1" max="10000" onchange="getById('ltbSettingInputManual').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" style="width:calc(100% - 60px);display:inline-block;" />
-					<input id="ltbSettingInputManual" autocomplete="off" min="1" value="10000" onchange="getById('ltbSettingInput').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" style="width:42px;display:inline-block;text-align: center;" />
+					<input id="ltbSettingInputManual" aria-labelledby="ltbSettingLabel" autocomplete="off" min="1" value="10000" onchange="getById('ltbSettingInput').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" style="width:42px;display:inline-block;text-align: center;" />
 				</span>
 				
 				<span style="display:block" id='highlightDirectorSpan' title="Only the director's video will be visible to guests and within group scenes. (Hold CTRL/CMD to just make video larger)">
