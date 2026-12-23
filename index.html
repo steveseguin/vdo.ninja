@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4083" />
+		<link rel="stylesheet" href="./main.css?ver=4084" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -148,7 +148,7 @@
 				></a>
 			
 				<i class="las la-paperclip" style="color: #DDD;" title="Copy link to clipboard" onclick="copyFunction(document.getElementById('inviteLinkURL'), event);" onmouseover="this.style.cursor='pointer'"></i>
-				<span title="Save and ask to reload the current page on next site visit" style='font-size:92%;' onclick="showInviteQR();" onmouseover="this.style.cursor='pointer'"><i class="las la-qrcode" style="color: #DDD;   font-size: 160%; vertical-align: bottom;position: relative;top: 1px;" title="Show QR Code" ></i></span>
+				<button type="button" id="inviteQRCode" aria-label="Show as QR Code" data-translate-aria="show-qr-code" title="Show QR Code" onclick="showInviteQR();"><i class="las la-qrcode" aria-hidden="true" style="color: #DDD;   font-size: 160%; vertical-align: bottom;position: relative;top: 1px;"></i></button>
 				
 			</div>
 			<div id="head4" style="display: inline-block;" class="hidden">
