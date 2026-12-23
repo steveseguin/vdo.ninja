@@ -3054,7 +3054,8 @@
 				<span style="margin: 5px 0 0 0;display:block" >
 					<input id="widgetURCheck" style="width: 15px; height: 15px; margin:10px;" name="widgetURCheck"  data-action-type="widgetURCheck" type="checkbox" autocomplete="off" onchange="toggleWidgetURL(this);" />
 					<label for="widgetURCheck">Embed a sidebar widget for all</label> 
-					<input id="widgetURL" onmousedown="toggleWidgetURL(this);event.preventDefault" onclick="toggleWidgetURL(this);event.preventDefault" class="hidden" style="cursor:pointer; display:inline-block; margin: 3px 0; margin-left: 10px; min-width: 230px; padding: 4px 5px 3px 5px; border: 1px solid black;" name="widgetURL" placeholder="Enter a URL for the sidebar page" type="text" autocomplete="off"  />
+					<input id="widgetURL" type="button" aria-haspopup="dialog" aria-describedby="sidebarWidgetUrlDescription" onclick="toggleWidgetURL(this);" onkeydown="if (event.key === 'Enter') { enterPressedClick(event, this); }" onkeyup="if (event.key === 'Enter') { enterPressedClick(event, this); }" class="hidden" style="cursor:pointer; display:inline-block; max-width:100%; min-width:0; margin: 3px 0; padding: 4px 5px 3px 5px; border: 1px solid black;" name="widgetURL" />
+					<span id="sidebarWidgetUrlDescription" data-translate="edit-url" hidden>Edit URL manually</span>
 				</span>
 				
 				
