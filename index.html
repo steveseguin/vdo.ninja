@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4083" />
+		<link rel="stylesheet" href="./main.css?ver=4084" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -328,9 +328,9 @@
 				<div id="joinRequestList"></div>
 			</div>
 			<span id="miniTaskBar" style="float: right; bottom: 0px;right:0; position:fixed; display:flex;">
-			<div id="closedList_connectUsers" class="hidden"  onclick="getById('connectUsers').classList.remove('hidden');getById('closedList_connectUsers').classList.add('hidden');">
-				<i class="las la-theater-masks"></i>
-			</div>
+			<button type="button" id="closedList_connectUsers" class="hidden" aria-label="Show Not Visible guests panel" aria-controls="connectUsers" onclick="getById('connectUsers').classList.remove('hidden');this.classList.add('hidden');getById('hideusers').focus({preventScroll:true});">
+				<i class="las la-theater-masks" aria-hidden="true"></i>
+			</button>
 			<div class="footer hidden" id="legal" aria-hidden="true">
 				<a href="https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-terms-of-service" aria-hidden="true" target="_blank" alt="Terms of Service" title="Opens in new window">Terms of Service</a> | 
 				<a href="https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-privacy-policy" aria-hidden="true" target="_blank" alt="Privacy Policy" title="Opens in new window">Privacy Policy</a> | 
@@ -3314,7 +3314,7 @@
 
 		<div id="connectUsers">
 			<div style="margin-bottom:5px"><u ><span data-translate="invisible-guests">Not Visible</span></u> 
-			<span title="Hide this window" id='hideusers' style="cursor:pointer;font-size:1.2em; float: right;" onclick="getById('connectUsers').classList.add('hidden');getById('closedList_connectUsers').classList.remove('hidden');"><i class="las la-times"></i></span></div>
+			<button type="button" title="Hide this window" aria-label="Hide Not Visible guests panel" id="hideusers" onclick="getById('connectUsers').classList.add('hidden');var opener = getById('closedList_connectUsers');opener.classList.remove('hidden');opener.focus({preventScroll:true});"><i class="las la-times" aria-hidden="true"></i></button></div>
 			<span style="height:5px;display:block;"></span>
 			<div id="userList">
 			</div>
