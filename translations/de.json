@@ -637,7 +637,35 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "audio-compressor-short": "Kompressor",
+    "audio-reset": "Zurücksetzen",
+    "audio-eq-reset": "Equalizer zurücksetzen",
+    "audio-slider-reset": "Doppelklick zum Zurücksetzen",
+    "audio-eq-flat": "Linear",
+    "audio-band-low": "Tiefen",
+    "audio-band-mid": "Mitten",
+    "audio-band-high": "Höhen",
+    "audio-short-threshold": "Schwelle",
+    "audio-short-ratio": "Verhältnis",
+    "audio-short-attack": "Anstieg",
+    "audio-short-release": "Abklingen",
+    "audio-short-knee": "Knie",
+    "audio-short-gain": "Ausgleich",
+    "audio-plot-in": "Eingang (dB)",
+    "audio-plot-out": "Ausgang",
+    "audio-master-gain": "Gesamtpegel",
+    "audio-mic-delay": "Mikrofonverzögerung",
+    "mixer-replace-layouts": "Ein anderer Tab hat andere Mixer-Layouts gespeichert. Durch die Layouts dieses Tabs ersetzen?",
+    "countdown-timer": "Countdown-Timer",
+    "timer-in-scenes": "Dieser Timer erscheint auch in Szenen.",
+    "minutes": "Minuten",
+    "seconds": "Sekunden",
+    "count-up-from-zero": "Stattdessen von null hochzählen",
+    "publish-window-instructions": "Wähle dieses Fenster in der Browser-Auswahl. Die Übertragung startet, sobald du teilst.",
+    "record-window-instructions": "Wähle dieses Fenster in der Browser-Auswahl. Bei Bedarf Audio einschließen.",
+    "publish-record-instructions": "Wähle dieses Fenster in der Browser-Auswahl. Die folgenden Einstellungen gelten für die WHIP-Übertragung.",
+    "close-to-stop-publishing": "Schließe dieses Fenster, um die Übertragung zu beenden."
   },
   "titles": {
     "studio-director-controls": "Gastgeber-Steuerung öffnen, um OBS Virtual Camera zu teilen",
@@ -1198,6 +1226,8 @@
     "whep-test-preview-starting": "Starting WHEP test preview (muted)...",
     "whep-test-preview-stopped": "WHEP test preview stopped.",
     "whep-test-preview-stopped-before-share": "Test preview stopped before sharing.",
-    "whep-test-preview-stopped-url-change": "Test preview stopped because the URL changed."
+    "whep-test-preview-stopped-url-change": "Test preview stopped because the URL changed.",
+    "stream-id-length-warning": "Die Stream-ID darf höchstens 64 Zeichen lang sein.",
+    "room-name-too-long": "Raumnamen dürfen höchstens 30 Zeichen lang sein.\n\nDer Name wird entsprechend gekürzt."
   }
 }
