@@ -25,6 +25,15 @@
 				background-color: #0000;
 				transition: opacity .1s linear;
 			}
+			#roomSettings .room-bitrate-controls { display: flex; align-items: center; }
+			#roomSettings .room-bitrate-controls input[type="range"] { flex: 1 1 0; min-width: 0; }
+			#roomSettings .room-bitrate-controls input:not([type="range"]) {
+				box-sizing: border-box;
+				width: 8ch;
+				max-width: 55%;
+				margin-left: 6px;
+				text-align: center;
+			}
 		</style>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 		<meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
@@ -2986,14 +2995,18 @@
 				
 				<label title="⚠️ Increase this at your peril. This changes the incoming video quailty that guests in the room sees; mobile devices excluded. Set too high and the room may become unstable, leading to lost audio and disconnected guests." for="trbSettingInput" data-translate="change-room-video-quality">Change room video quality:</label>
 				<span style="margin-left: 6px;" id="trbSettingInputFeedback"></span>-kbps
-				<input id="trbSettingInput" type="range" min="0" max="4000" value="500" onchange="changeTRB(parseInt(this.value));" oninput="getById('trbSettingInputFeedback').textContent = this.value;" style="width:calc(100% - 60px);display:inline-block;" />
-				<input id="trbSettingInputManual" autocomplete="off" min="0" value="500" onchange="changeTRB(parseInt(this.value));" oninput="getById('trbSettingInputFeedback').textContent = this.value;" style="width:42px;display:inline-block;text-align: center;" />
+				<span class="room-bitrate-controls">
+					<input id="trbSettingInput" type="range" min="0" max="4000" value="500" onchange="changeTRB(parseInt(this.value));" oninput="getById('trbSettingInputFeedback').textContent = this.value;" />
+					<input id="trbSettingInputManual" autocomplete="off" min="0" value="500" onchange="changeTRB(parseInt(this.value));" oninput="getById('trbSettingInputFeedback').textContent = this.value;" />
+				</span>
 				
 				<span id='limittotalbitrate_director' class="hidden">
 					<label title="Sets YOUR max total allowed upload bandwidth; across all connections" for="ltbSettingInput" data-translate="limit-total-bitrate-quality">Your max allowed total video upload bandwidth:</label>
 					<span style="margin-left: 6px;" id="ltbSettingInputFeedback"></span>-kbps
-					<input id="ltbSettingInput" type="range" min="1" max="10000" onchange="getById('ltbSettingInputManual').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" style="width:calc(100% - 60px);display:inline-block;" />
-					<input id="ltbSettingInputManual" autocomplete="off" min="1" value="10000" onchange="getById('ltbSettingInput').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" style="width:42px;display:inline-block;text-align: center;" />
+					<span class="room-bitrate-controls">
+						<input id="ltbSettingInput" type="range" min="1" max="10000" onchange="getById('ltbSettingInputManual').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" />
+						<input id="ltbSettingInputManual" autocomplete="off" min="1" value="10000" onchange="getById('ltbSettingInput').value=this.value;changeLTB(this);" oninput="getById('ltbSettingInputFeedback').innerHTML = this.value;" />
+					</span>
 				</span>
 				
 				<span style="display:block" id='highlightDirectorSpan' title="Only the director's video will be visible to guests and within group scenes. (Hold CTRL/CMD to just make video larger)">
