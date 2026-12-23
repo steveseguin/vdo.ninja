@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4083" />
+		<link rel="stylesheet" href="./main.css?ver=4084" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -2979,7 +2979,7 @@
 				
 		<div id="roomSettings" role="region" aria-labelledby="roomsettingsbutton" tabindex="-1" onkeydown="if (event.key === 'Escape' &amp;&amp; !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); toggleRoomSettings(); }" class="customModelPopup" style="display:none; user-select: none;">
 			<div class="promptModalInner">
-				<span class='modalClose' onclick="toggleRoomSettings();">×</span>
+				<button type="button" id="roomSettingsClose" class="modalClose" aria-label="Close" data-translate-aria="close" onkeydown="if (event.key === 'Enter') enterPressedClick(event,this);" onkeyup="if (event.key === 'Enter') enterPressedClick(event,this);" onclick="toggleRoomSettings();"><span aria-hidden="true">×</span></button>
 				<span class='modalClose' style="right:25px;" onclick="this.parentNode.parentNode.classList.toggle('pinToSide');getById('main').classList.toggle('makeSmallerDirectorRoom');fitRoomSettings();">📌</span>
 				<span></span>
 				<h3 data-translate="change-room-settings">Change room settings</h3><br />
