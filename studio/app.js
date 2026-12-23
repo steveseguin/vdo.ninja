@@ -631,7 +631,8 @@ function setupMultistream() {
 	const panel = document.getElementById("multistream-output");
 	const saved = document.getElementById("meshcast-endpoint").value;
 	if (!window.Meshcast || !Meshcast.enabled) {
-		manual.hidden = !saved && !(window.Meshcast && Meshcast.anonymous);
+		// Publishing to a private WHIP URL doesn't require account access or anonymous relays.
+		manual.hidden = false;
 		return;
 	}
 	let publisher, stream, watch;
