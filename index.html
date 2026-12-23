@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4083" />
+		<link rel="stylesheet" href="./main.css?ver=4084" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -1362,9 +1362,9 @@
 		<div id="directorlayout" class="hidden directorsgrid">
 			<div id="roomHeader" style="display:none">
 				<div  class="hideLinksClass">
-					<span style='color:white' id="directorLinksButton" onclick="hideDirectorinvites(this);">
-						<i class="las la-caret-down"></i><span data-translate="hide-the-links"> LINKS (GUEST INVITES & SCENES)</span>
-					</span>
+					<button type="button" id="directorLinksButton" aria-controls="directorLinks1 directorLinks2" aria-expanded="false" onclick="hideDirectorinvites(this);">
+						<i class="las la-caret-down" aria-hidden="true"></i><span data-translate="hide-the-links"> LINKS (GUEST INVITES & SCENES)</span>
+					</button>
 					<button type="button" id="saveTranscriptButton" class="hidden" onclick="saveDirectorTranscript()"><i class="las la-download" aria-hidden="true"></i> <span data-translate="save-transcript">Save Transcript</span></button>
 					<span id="help_directors_room" style='float: right;color:white;text-align: right;' onclick="toggle(getById('roomnotes2'),this,false);">
 						<i class="las la-question-circle"></i> <span data-translate="click-here-for-help">Click Here for a quick overview and help</span>
@@ -3609,7 +3609,7 @@
 		</script>
 		
 		<script src="./meshcast.js?ver=1"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14294" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14295" onerror="retryStartupOnBackup()"></script>
 		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1129" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.

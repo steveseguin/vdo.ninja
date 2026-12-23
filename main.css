@@ -5342,7 +5342,24 @@ label {
 }
 
 #directorLinksButton{
+	appearance: none;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	color: white;
 	cursor: pointer;
+	font: inherit;
+	letter-spacing: inherit;
+	margin: 0;
+	padding: 0;
+	text-align: left;
+}
+#directorLinksButton[aria-expanded="false"] .la-caret-down {
+	transform: rotate(-90deg);
+}
+#directorLinksButton:focus {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
 }
 .directorContainer.half {
 	background-color: var(--container-color);
