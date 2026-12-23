@@ -1695,12 +1695,11 @@ button {
 	padding: 0 16px;
 }
 
+.whip-output,
 .meshcast-output {
-	margin: 16px 0;
-	padding-bottom: 12px;
+	margin-top: 16px;
+	padding-top: 16px;
 	border-top: 1px solid var(--line);
-	border-bottom: 1px solid var(--line);
-	background: var(--panel-2);
 }
 
 [data-panel="chat"] .panel-heading,
@@ -1709,6 +1708,28 @@ button {
 	align-items: center;
 	padding: 12px 16px;
 	font-size: 0.84rem;
+}
+
+.meshcast-output > .panel-heading:first-child {
+	padding: 0 16px 10px;
+}
+
+.meshcast-output h2[data-translate="studio-multistream"],
+#meshcast-settings .panel-heading label {
+	color: var(--muted);
+	font-size: 0.78rem;
+	font-weight: 400;
+	text-transform: uppercase;
+}
+
+#meshcast-saved {
+	color: var(--muted);
+	font-size: 0.78rem;
+}
+
+#meshcast-settings-toggle[aria-expanded="true"] {
+	color: var(--accent);
+	border-color: var(--accent);
 }
 
 .meshcast-storage {
@@ -1746,7 +1767,6 @@ button {
 }
 .meshcast-output h2, #multistream-output .output-help, #multistream-output .meshcast-storage { overflow-wrap: anywhere; }
 #multistream-output .multistream-error, #multistream-output .status-pill[data-state="warning"] { color: var(--warning); }
-#multistream-output[hidden] + #meshcast-manual[hidden] + .field-row { margin-top: 16px; }
 #multistream-output .meshcast-storage + .output-actions { margin-top: 8px; }
 #multistream-output .meshcast-storage + .meshcast-storage { margin-top: 4px; }
 #meshcast-help {

@@ -6,7 +6,7 @@
 		<title>VDO.Ninja Live Studio</title>
 		<link rel="icon" href="../media/favicon.ico" />
 		<link rel="stylesheet" href="../lineawesome/css/line-awesome.min.css" />
-		<link rel="stylesheet" href="./styles.css?ver=20261222-2" />
+		<link rel="stylesheet" href="./styles.css?ver=20261222-3" />
 	</head>
 	<body>
 		<div id="studio-root" class="studio-shell" data-state="setup">
@@ -317,42 +317,50 @@
 							<button type="button" class="button button--secondary" id="open-scene" data-translate="studio-open-scene-link">Open Scene Link</button>
 							<button type="button" class="button button--secondary" id="record-scene" data-translate="studio-open-recorder">Open Recorder</button>
 						</div>
+						<div class="whip-output">
+							<label class="field-row field-row--stacked">
+								<span data-translate="studio-custom-whip-endpoint">Custom WHIP endpoint</span>
+								<input id="whip-endpoint" autocomplete="off" placeholder="https://example.com/whip/..." />
+							</label>
+							<div class="output-actions">
+								<button type="button" class="button button--secondary" id="publish-whip" data-translate="studio-open-whip-publisher">Open WHIP Publisher</button>
+							</div>
+						</div>
 						<section class="meshcast-output" id="multistream-output" aria-label="Multistream" hidden></section>
 						<section class="meshcast-output" id="meshcast-manual" aria-labelledby="meshcast-heading" hidden>
 							<div class="panel-heading">
-								<h2 id="meshcast-heading" data-translate="studio-meshcast-restream">Meshcast Restream</h2>
-								<a href="https://app.meshcast.io/docs/restreaming" target="_blank" rel="noopener noreferrer" data-translate="studio-restream-guide">Guide</a>
+								<h2 id="meshcast-heading" data-translate="studio-multistream">Multistream</h2>
+								<span id="meshcast-saved" data-translate="studio-url-saved" hidden>URL saved</span>
 							</div>
-							<div class="output-actions">
-								<button type="button" class="button button--secondary" id="open-meshcast" aria-label="Open Meshcast Stream Links"><span data-translate="studio-stream-links">Stream Links</span><i class="las la-external-link-alt" aria-hidden="true"></i></button>
-								<a class="button button--secondary" href="https://app.meshcast.io/dashboard#restream" target="_blank" rel="noopener noreferrer"><span data-translate="studio-destinations">Destinations</span><i class="las la-external-link-alt" aria-hidden="true"></i></a>
-							</div>
-							<p class="output-help" data-translate="studio-meshcast-setup">Choose Copy WHIP in Stream Links. Use the same source for each destination.</p>
-							<label class="field-row field-row--stacked">
-								<span data-translate="studio-meshcast-url">WHIP URL or publish key</span>
-								<input id="meshcast-endpoint" type="password" autocomplete="off" spellcheck="false" placeholder="https://app.meshcast.io/..." aria-describedby="meshcast-privacy meshcast-storage-status" />
-							</label>
-							<div class="meshcast-storage">
-								<label class="check-row" id="meshcast-privacy" title="Save the private publishing URL in this browser only on a trusted device." data-key="studio-remember-url">
-									<input type="checkbox" id="remember-meshcast" autocomplete="off" />
-									<span data-translate="studio-remember-url">Remember URL</span>
-								</label>
-								<button type="button" class="button button--secondary button--compact" id="forget-meshcast" data-translate="studio-forget-url">Forget URL</button>
-							</div>
-							<p class="output-help" id="meshcast-storage-status" role="status">Private URL is not saved.</p>
 							<p class="output-help hidden" id="meshcast-codec-warning" data-translate="studio-meshcast-codec">This browser doesn't offer H.264. Use a browser with H.264 for RTMP destinations.</p>
 							<div class="output-actions">
-								<button type="button" class="button button--primary" id="publish-meshcast" data-translate="studio-meshcast-publish">Go Live with Meshcast</button>
+								<button type="button" class="button button--secondary" id="publish-meshcast" data-translate="studio-meshcast-publish">Go Live with Meshcast</button>
+								<button type="button" class="button button--secondary" id="meshcast-settings-toggle" aria-expanded="false" aria-controls="meshcast-settings" data-translate="settings">Settings</button>
 							</div>
-							<p class="output-help" id="meshcast-help" data-translate="studio-publish-help">Share the publisher tab with audio. Check each destination's preview. Close the publisher to stop.</p>
+							<div id="meshcast-settings" hidden>
+								<div class="panel-heading">
+									<label for="meshcast-endpoint" data-translate="studio-meshcast-url">WHIP URL or publish key</label>
+									<a href="https://app.meshcast.io/docs/restreaming" target="_blank" rel="noopener noreferrer" data-translate="studio-restream-guide">Guide</a>
+								</div>
+								<div class="field-row field-row--stacked">
+									<input id="meshcast-endpoint" type="password" autocomplete="off" spellcheck="false" placeholder="https://app.meshcast.io/..." aria-describedby="meshcast-privacy meshcast-storage-status" />
+								</div>
+								<div class="meshcast-storage">
+									<label class="check-row" id="meshcast-privacy" title="Save the private publishing URL in this browser only on a trusted device." data-key="studio-remember-url">
+										<input type="checkbox" id="remember-meshcast" autocomplete="off" />
+										<span data-translate="studio-remember-url">Remember URL</span>
+									</label>
+									<button type="button" class="button button--secondary button--compact" id="forget-meshcast" data-translate="studio-forget-url">Forget URL</button>
+								</div>
+								<p class="output-help" id="meshcast-storage-status" role="status">Private URL is not saved.</p>
+								<div class="output-actions">
+									<button type="button" class="button button--secondary" id="open-meshcast" aria-label="Open Meshcast Stream Links"><span data-translate="studio-stream-links">Stream Links</span><i class="las la-external-link-alt" aria-hidden="true"></i></button>
+									<a class="button button--secondary" href="https://app.meshcast.io/dashboard#restream" target="_blank" rel="noopener noreferrer"><span data-translate="studio-destinations">Destinations</span><i class="las la-external-link-alt" aria-hidden="true"></i></a>
+								</div>
+								<p class="output-help" data-translate="studio-meshcast-setup">Choose Copy WHIP in Stream Links. Use the same source for each destination.</p>
+								<p class="output-help" id="meshcast-help" data-translate="studio-publish-help">Share the publisher tab with audio. Check each destination's preview. Close the publisher to stop.</p>
+							</div>
 						</section>
-						<label class="field-row field-row--stacked">
-							<span data-translate="studio-custom-whip-endpoint">Custom WHIP endpoint</span>
-							<input id="whip-endpoint" autocomplete="off" placeholder="https://example.com/whip/..." />
-						</label>
-						<div class="output-actions">
-							<button type="button" class="button button--secondary" id="publish-whip" data-translate="studio-open-whip-publisher">Open WHIP Publisher</button>
-						</div>
 					</section>
 				</aside>
 			</section>
@@ -360,6 +368,6 @@
 
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
 		<script src="../meshcast.js?ver=1"></script>
-		<script type="module" src="./app.js?ver=20261222-2"></script>
+		<script type="module" src="./app.js?ver=20261222-3"></script>
 	</body>
 </html>

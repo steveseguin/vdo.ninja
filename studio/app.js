@@ -187,6 +187,11 @@ function sessionStorageKey() {
 	return `${STORAGE_PREFIX}${state.room || "default"}`;
 }
 
+function showMeshcastSettings(show) {
+	document.getElementById("meshcast-settings").hidden = !show;
+	document.getElementById("meshcast-settings-toggle").setAttribute("aria-expanded", String(show));
+}
+
 function readMeshcastEndpoint() {
 	var endpoint = document.getElementById("meshcast-endpoint").value.trim();
 	var status = document.getElementById("meshcast-storage-status");
@@ -237,7 +242,9 @@ function saveMeshcastEndpoint() {
 			localStorage.removeItem(MESHCAST_STORAGE_KEY);
 			status.textContent = tr("Private URL is not saved.");
 		}
+		document.getElementById("meshcast-saved").hidden = !remember.checked;
 	} catch (error) {
+		showMeshcastSettings(true);
 		status.textContent = "Browser storage is unavailable. Saved settings could not be changed. You can still Go Live; use browser site settings to clear a previously saved URL.";
 	}
 }
@@ -248,6 +255,7 @@ function loadMeshcastEndpoint() {
 		if (endpoint) {
 			document.getElementById("meshcast-endpoint").value = endpoint;
 			document.getElementById("remember-meshcast").checked = true;
+			document.getElementById("meshcast-saved").hidden = false;
 			document.getElementById("meshcast-storage-status").textContent = tr("Using the saved private URL.");
 		}
 	} catch (error) {
@@ -642,10 +650,10 @@ function setupMultistream() {
 	manual.hidden = !saved;
 	panel.hidden = !!saved;
 
-	function button(label, handler, primary) {
+	function button(label, handler) {
 		const element = document.createElement("button");
 		element.type = "button";
-		element.className = "button button--" + (primary ? "primary" : "secondary");
+		element.className = "button button--secondary";
 		element.textContent = tr(label);
 		element.onclick = handler;
 		return element;
@@ -662,6 +670,7 @@ function setupMultistream() {
 	function heading(title, label, action) {
 		const row = line("panel-heading");
 		const h2 = document.createElement("h2");
+		if (!output.grant) h2.dataset.translate = "studio-multistream";
 		h2.textContent = title;
 		h2.title = title;
 		row.appendChild(h2);
@@ -753,6 +762,7 @@ function setupMultistream() {
 			const key = button("URL or key", () => {
 				panel.hidden = true;
 				manual.hidden = false;
+				showMeshcastSettings(true);
 				document.getElementById("meshcast-endpoint").focus();
 			});
 			key.disabled = output.busy;
@@ -818,12 +828,12 @@ function setupMultistream() {
 			} else if (info && !output.error) {
 				const count = info.enabled_destinations.length;
 				if (publisher) {
-					if (stream) row.appendChild(button(count === 0 ? "Publish stream" : count === 1 ? "Go live on 1 channel" : "Go live on " + count + " channels", () => output.start(stream), true));
+					if (stream) row.appendChild(button(count === 0 ? "Publish stream" : count === 1 ? "Go live on 1 channel" : "Go live on " + count + " channels", () => output.start(stream)));
 					else row.appendChild(button("Show preview", () => publisher.focus()));
 					row.appendChild(button("Cancel", () => output.stop()));
 				} else {
-					if (!count) row.appendChild(button("Add destination", output.manage, true));
-					row.appendChild(button(count ? "Preview program" : "Stream only", preview, !!count));
+					if (!count) row.appendChild(button("Add destination", output.manage));
+					row.appendChild(button(count ? "Preview program" : "Stream only", preview));
 				}
 			} else if (grant.canPublish) row.appendChild(button("Check stream", () => output.refresh()));
 			if (publisher && (output.busy || (!active && output.error))) row.appendChild(button("Cancel", () => output.stop()));
@@ -3596,6 +3606,9 @@ function bindEvents() {
 	});
 	document.getElementById("open-scene").addEventListener("click", () => openUrl(buildSceneUrl(), "Scene link opened"));
 	document.getElementById("record-scene").addEventListener("click", () => openUrl(buildSceneUrl({ record: true }), "Recorder opened"));
+	document.getElementById("meshcast-settings-toggle").addEventListener("click", () => {
+		showMeshcastSettings(document.getElementById("meshcast-settings").hidden);
+	});
 	document.getElementById("open-meshcast").addEventListener("click", function () {
 		window.open("https://app.meshcast.io/dashboard#stream-links", "_blank", "noopener,noreferrer");
 	});
@@ -3616,6 +3629,7 @@ function bindEvents() {
 	document.getElementById("remember-meshcast").addEventListener("change", saveMeshcastEndpoint);
 	document.getElementById("meshcast-endpoint").addEventListener("change", saveMeshcastEndpoint);
 	document.getElementById("meshcast-endpoint").addEventListener("input", function () {
+		document.getElementById("meshcast-saved").hidden = true;
 		document.getElementById("meshcast-storage-status").textContent = tr("Keep this publishing URL private.");
 	});
 	document.getElementById("forget-meshcast").addEventListener("click", function () {
@@ -3627,11 +3641,13 @@ function bindEvents() {
 		}
 		document.getElementById("meshcast-endpoint").value = "";
 		document.getElementById("remember-meshcast").checked = false;
+		document.getElementById("meshcast-saved").hidden = true;
 		document.getElementById("meshcast-storage-status").textContent = tr("WHIP URL forgotten. An already open publisher is unaffected.");
 	});
 	document.getElementById("publish-meshcast").addEventListener("click", function () {
 		var endpoint = readMeshcastEndpoint();
 		if (!endpoint) {
+			showMeshcastSettings(true);
 			document.getElementById("meshcast-endpoint").focus();
 			return;
 		}
