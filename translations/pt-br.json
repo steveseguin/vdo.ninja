@@ -467,7 +467,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "Selecione esta janela na caixa de diálogo de compartilhamento do navegador. A transmissão começa quando você compartilha a janela.",
+    "close-to-stop-publishing": "Feche esta janela para parar a transmissão."
   },
   "titles": {
     "studio-director-controls": "Abrir os controles do diretor para compartilhar a OBS Virtual Camera",
@@ -608,7 +610,7 @@
     "isolate-to-audio-channel-1": "Isolar no canal de áudio 1",
     "isolate-to-audio-channel-2": "Isolar no canal de áudio 2",
     "isolate-to-audio-channel-3": "Isolar no canal de áudio 3",
-    "isolate-to-audio-channel-4": "Isolar no canal de áudio 4",
+    "isolate-to-audio-channel-4": "O canal 4 transporta os graves (LFE) no modo 7.1 do OBS. Use outro canal para a voz.",
     "isolate-to-audio-channel-5": "Isolar no canal de áudio 5",
     "isolate-to-audio-channel-6": "Isolar no canal de áudio 6",
     "isolate-to-audio-channel-7": "Isolar no canal de áudio 7",

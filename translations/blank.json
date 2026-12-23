@@ -448,7 +448,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "Choose this window in the browser picker. Publishing starts when you share.",
+    "close-to-stop-publishing": "Close this window to stop publishing."
   },
   "titles": {
     "switch-this-guest-s-camera-and-microphone-between-direct-connections-and-meshcast": "Switch this guest's camera and microphone between direct connections and Meshcast",
@@ -822,7 +824,8 @@
     "toggle-midi-g1": "Toggle MIDI G1",
     "use-square-video-corners": "Use square video corners",
     "use-sso-to-manage-access-for-this-room-as-director-you-will-sign-in-first-guest-access-can-be-public-require-sso-or-allowlist-": "Use SSO to manage access for this room. As director, you will sign in first; guest access can be Public, Require SSO, or Allowlist.",
-    "use-sso-to-manage-access-for-this-room-you-will-be-asked-to-sign-in-": "Use SSO to manage access for this room. You will be asked to sign in."
+    "use-sso-to-manage-access-for-this-room-you-will-be-asked-to-sign-in-": "Use SSO to manage access for this room. You will be asked to sign in.",
+    "mute-audio-in-scene-outputs": "Mute microphone and shared audio in scene outputs"
   },
   "placeholders": {
     "join-by-room-name-here": "Join by Room Name here",

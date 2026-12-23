@@ -467,7 +467,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "Kies dit venster in het deelvenster van je browser. De uitzending begint zodra je het venster deelt.",
+    "close-to-stop-publishing": "Sluit dit venster om de uitzending te stoppen."
   },
   "titles": {
     "studio-director-controls": "Open de regisseursbediening om OBS Virtual Camera te delen",
@@ -608,7 +610,7 @@
     "isolate-to-audio-channel-1": "Isoleer naar audiokanaal 1",
     "isolate-to-audio-channel-2": "Isoleer naar audiokanaal 2",
     "isolate-to-audio-channel-3": "Isoleer naar audiokanaal 3",
-    "isolate-to-audio-channel-4": "Isoleer naar audiokanaal 4",
+    "isolate-to-audio-channel-4": "Kanaal 4 draagt de lage tonen (LFE) in OBS 7.1. Gebruik voor spraak een ander kanaal.",
     "isolate-to-audio-channel-5": "Isoleer naar audiokanaal 5",
     "isolate-to-audio-channel-6": "Isoleer naar audiokanaal 6",
     "isolate-to-audio-channel-7": "Isoleer naar audiokanaal 7",

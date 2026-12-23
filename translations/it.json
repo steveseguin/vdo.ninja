@@ -1106,7 +1106,9 @@
     "podcast-icecast-relay-rejected-the-stream-status-detail-": "Il relay Icecast ha rifiutato lo stream ({status}): {detail}",
     "podcast-icecast-relay-rejected-the-stream-status-": "Il relay Icecast ha rifiutato lo stream ({status}).",
     "podcast-icecast-relay-socket-closed-code-": "Socket del relay Icecast chiuso ({code}).",
-    "podcast-stop-sharing-your-screen-to-change-the-host-mic-": "Interrompi la condivisione dello schermo per modificare il microfono dell'host."
+    "podcast-stop-sharing-your-screen-to-change-the-host-mic-": "Interrompi la condivisione dello schermo per modificare il microfono dell'host.",
+    "publish-window-instructions": "Seleziona questa finestra nella finestra di dialogo di condivisione del browser. La trasmissione inizia quando la condividi.",
+    "close-to-stop-publishing": "Chiudi questa finestra per interrompere la trasmissione."
   },
   "titles": {
     "studio-director-controls": "Apri i controlli del regista per condividere OBS Virtual Camera",
@@ -1250,7 +1252,7 @@
     "isolate-to-audio-channel-1": "Isola al canale audio 1",
     "isolate-to-audio-channel-2": "Isola al canale audio 2",
     "isolate-to-audio-channel-3": "Isola al canale audio 3",
-    "isolate-to-audio-channel-4": "Isola al canale audio 4",
+    "isolate-to-audio-channel-4": "Il canale 4 trasporta le basse frequenze (LFE) in modalità 7.1 in OBS. Usa un altro canale per la voce.",
     "isolate-to-audio-channel-5": "Isola al canale audio 5",
     "isolate-to-audio-channel-6": "Isola al canale audio 6",
     "isolate-to-audio-channel-7": "Isola al canale audio 7",

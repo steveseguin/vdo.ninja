@@ -467,7 +467,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "V nabídce sdílení prohlížeče vyberte toto okno. Vysílání začne, jakmile okno nasdílíte.",
+    "close-to-stop-publishing": "Vysílání ukončíte zavřením tohoto okna."
   },
   "titles": {
     "studio-director-controls": "Otevřít ovládání režiséra pro sdílení OBS Virtual Camera",
@@ -608,7 +610,7 @@
     "isolate-to-audio-channel-1": "Izolovat do audio kanálu 1",
     "isolate-to-audio-channel-2": "Izolovat do audio kanálu 2",
     "isolate-to-audio-channel-3": "Izolovat do audio kanálu 3",
-    "isolate-to-audio-channel-4": "Izolovat do audio kanálu 4",
+    "isolate-to-audio-channel-4": "Kanál 4 v režimu OBS 7.1 přenáší basy (LFE). Pro hlas použijte jiný kanál.",
     "isolate-to-audio-channel-5": "Izolovat do audio kanálu 5",
     "isolate-to-audio-channel-6": "Izolovat do audio kanálu 6",
     "isolate-to-audio-channel-7": "Izolovat do audio kanálu 7",

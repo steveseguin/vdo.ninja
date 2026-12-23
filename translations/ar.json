@@ -467,7 +467,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "اختر هذه النافذة في أداة اختيار المشاركة في المتصفح. يبدأ النشر عند مشاركة النافذة.",
+    "close-to-stop-publishing": "أغلق هذه النافذة لإيقاف النشر."
   },
   "titles": {
     "studio-director-controls": "افتح عناصر تحكم المخرج لمشاركة OBS Virtual Camera",
@@ -609,7 +611,7 @@
     "isolate-to-audio-channel-1": "Isolate to audio channel 1",
     "isolate-to-audio-channel-2": "Isolate to audio channel 2",
     "isolate-to-audio-channel-3": "Isolate to audio channel 3",
-    "isolate-to-audio-channel-4": "Isolate to audio channel 4",
+    "isolate-to-audio-channel-4": "تحمل القناة 4 الترددات المنخفضة (LFE) في وضع 7.1 في OBS. استخدم قناة أخرى للصوت البشري.",
     "isolate-to-audio-channel-5": "Isolate to audio channel 5",
     "isolate-to-audio-channel-6": "Isolate to audio channel 6",
     "isolate-to-audio-channel-7": "Isolate to audio channel 7",

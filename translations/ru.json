@@ -467,7 +467,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "Выберите это окно в диалоге общего доступа браузера. Трансляция начнётся, как только вы откроете доступ к окну.",
+    "close-to-stop-publishing": "Закройте это окно, чтобы остановить трансляцию."
   },
   "titles": {
     "studio-director-controls": "Открыть управление режиссёра, чтобы поделиться OBS Virtual Camera",
@@ -608,7 +610,7 @@
     "isolate-to-audio-channel-1": "Выделить в аудиоканал 1",
     "isolate-to-audio-channel-2": "Выделить в аудиоканал 2",
     "isolate-to-audio-channel-3": "Выделить в аудиоканал 3",
-    "isolate-to-audio-channel-4": "Выделить в аудиоканал 4",
+    "isolate-to-audio-channel-4": "Канал 4 передаёт низкие частоты (LFE) в режиме 7.1 в OBS. Для голоса используйте другой канал.",
     "isolate-to-audio-channel-5": "Выделить в аудиоканал 5",
     "isolate-to-audio-channel-6": "Выделить в аудиоканал 6",
     "isolate-to-audio-channel-7": "Выделить в аудиоканал 7",

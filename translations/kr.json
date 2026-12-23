@@ -460,7 +460,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "브라우저의 공유 선택 창에서 이 창을 선택하세요. 창을 공유하면 방송이 시작됩니다.",
+    "close-to-stop-publishing": "방송을 중지하려면 이 창을 닫으세요."
   },
   "titles": {
     "studio-director-controls": "디렉터 컨트롤을 열어 OBS Virtual Camera 공유",
@@ -601,7 +603,7 @@
     "isolate-to-audio-channel-1": "오디오 채널 1로 분리",
     "isolate-to-audio-channel-2": "오디오 채널 2로 분리",
     "isolate-to-audio-channel-3": "오디오 채널 3으로 분리",
-    "isolate-to-audio-channel-4": "오디오 채널 4로 분리",
+    "isolate-to-audio-channel-4": "OBS의 7.1 모드에서 채널 4는 저음(LFE)을 전달합니다. 음성에는 다른 채널을 사용하세요.",
     "isolate-to-audio-channel-5": "오디오 채널 5로 분리",
     "isolate-to-audio-channel-6": "오디오 채널 6으로 분리",
     "isolate-to-audio-channel-7": "오디오 채널 7로 분리",

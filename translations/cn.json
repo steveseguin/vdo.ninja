@@ -467,7 +467,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "在浏览器的共享选择器中选择此窗口。共享后即开始推流。",
+    "close-to-stop-publishing": "关闭此窗口即可停止推流。"
   },
   "titles": {
     "studio-director-controls": "打开导播控制以共享 OBS Virtual Camera",
@@ -608,7 +610,7 @@
     "isolate-to-audio-channel-1": "隔离到音频通道 1",
     "isolate-to-audio-channel-2": "隔离到音频通道 2",
     "isolate-to-audio-channel-3": "隔离到音频通道 3",
-    "isolate-to-audio-channel-4": "隔离到音频通道 4",
+    "isolate-to-audio-channel-4": "在 OBS 的 7.1 声道模式下，声道 4 用于低频效果（LFE）。请使用其他声道传输人声。",
     "isolate-to-audio-channel-5": "隔离到音频通道 5",
     "isolate-to-audio-channel-6": "隔离到音频通道 6",
     "isolate-to-audio-channel-7": "隔离到音频通道 7",

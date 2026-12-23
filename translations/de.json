@@ -637,7 +637,9 @@
     "remove-timer": "Remove Timer",
     "resume-timer": "Resume Timer",
     "send-keyframe-to-viewer": "Send Keyframe to Viewers",
-    "statistics": "Statistics"
+    "statistics": "Statistics",
+    "publish-window-instructions": "Wähle dieses Fenster im Freigabedialog des Browsers aus. Die Übertragung startet mit der Freigabe.",
+    "close-to-stop-publishing": "Schließe dieses Fenster, um die Übertragung zu beenden."
   },
   "titles": {
     "studio-director-controls": "Gastgeber-Steuerung öffnen, um OBS Virtual Camera zu teilen",
@@ -782,7 +784,7 @@
     "isolate-to-audio-channel-1": "Auf Audiokanal 1 isolieren",
     "isolate-to-audio-channel-2": "Auf Audiokanal 2 isolieren",
     "isolate-to-audio-channel-3": "Auf Audiokanal 3 isolieren",
-    "isolate-to-audio-channel-4": "Auf Audiokanal 4 isolieren",
+    "isolate-to-audio-channel-4": "Kanal 4 überträgt in OBS 7.1 die tiefen Frequenzen (LFE). Verwende für Sprache einen anderen Kanal.",
     "isolate-to-audio-channel-5": "Auf Audiokanal 5 isolieren",
     "isolate-to-audio-channel-6": "Auf Audiokanal 6 isolieren",
     "isolate-to-audio-channel-7": "Auf Audiokanal 7 isolieren",
