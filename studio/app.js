@@ -16,6 +16,17 @@ let previousPreset = null;
 const stageEmpty = document.getElementById("stage-empty");
 const presetButtons = document.querySelectorAll(".layout-preset");
 const layoutPresets = Array.from(presetButtons, button => button.dataset.preset);
+const customLayoutList = document.getElementById("custom-layout-list");
+const layoutScroll = document.getElementById("layout-scroll");
+const scrollBack = document.getElementById("layout-scroll-back");
+const scrollForward = document.getElementById("layout-scroll-forward");
+const saveLayoutButton = document.getElementById("save-layout");
+const layoutDialog = document.getElementById("layout-dialog");
+const savedLayout = document.getElementById("saved-layout");
+const layoutName = document.getElementById("layout-name");
+const deleteLayoutButton = document.getElementById("layout-delete");
+let layoutToSave = null;
+let selectedCustomLayout = null;
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
 const sceneList = document.getElementById("scene-list");
@@ -35,6 +46,7 @@ let studioText = {};
 const DEFAULT_POLL_MS = 1400;
 const REQUEST_TIMEOUT_MS = 3500;
 const STORAGE_PREFIX = "studio.session.";
+const STORAGE_WARNING = "Storage unavailable. Export a template to keep your changes.";
 const JOIN_SOUND_STORAGE_KEY = "studio.joinSound";
 const MESHCAST_STORAGE_KEY = "studio.meshcast.whipEndpoint";
 const TEMPLATE_VERSION = 1;
@@ -75,6 +87,7 @@ const state = {
 	sources: new Map(),
 	placeholders: [],
 	scenes: [],
+	customLayouts: [],
 	sceneOptions: { transition: null, labels: null, transparent: null },
 	output: {
 		status: "No output window opened",
@@ -243,7 +256,7 @@ function loadMeshcastEndpoint() {
 
 function saveSession() {
 	if (!state.room || sessionSaveBlocked) {
-		return;
+		return false;
 	}
 	const payload = {
 		activeSceneId: state.activeSceneId,
@@ -251,14 +264,17 @@ function saveSession() {
 		version: APP_STATE_VERSION,
 		restoreGuests: restoreGuests.checked,
 		scenes: state.scenes,
+		customLayouts: state.customLayouts,
 		sceneOptions: state.sceneOptions,
 		brand: state.brand,
 		placeholders: state.placeholders
 	};
 	try {
 		localStorage.setItem(sessionStorageKey(), JSON.stringify(payload));
+		return true;
 	} catch (error) {
 		console.warn("Unable to save studio session", error);
+		return false;
 	}
 }
 
@@ -266,6 +282,7 @@ function loadSession() {
 	sessionSaveBlocked = false;
 	clearPendingSceneDelete(false);
 	state.scenes = clone(defaultScenes);
+	state.customLayouts = [];
 	state.activeSceneId = "scene_1";
 	state.lastAppliedSceneId = null;
 	state.placeholders = [];
@@ -287,6 +304,7 @@ function loadSession() {
 				} catch (error) { damaged = true; }
 			});
 			if (scenes.length) state.scenes = scenes;
+			state.customLayouts = readCustomLayouts(saved, scenes, () => { damaged = true; });
 			if (Array.isArray(saved.placeholders)) saved.placeholders.forEach((item, index) => {
 				try { state.placeholders.push(normalizePlaceholders([item], index)[0]); }
 				catch (error) { damaged = true; }
@@ -407,6 +425,7 @@ function exportTemplate() {
 		version: TEMPLATE_VERSION,
 		exportedAt: new Date().toISOString(),
 		scenes: state.scenes,
+		customLayouts: state.customLayouts,
 		sceneOptions: state.sceneOptions,
 		brand: state.brand,
 		placeholders: state.placeholders
@@ -492,16 +511,18 @@ function importTemplateFile(file) {
 				const imported = mixerScenes(payload);
 				// Adding Mixer scenes must not change the program or replace a saved show.
 				state.scenes = state.scenes.concat(imported);
+				for (const scene of imported) addCustomLayout(state.customLayouts, scene);
+				renderCustomLayouts();
 				renderScenes();
 				syncSceneActionButtons();
-				saveSession();
-				showToast("Mixer layouts added");
+				showToast(saveSession() ? "Mixer layouts added" : STORAGE_WARNING);
 				return;
 			}
 			if (!payload || !Array.isArray(payload.scenes) || !payload.scenes.length) {
 				throw new Error("Missing scenes");
 			}
 			const scenes = payload.scenes.map(normalizeTemplateScene);
+			const customLayouts = readCustomLayouts(payload, scenes);
 			let brand = state.brand;
 			let placeholders = state.placeholders;
 			if (payload.brand && typeof payload.brand === "object") {
@@ -512,15 +533,16 @@ function importTemplateFile(file) {
 			}
 			clearPendingSceneDelete(false);
 			state.scenes = scenes;
+			state.customLayouts = customLayouts;
 			state.activeSceneId = scenes[0].id;
 			state.lastAppliedSceneId = null;
 			state.selectedBoxId = null;
 			state.brand = brand;
 			state.placeholders = placeholders;
 			state.sceneOptions = normalizeSceneOptions(payload.sceneOptions);
+			renderCustomLayouts();
 			renderAll();
-			applySceneToFrame();
-			showToast("Template imported");
+			showToast(applySceneToFrame() ? "Template imported" : STORAGE_WARNING);
 		} catch (error) {
 			showToast("Invalid template file");
 		} finally {
@@ -1477,6 +1499,22 @@ function revealActiveScene() {
 	else if (card.right > right) sceneList.scrollLeft += card.right - right + 12;
 }
 
+function layoutThumbnail(scene) {
+	const thumb = document.createElement("div");
+	thumb.className = "scene-thumb";
+	const boxes = scene.auto ? [{ x: 8, y: 10, w: 84, h: 80 }] : scene.layout.slice(0, 9);
+	boxes.forEach(item => {
+		const box = document.createElement("span");
+		box.className = "scene-thumb__box";
+		box.style.left = item.x + "%";
+		box.style.top = item.y + "%";
+		box.style.width = item.w + "%";
+		box.style.height = item.h + "%";
+		thumb.append(box);
+	});
+	return thumb;
+}
+
 function renderScenes(reveal = false) {
 	updateStudioStatus();
 	const focusedId = sceneList.contains(document.activeElement) ? document.activeElement.dataset.sceneId : "";
@@ -1491,25 +1529,6 @@ function renderScenes(reveal = false) {
 		button.dataset.sceneId = scene.id;
 		button.addEventListener("click", () => activateScene(scene.id));
 
-		const thumb = document.createElement("div");
-		thumb.className = "scene-thumb";
-		if (scene.auto) {
-			const box = document.createElement("span");
-			box.className = "scene-thumb__box";
-			box.style.cssText = "left:8%;top:10%;width:84%;height:80%;";
-			thumb.append(box);
-		} else {
-			scene.layout.slice(0, 9).forEach(item => {
-				const box = document.createElement("span");
-				box.className = "scene-thumb__box";
-				box.style.left = `${item.x}%`;
-				box.style.top = `${item.y}%`;
-				box.style.width = `${item.w}%`;
-				box.style.height = `${item.h}%`;
-				thumb.append(box);
-			});
-		}
-
 		const text = document.createElement("div");
 		const title = document.createElement("div");
 		title.className = "scene-card__title";
@@ -1518,7 +1537,7 @@ function renderScenes(reveal = false) {
 		meta.className = "scene-card__meta";
 		meta.textContent = scene.auto ? tr("Auto layout") : `${scene.layout.length} ${tr(scene.layout.length === 1 ? "source" : "sources")}`;
 		text.append(title, meta);
-		button.append(thumb, text);
+		button.append(layoutThumbnail(scene), text);
 		if (scene.id === state.lastAppliedSceneId) {
 			const badge = document.createElement("span");
 			badge.className = "scene-card__badge";
@@ -1731,6 +1750,7 @@ function renderBoxInspector() {
 	const scene = getActiveScene();
 	const preset = scene && (scene.auto ? "auto" : scene.preset);
 	presetButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.preset === preset)));
+	syncCustomLayouts(scene);
 	if (previousPreset && !canRestoreLayout()) previousPreset = null;
 	restoreButton.classList.toggle("hidden", !previousPreset);
 	boxInspector.dataset.canRestore = String(!!previousPreset);
@@ -2395,6 +2415,196 @@ function prioritizePresetItems(items, name) {
 	});
 }
 
+// Keep saved arrangements separate from editable scenes. Box IDs belong to the editor.
+function layoutSnapshot(scene) {
+	return scene.layout.map(({ id, ...item }) => item);
+}
+
+function sameLayout(a, b) {
+	return a.length === b.length && a.every((box, i) => {
+		const other = b[i];
+		return box.slot === other.slot && box.streamID === other.streamID && box.cover === other.cover &&
+			box.x === other.x && box.y === other.y && box.w === other.w && box.h === other.h && box.z === other.z;
+	});
+}
+
+function availableLayoutName(layouts, original, layout) {
+	let name = original.slice(0, 48);
+	let number = 2;
+	let match = layouts.find(saved => saved.name === name);
+	while (match) {
+		if (layout && sameLayout(match.layout, layout)) return "";
+		const suffix = " (" + number++ + ")";
+		name = original.slice(0, 48 - suffix.length) + suffix;
+		match = layouts.find(saved => saved.name === name);
+	}
+	return name;
+}
+
+function addCustomLayout(layouts, scene) {
+	const name = availableLayoutName(layouts, scene.name, scene.layout);
+	if (name) layouts.push({ name, layout: layoutSnapshot(scene) });
+}
+
+function readCustomLayouts(payload, scenes, onDamaged) {
+	const layouts = [];
+	// Older shows kept Mixer imports only as fixed scenes. An explicit empty list stays empty.
+	if (payload.customLayouts === undefined) {
+		for (const scene of scenes) {
+			if (!scene.auto && !scene.preset && scene.layout.length) addCustomLayout(layouts, scene);
+		}
+		return layouts;
+	}
+	if (!Array.isArray(payload.customLayouts)) {
+		if (!onDamaged) throw new Error("Invalid custom layouts");
+		onDamaged();
+		return layouts;
+	}
+	payload.customLayouts.forEach((item, index) => {
+		try {
+			const saved = normalizeTemplateScene(item, index);
+			if (!saved.layout.length) throw new Error("Empty custom layout");
+			addCustomLayout(layouts, saved);
+		} catch (error) {
+			if (!onDamaged) throw error;
+			onDamaged();
+		}
+	});
+	return layouts;
+}
+
+function applyCustomLayout(saved) {
+	cancelBoxDrag();
+	const scene = getActiveScene();
+	if (canRestoreLayout() && scene.name === previousPreset.soloName) scene.name = previousPreset.name;
+	scene.auto = false;
+	setPresetLayout(scene, saved.layout.map(item => ({ ...item, id: createId("box") })));
+	scene.preset = "";
+	selectedCustomLayout = saved;
+	state.selectedBoxId = null;
+	finishLayoutEdit();
+}
+
+function syncCustomLayouts(scene) {
+	saveLayoutButton.disabled = !scene || scene.auto || !scene.layout.length;
+	if (!scene || scene.auto) {
+		selectedCustomLayout = null;
+	} else if (!state.customLayouts.includes(selectedCustomLayout) || !sameLayout(selectedCustomLayout.layout, scene.layout)) {
+		selectedCustomLayout = scene.preset ? null : state.customLayouts.find(saved => sameLayout(saved.layout, scene.layout));
+	}
+	state.customLayouts.forEach((saved, index) => {
+		const button = customLayoutList.children[index];
+		// Saving a built-in preset keeps that preset active but selects the new copy in Manage.
+		const active = saved === selectedCustomLayout && !scene.preset;
+		if (active && button.getAttribute("aria-pressed") !== "true") revealCustomLayout(button);
+		button.setAttribute("aria-pressed", String(active));
+		button.title = saved.name + " — " + saved.layout.map(sourceLabelForItem).join(", ");
+	});
+}
+
+function revealCustomLayout(button) {
+	const list = customLayoutList.getBoundingClientRect();
+	const card = button.getBoundingClientRect();
+	if (card.left < list.left) customLayoutList.scrollLeft += card.left - list.left - 2;
+	else if (card.right > list.right) customLayoutList.scrollLeft += card.right - list.right + 2;
+}
+
+function updateLayoutScrollButtons() {
+	scrollBack.disabled = customLayoutList.scrollLeft <= 1;
+	scrollForward.disabled = customLayoutList.scrollLeft + customLayoutList.clientWidth >= customLayoutList.scrollWidth - 1;
+}
+
+function resizeCustomLayouts() {
+	// Measure against the space available without the arrows, even when they're visible.
+	const gap = parseFloat(getComputedStyle(customLayoutList.parentElement).columnGap);
+	const controls = layoutScroll.offsetWidth ? layoutScroll.offsetWidth + gap : 0;
+	layoutScroll.classList.toggle("hidden", customLayoutList.scrollWidth <= customLayoutList.clientWidth + controls);
+	const active = customLayoutList.querySelector('[aria-pressed="true"]');
+	if (active) revealCustomLayout(active);
+	updateLayoutScrollButtons();
+}
+
+function renderCustomLayouts() {
+	const scroll = customLayoutList.scrollLeft;
+	document.getElementById("custom-layouts").classList.toggle("hidden", !state.customLayouts.length);
+	customLayoutList.innerHTML = "";
+	for (const saved of state.customLayouts) {
+		const button = document.createElement("button");
+		button.type = "button";
+		button.className = "custom-layout";
+		const name = document.createElement("span");
+		name.textContent = saved.name;
+		button.append(layoutThumbnail(saved), name);
+		button.addEventListener("click", () => applyCustomLayout(saved));
+		customLayoutList.append(button);
+	}
+	customLayoutList.scrollLeft = scroll;
+	resizeCustomLayouts();
+	syncCustomLayouts(getActiveScene());
+}
+
+function resetLayoutForm() {
+	layoutName.setCustomValidity("");
+	deleteLayoutButton.textContent = tr("Delete layout");
+	deleteLayoutButton.dataset.confirm = "false";
+}
+
+function selectSavedLayout() {
+	layoutName.value = savedLayout.selectedIndex < 0
+		? availableLayoutName(state.customLayouts, getActiveScene().name)
+		: state.customLayouts[savedLayout.selectedIndex].name;
+	resetLayoutForm();
+}
+
+function openLayoutDialog(manage) {
+	layoutToSave = manage ? null : layoutSnapshot(getActiveScene());
+	if (!manage && !layoutToSave.length) return;
+	document.getElementById("layout-dialog-title").textContent = tr(manage ? "Manage layouts" : "Save layout");
+	document.getElementById("saved-layout-field").classList.toggle("hidden", !manage);
+	deleteLayoutButton.classList.toggle("hidden", !manage);
+	savedLayout.innerHTML = "";
+	if (manage) {
+		for (const saved of state.customLayouts) savedLayout.add(new Option(saved.name));
+		if (selectedCustomLayout) savedLayout.selectedIndex = state.customLayouts.indexOf(selectedCustomLayout);
+	}
+	selectSavedLayout();
+	layoutDialog.showModal();
+	layoutName.select();
+}
+
+function saveCustomLayout(event) {
+	event.preventDefault();
+	const index = savedLayout.selectedIndex;
+	const name = layoutName.value.trim();
+	if (!name || state.customLayouts.some((saved, i) => i !== index && saved.name === name)) {
+		layoutName.setCustomValidity(tr(name ? "Choose a different name" : "Enter a layout name"));
+		layoutName.reportValidity();
+		return;
+	}
+	if (index < 0) {
+		selectedCustomLayout = { name, layout: layoutToSave };
+		state.customLayouts.push(selectedCustomLayout);
+	} else {
+		state.customLayouts[index].name = name;
+	}
+	layoutDialog.close();
+	renderCustomLayouts();
+	if (index < 0) customLayoutList.scrollLeft = customLayoutList.scrollWidth;
+	showToast(saveSession() ? "Layout saved" : STORAGE_WARNING);
+}
+
+function deleteCustomLayout() {
+	if (deleteLayoutButton.dataset.confirm !== "true") {
+		deleteLayoutButton.textContent = tr("Confirm Delete");
+		deleteLayoutButton.dataset.confirm = "true";
+		return;
+	}
+	state.customLayouts.splice(savedLayout.selectedIndex, 1);
+	layoutDialog.close();
+	renderCustomLayouts();
+	showToast(saveSession() ? "Layout deleted" : STORAGE_WARNING);
+}
+
 function applyPreset(name) {
 	cancelBoxDrag();
 	if (name === "auto") {
@@ -2608,7 +2818,7 @@ function applySceneToFrame() {
 		renderScenes(changed);
 		setStatus(scene.auto ? "Auto layout" : "Updated", "live");
 	}
-	saveSession();
+	return saveSession();
 }
 
 function round(value) {
@@ -2886,6 +3096,7 @@ async function startStudio() {
 		return;
 	}
 	loadSession();
+	renderCustomLayouts();
 	root.dataset.state = "studio";
 	renderAll();
 	setStatus("Loading", "idle");
@@ -2995,6 +3206,7 @@ function bindEvents() {
 	});
 	window.addEventListener("keydown", event => {
 		const target = event.target;
+		if (layoutDialog.open) return;
 		if (stage.dataset.directorOpen === "true" || stage.dataset.dialogOpen === "true" || state.dragOperation) return;
 		if (target && target.closest('[data-panel="chat"]')) return;
 		if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -3066,6 +3278,18 @@ function bindEvents() {
 		};
 		document.getElementById(id).addEventListener("change", updateBoxField);
 	});
+
+	saveLayoutButton.addEventListener("click", () => openLayoutDialog(false));
+	customLayoutList.addEventListener("scroll", updateLayoutScrollButtons);
+	scrollBack.addEventListener("click", () => { customLayoutList.scrollLeft -= customLayoutList.clientWidth; });
+	scrollForward.addEventListener("click", () => { customLayoutList.scrollLeft += customLayoutList.clientWidth; });
+	document.getElementById("manage-layouts").addEventListener("click", () => openLayoutDialog(true));
+	layoutDialog.addEventListener("close", () => { layoutToSave = null; });
+	savedLayout.addEventListener("change", selectSavedLayout);
+	layoutName.addEventListener("input", resetLayoutForm);
+	document.getElementById("layout-form").addEventListener("submit", saveCustomLayout);
+	document.getElementById("layout-cancel").addEventListener("click", () => layoutDialog.close());
+	deleteLayoutButton.addEventListener("click", deleteCustomLayout);
 
 	presetButtons.forEach(button => {
 		button.addEventListener("click", () => applyPreset(button.dataset.preset));
@@ -3229,11 +3453,13 @@ function bindEvents() {
 
 bindEvents();
 window.addEventListener("resize", resizeStage);
+window.addEventListener("resize", resizeCustomLayouts);
 window.addEventListener("resize", revealActiveScene);
 if (typeof ResizeObserver !== "undefined") {
 	const stageResizeObserver = new ResizeObserver(resizeStage);
 	stageResizeObserver.observe(stage.parentElement);
 	stageResizeObserver.observe(boxInspector);
+	new ResizeObserver(resizeCustomLayouts).observe(customLayoutList.parentElement);
 }
 loadMeshcastEndpoint();
 initChat(function (text) {
