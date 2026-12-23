@@ -21,6 +21,9 @@
 			}
 		</script>
 		<style>
+			#roomSettingsPin { top: 4px; right: 28px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: inherit; font-size: 18px; line-height: 1; }
+			#roomSettingsPin:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+			html.keyboard-nav #roomSettingsPin:focus { outline: 2px solid currentColor; outline-offset: 1px; }
 			html {
 				background-color: #0000;
 				transition: opacity .1s linear;
@@ -2980,7 +2983,7 @@
 		<div id="roomSettings" role="region" aria-labelledby="roomsettingsbutton" tabindex="-1" onkeydown="if (event.key === 'Escape' &amp;&amp; !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); toggleRoomSettings(); }" class="customModelPopup" style="display:none; user-select: none;">
 			<div class="promptModalInner">
 				<span class='modalClose' onclick="toggleRoomSettings();">×</span>
-				<span class='modalClose' style="right:25px;" onclick="this.parentNode.parentNode.classList.toggle('pinToSide');getById('main').classList.toggle('makeSmallerDirectorRoom');fitRoomSettings();">📌</span>
+				<button type="button" id="roomSettingsPin" class="modalClose" aria-label="Pin room settings to the side" aria-pressed="false" onclick="const pinned = getById('roomSettings').classList.toggle('pinToSide'); getById('main').classList.toggle('makeSmallerDirectorRoom', pinned); this.setAttribute('aria-pressed', String(pinned)); fitRoomSettings();"><span aria-hidden="true">📌</span></button>
 				<span></span>
 				<h3 data-translate="change-room-settings">Change room settings</h3><br />
 				
