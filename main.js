@@ -3424,9 +3424,9 @@ async function main() {
 		}
 	}
 
-	// Let guests zoom the invitation, including the password and name prompts.
+	// Let guests and homepage visitors zoom, including password and name prompts.
 	if (!isIFrame && !session.studioSoftware && !session.cleanOutput && !session.director && session.scene === false && !urlParams.has("pagezoom")) {
-		if (session.roomid || filename || session.webcamonly || urlParams.has("room") || urlParams.has("roomid") || urlParams.has("r") || urlParams.has("push") || urlParams.has("permaid") || urlParams.has("id")) {
+		if ((!filename && !urlParams.toString()) || session.roomid || filename || session.webcamonly || urlParams.has("room") || urlParams.has("roomid") || urlParams.has("r") || urlParams.has("push") || urlParams.has("permaid") || urlParams.has("id")) {
 			var viewport = document.querySelector('meta[name="viewport"]');
 			if (viewport) viewport.content = "width=device-width, initial-scale=1.0";
 		}
