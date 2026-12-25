@@ -240,6 +240,14 @@ var miscTranslations = {
 	"no-screen-share-supported": "Sorry, your browser does not support screen-sharing.\n\nPlease use the desktop versions of Firefox or Chrome instead.",
 	"no-screen-share-supported-firefox": "Sorry, your browser does not support screen-sharing.\n\nYour Firefox settings may be configured to block it or you've accessed the site insecurely.",
 	"speech-not-suppoted": "⚠ Speech Recognition is not supported by this browser",
+	"captions-microphone-denied": "Live captions stopped. Allow microphone access in your browser, then retry.",
+	"captions-service-denied": "Your browser blocked the live caption service. Check your browser settings, then retry.",
+	"captions-language-unsupported": "Your browser does not support this caption language. Choose a supported language and reopen this link.",
+	"captions-unmute-to-retry": "Unmute your microphone before retrying live captions.",
+	"captions-retry": "Retry live captions",
+	"captions-retrying": "Restarting live captions…",
+	"captions-start-failed": "Live captions could not start. Try again or reload the page.",
+	"captions-restarted": "Live captions restarted.",
 	"blue-yeti-tip": "<i>Tip:</i> Blue Yeti microphones may experience issues being overly loud. <a href='https://support.google.com/chrome/thread/7542181?hl=en&msgid=79691143'>Please see here</a> for a solution or disable auto-gain in VDO.Ninja.",
 	"sample-rate-too-high": "Your audio playback device has its sample rate set very high. If having audio issues, try using 48-kHz instead.",
 	"site-not-responsive": "<h3>Notice: The system cannot be accessed or is currently slow to respond.</h3>\nIf a routing issue, try adding <i title='or try visiting https://proxy.vdo.ninja/'>&proxy</i> to the URL; you can also try <i>https://proxy.vdo.ninja</i> or a VPN if the service is blocked in your country.\n\nIf the main service is down, a backup version is also available here: <i>https://backup.vdo.ninja</i>\n\nContact steve@seguin.email for added help.\n\nThis service requires the use of Websockets over port 443.",
@@ -51179,6 +51187,92 @@ var activeRecognition = false;
 var timeoutRecognition = null;
 var recognitionRunning = false;
 var recognitionStopping = false;
+var recognitionFailure = "";
+var captionStatus = null;
+var captionRetry = null;
+
+function setCaptionRecognitionStatus(message) {
+	if (!captionStatus) {
+		return;
+	}
+	captionStatus.textContent = message ? getTranslation(message) : "";
+	if (message) {
+		captionStatus.parentNode.classList.add("caption-recognition-status-active");
+	} else {
+		captionStatus.parentNode.classList.remove("caption-recognition-status-active");
+	}
+}
+
+function setupCaptionStatus() {
+	if (session.cleanOutput || session.cleanViewer || session.cleanDirector) {
+		return;
+	}
+	var panel = document.createElement("div");
+	panel.className = "caption-recognition-status";
+	captionStatus = document.createElement("span");
+	captionStatus.setAttribute("role", "status");
+	panel.appendChild(captionStatus);
+	captionRetry = document.createElement("button");
+	captionRetry.type = "button";
+	captionRetry.hidden = true;
+	captionRetry.textContent = getTranslation("captions-retry");
+	panel.appendChild(captionRetry);
+	document.body.appendChild(panel);
+
+	captionRetry.addEventListener("click", function () {
+		if (!recognitionFailure || recognitionRunning || captionRetry.getAttribute("aria-disabled") === "true") {
+			return;
+		}
+		if (session.muted) {
+			setCaptionRecognitionStatus("captions-unmute-to-retry");
+			return;
+		}
+		recognitionFailure = "";
+		retriesRecognition = 0;
+		setCaptionRecognitionStatus("captions-retrying");
+		syncCaptionMuteState();
+	});
+	captionRetry.addEventListener("blur", function () {
+		if (captionRetry.getAttribute("aria-disabled") === "true" && (!recognitionFailure || recognitionFailure === "language-not-supported")) {
+			captionRetry.hidden = true;
+			if (!recognitionFailure) setCaptionRecognitionStatus("");
+		}
+	});
+}
+
+function stopCaptionRecognitionFor(error) {
+	var message;
+	switch (error) {
+		case "not-allowed":
+		case "NotAllowedError":
+			message = "captions-microphone-denied";
+			break;
+		case "service-not-allowed":
+		case "SecurityError":
+		case "NotSupportedError":
+			message = "captions-service-denied";
+			break;
+		case "language-not-supported":
+			message = "captions-language-unsupported";
+			break;
+		default:
+			return false;
+	}
+
+	recognitionFailure = error;
+	clearTimeout(timeoutRecognition);
+	Final_transcript = "";
+	Interim_transcript = "";
+	if (captionStatus) {
+		setCaptionRecognitionStatus(message);
+		captionRetry.removeAttribute("aria-disabled");
+		captionRetry.hidden = error === "language-not-supported" && document.activeElement !== captionRetry;
+		if (error === "language-not-supported") {
+			captionRetry.setAttribute("aria-disabled", "true");
+		}
+	}
+	return true;
+}
 
 function syncCaptionMuteState() {
 	if (!Recognition) {
@@ -51198,13 +51292,21 @@ function syncCaptionMuteState() {
 				warnlog(e);
 			}
 		}
-	} else if (!recognitionRunning) {
+	} else if (!recognitionRunning && !recognitionFailure) {
 		clearTimeout(timeoutRecognition);
 		recognitionRunning = true;
 		try {
 			Recognition.start();
 		} catch (e) {
 			recognitionRunning = false;
+			if (!stopCaptionRecognitionFor(e && e.name)) {
+				recognitionFailure = "start-failed";
+				if (captionStatus) {
+					captionRetry.removeAttribute("aria-disabled");
+					captionRetry.hidden = false;
+					setCaptionRecognitionStatus("captions-start-failed");
+				}
+			}
 			warnlog(e);
 		}
 	}
@@ -51219,6 +51321,7 @@ function setupClosedCaptions() {
 	log("CLOSED CAPTIONING SETUP");
 
 	if (SpeechRecognition) {
+		setupCaptionStatus();
 		Recognition = new SpeechRecognition();
 
 		Recognition.lang = session.transcript;
@@ -51231,6 +51334,17 @@ function setupClosedCaptions() {
 			if (session.muted || recognitionStopping) {
 				syncCaptionMuteState();
 				return;
+			}
+			if (recognitionFailure) {
+				return;
+			}
+			if (captionStatus && !captionRetry.hidden) {
+				setCaptionRecognitionStatus("captions-restarted");
+				captionRetry.setAttribute("aria-disabled", "true");
+				if (document.activeElement !== captionRetry) {
+					captionRetry.hidden = true;
+					setCaptionRecognitionStatus("");
+				}
 			}
 			log("started transcription: " + Date.now());
 			clearTimeout(timeoutRecognition);
@@ -51253,6 +51367,7 @@ function setupClosedCaptions() {
 					speechError = event.type;
 				}
 			} catch (e) { }
+			stopCaptionRecognitionFor(speechError);
 			errorlog("SpeechRecognition error: " + speechError);
 		};
 		Recognition.onend = function (e) {
@@ -51260,7 +51375,7 @@ function setupClosedCaptions() {
 			recognitionRunning = false;
 			recognitionStopping = false;
 			clearTimeout(timeoutRecognition);
-			if (session.muted) {
+			if (session.muted || recognitionFailure) {
 				return;
 			}
 			if (stoppedForMute) {
@@ -51279,7 +51394,7 @@ function setupClosedCaptions() {
 		};
 
 		Recognition.onresult = function (event) {
-			if (session.muted || recognitionStopping) {
+			if (session.muted || recognitionStopping || recognitionFailure) {
 				return;
 			}
 			Interim_transcript = "";
