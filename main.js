@@ -9057,12 +9057,14 @@ async function main() {
 			log("PTT activated-webmain");
 			if (e.data.PPT === true) {
 				// unmute
+				noteExplicitMicMuteIntent();
 				session.muted = false; // set
 				getById("mutebutton").classList.add("PPTActive");
 				log(session.muted);
 				toggleMute(true); // apply
 			} else if (e.data.PPT === false) {
 				// mute
+				noteExplicitMicMuteIntent();
 				session.muted = true; // set
 				getById("mutebutton").classList.remove("PPTActive");
 				log(session.muted);
@@ -9087,11 +9089,13 @@ async function main() {
 			// this should work for the director's mic mute button as well. Needs to be manually enabled the first time still tho.
 			if (e.data.mic === true) {
 				// unmute
+				noteExplicitMicMuteIntent();
 				session.muted = false; // set
 				log(session.muted);
 				toggleMute(true); // apply
 			} else if (e.data.mic === false) {
 				// mute
+				noteExplicitMicMuteIntent();
 				session.muted = true; // set
 				log(session.muted);
 				toggleMute(true); // apply
@@ -10938,6 +10942,9 @@ async function main() {
 			if (event.target && event.target.tagName == "INPUT") {
 				// skip, since an input field is selected
 			} else if (PPTHotkey.ctrl === event.ctrlKey && PPTHotkey.alt === AltPressed && PPTHotkey.meta === event.metaKey && (PPTHotkey.key === false || (PPTHotkey.key !== false && PPTHotkey.key === event.key))) {
+				if (!PPTKeyPressed) {
+					noteExplicitMicMuteIntent();
+				}
 				if (session.muted && !PPTKeyPressed) {
 					session.muted = false;
 					PPTKeyPressed = true;
@@ -10953,6 +10960,7 @@ async function main() {
 			} else if (PPTKeyPressed) {
 				PPTKeyPressed = false;
 				getById("mutebutton").classList.remove("PPTActive");
+				noteExplicitMicMuteIntent();
 				if (!session.muted) {
 					session.muted = true;
 					toggleMute(true);
@@ -11066,6 +11074,7 @@ async function main() {
 		if (PPTKeyPressed) {
 			PPTKeyPressed = false;
 			getById("mutebutton").classList.remove("PPTActive");
+			noteExplicitMicMuteIntent();
 			if (!session.muted) {
 				session.muted = true;
 				toggleMute(true);
