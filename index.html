@@ -25,6 +25,14 @@
 				background-color: #0000;
 				transition: opacity .1s linear;
 			}
+			#saveRoom, #togglePreviewMode {
+				background: none;
+				border: 0;
+				padding: 0;
+				font: inherit;
+				color: inherit;
+				cursor: pointer;
+			}
 		</style>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 		<meta content="text/html;charset=utf-8" http-equiv="Content-Type" />
@@ -156,8 +164,8 @@
 					<span data-translate="you-are-in-the-control-center">Control center for room:</span>
 					
 					<div id="dirroomid" style="font-size: 140%; color: #99c; display: inline-block;"></div>
-					<span id="saveRoom" onclick="saveRoom(this)" style='cursor:pointer;margin-left:10px;' title="Will remember the room, prompting you the next time you visit if you wish to load this director's room again">💾</span>
-					<span id="togglePreviewMode" onclick="switchModes()" style='cursor:pointer;margin-left:2px;' title="Toggle between the director control-room view and a scene preview-mode.">🪟</span>
+					<button type="button" id="saveRoom" onclick="saveRoom(this)" style="margin-left:10px" aria-label="Save room" data-translate-aria="will-remember-the-room-prompting-you-the-next-time-you-visit-if-you-wish-to-load-this-director-s-room-again" title="Will remember the room, prompting you the next time you visit if you wish to load this director's room again"><span aria-hidden="true">💾</span></button>
+					<button type="button" id="togglePreviewMode" onclick="switchModes()" style="margin-left:2px" aria-label="Toggle scene preview" data-translate-aria="toggle-between-the-director-control-room-view-and-a-scene-preview-mode-" aria-pressed="false" title="Toggle between the director control-room view and a scene preview-mode."><span aria-hidden="true">🪟</span></button>
 					<i id="meshDebugBtn" class="las la-project-diagram" role="button" tabindex="0" aria-label="Open mesh network debug" onclick="openMeshVisualization()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMeshVisualization();}" title="Open mesh network debug visualization to see P2P connections between guests"></i>
 				</span>
 			</div>
@@ -3608,8 +3616,8 @@
 		</script>
 		
 		<script src="./meshcast.js?ver=1"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14295" onerror="retryStartupOnBackup()"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1129" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14296" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1130" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.
 			function showStartupError(error) {
