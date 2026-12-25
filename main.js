@@ -10573,7 +10573,7 @@ async function main() {
 		document.head.appendChild(script);
 	}
 
-	var languages = getById("languagesList").querySelectorAll("li a");
+	var languages = getById("languagesList").querySelectorAll("li button");
 	var timezones = [];
 
 	languages.forEach(language => {
@@ -10589,8 +10589,8 @@ async function main() {
 	
 	if (timezones.includes(currentTimezone)) {
 		var list = getById("languagesList");
-		// Find the link element matching the timezone
-		var el = list.querySelector("li a[data-tz*='" + currentTimezone + "']");
+		// Find the language option matching the timezone
+		var el = list.querySelector("li button[data-tz*='" + currentTimezone + "']");
 	
 		if (el) {
 			var targetLi = el.parentElement; // Get the parent <li>
@@ -11170,4 +11170,21 @@ async function main() {
 		};
 		script.src = "./thirdparty/polyfill.min.js"; // dynamically load this only if its needed. Keeps loading time down.
 	}, 100);
+}
+
+function setLanguagePicker(open) {
+	const picker = document.getElementById("languages");
+	const trigger = document.getElementById("translateButton");
+	var isOpen = picker.style.display !== "none";
+	if (typeof open !== "boolean") {
+		open = !isOpen;
+	}
+	if (open !== isOpen) {
+		toggle(picker);
+	}
+	if (open) {
+		picker.querySelector("#languagesList button").focus();
+	} else {
+		trigger.focus();
+	}
 }
