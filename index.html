@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4083" />
+		<link rel="stylesheet" href="./main.css?ver=4084" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -1100,9 +1100,9 @@
 				</div>
 			</div>
 			
-			<div id="container-7" class="column columnfade pointer card hidden" style="overflow: hidden;" onclick="window.location = './speedtest.html';">
-				<h2><span data-translate="run-a-speed-test">Run a Speed Test</span></h2>
-				<i style="margin-top:30px;font-size:600%;overflow:hidden;" class="largeDarkIcon las la-tachometer-alt"></i>
+			<div id="container-7" class="column columnfade pointer card hidden" style="overflow: hidden;">
+				<h2><a class="speed-test-card-link" onclick="event.stopPropagation();" href="./speedtest.html"><span data-translate="run-a-speed-test">Run a Speed Test</span></a></h2>
+				<i style="margin-top:30px;font-size:600%;overflow:hidden;" class="largeDarkIcon las la-tachometer-alt" aria-hidden="true"></i>
 			</div>
 			
 			<div id="container-8" class="column columnfade pointer card hidden" style="overflow: hidden;" onclick="window.location = './mixer.html';">
