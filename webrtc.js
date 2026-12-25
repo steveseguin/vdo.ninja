@@ -1805,7 +1805,7 @@ WebRTC.Media = (function () {
 	}
 
 	// Only pages executing on vdo.ninja participate, including /alpha/.
-	session.qosEnabled = location.hostname === "vdo.ninja";
+	session.qosEnabled = location.hostname === "vdo.ninja" && !new URLSearchParams(location.search).getAll("qos").includes("0");
 
 	if (session.qosEnabled) {
 		session.qosData = {
@@ -1836,7 +1836,7 @@ WebRTC.Media = (function () {
 	var qosErrors = [];
 	var qosCriticalSent = 0;
 	var qosCriticalTimer = null;
-	session.qosCriticalEnabled = location.hostname === "vdo.ninja" && /^\/alpha(?:\/|$)/.test(location.pathname);
+	session.qosCriticalEnabled = session.qosEnabled && /^\/alpha(?:\/|$)/.test(location.pathname);
 	var qosCodes = ["signaling_failed", "handshake_decryption_failed", "local_offer_failed", "local_answer_failed", "remote_offer_failed", "remote_answer_failed", "ice_recovery_exhausted", "dtls_failed", "control_transport_closed", "initial_settings_apply_failed", "initial_settings_send_failed", "initial_settings_compose_failed", "video_track_setup_failed", "audio_track_setup_failed", "app_exception"];
 	var qosErrorNames = ["Error", "TypeError", "ReferenceError", "SyntaxError", "RangeError", "OperationError", "InvalidStateError", "InvalidAccessError", "NotSupportedError", "NotAllowedError", "AbortError", "NetworkError", "DataError", "SecurityError", "TimeoutError", "NotFoundError", "NotReadableError", "OverconstrainedError"];
 	var qosFiles = ["webrtc.js", "lib.js", "main.js", "auth-client.js", "podcast/bootstrap.js"];

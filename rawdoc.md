@@ -15,7 +15,7 @@ For reusable links, pair `?push=STREAM_ID` on the publisher with `?view=STREAM_I
 
 Each topic starts at a level-two heading and links to its source. Search for `## &push` or another parameter by name. Check the role, aliases and accepted values in that entry. Use [releases](#releases) and [updates](#updates-8) for version history.
 
-[Topic index](https://vdo.ninja/llms.txt) | [Live parameter index](https://docs.vdo.ninja/advanced-settings/llms.txt) | [GitBook revision 8b9e2efd](https://github.com/steveseguin/vdo.ninja/tree/8b9e2efd0c74bff7b35d8d9c3a21600038a5b713)
+[Topic index](https://vdo.ninja/llms.txt) | [Live parameter index](https://docs.vdo.ninja/advanced-settings/llms.txt) | [Base GitBook revision 8b9e2efd](https://github.com/steveseguin/vdo.ninja/tree/8b9e2efd0c74bff7b35d8d9c3a21600038a5b713)
 
 ## What is VDO.Ninja?
 
@@ -37846,18 +37846,18 @@ If the fragment arrives, VDO.Ninja uses the password in it. If the sharing app r
 
 ## VDO.Ninja Terms of Service
 
-[Source](https://raw.githubusercontent.com/steveseguin/vdo.ninja/8b9e2efd0c74bff7b35d8d9c3a21600038a5b713/help/privacy-and-security-details/vdo.ninja-terms-of-service.md)
+[Source](https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-terms-of-service.md)
 
 VDO.Ninja help page for VDO.Ninja Terms of Service including support policy and project resource information.
 
-**Effective Date:** December 26, 2025\
-**Supersedes:** September 8, 2025
+**Last revised December 24, 2026**\
+Previous version dated December 26, 2025
 
-Welcome to VDO.Ninja. By using the Service, you agree to these Terms of Service ("Terms") and to our Privacy Policy and Copyright Policy.
+**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide (the "Service"). In these terms, "we", "us" and "our" refer to NinjafyTools Inc.
 
 #### 1) Acceptance of Terms
 
-By accessing or using VDO.Ninja (the "Service"), you agree to these Terms and to any policies referenced here. If you do not agree, do not use the Service.
+By accessing or using the Service, you agree to these terms and our [Copyright Policy](#copyright-policy). If you do not agree, do not use the Service. Our [Privacy Policy](#vdoninja-privacy-policy) explains how we handle personal information. You can exercise your privacy rights without accepting these terms.
 
 #### 2) What the Service Is (and Isn't)
 
@@ -37904,15 +37904,19 @@ Some features integrate third-party services (e.g., Discord, YouTube, Google ser
 
 #### 9) Disclaimers
 
-THE SERVICE IS PROVIDED **"AS IS"** AND **"AS AVAILABLE."** We make no warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, non-infringement, availability, security, or error-free operation. Network conditions, device/browser choices, and third-party services may affect your results.
+To the fullest extent permitted by law, we provide the Service **"as is" and "as available"** without express or implied warranties, including merchantability, fitness for a particular purpose, non-infringement, availability, security or error-free operation. Network conditions, devices, browsers and third-party services can affect your results.
 
 #### 10) Limitation of Liability
 
-To the maximum extent permitted by law, we will **not be liable** for any indirect, incidental, special, consequential, punitive, or exemplary damages; or for lost profits, revenues, data, goodwill, or other intangible losses, arising from or related to your use of (or inability to use) the Service or third-party conduct/content-even if advised of the possibility of such damages. **In any case, our total liability will not exceed USD $100.** Some jurisdictions do not allow certain disclaimers; in that case, the limits apply to the fullest extent permitted.
+To the fullest extent permitted by law, NinjafyTools Inc., its directors, officers, employees, maintainers, contributors and service providers are not liable for indirect, incidental, special, consequential, punitive or exemplary damages, or for loss of profits, revenue, data, goodwill or other intangible losses. This applies to claims arising from the Service, your inability to use it or third-party conduct or content, even if the possibility of such losses was known.
+
+To the fullest extent permitted by law, these limitations expressly include losses arising from interrupted broadcasts, failed or corrupted recordings, connection failures, lost production revenue, missed events, and unauthorized recording or redistribution by participants.
+
+**The combined total liability of all these parties to you for all claims relating to the Service or these terms is limited to US$100.** Each of these parties may rely on these protections. Nothing in these terms excludes liability or limits rights or remedies that cannot lawfully be excluded or limited.
 
 #### 11) Indemnification
 
-You agree to **defend, indemnify, and hold harmless** the provider and our affiliates, officers, directors, and contributors from and against any claims, liabilities, damages, losses, and expenses (including reasonable attorneys' fees) arising out of or related to your content, your use of the Service, or your violation of these Terms or applicable law.
+To the extent permitted by law, you agree to **defend, indemnify and hold harmless** NinjafyTools Inc., its affiliates, officers, directors, employees, maintainers and contributors against claims, liabilities, damages, losses and expenses, including reasonable legal costs, arising from or related to your content, your use of the Service or your violation of these terms or applicable law.
 
 #### 12) Access Restriction & Operational Limits
 
@@ -37920,7 +37924,7 @@ We may **restrict or block access** to parts of the Service using the tools avai
 
 #### 13) Changes to the Service and to these Terms
 
-We may modify the Service or these Terms from time to time. For **material** changes, we will update the effective date and post a notice on the site. Continued use after the new effective date constitutes acceptance.
+We may change the Service or update these terms for future use. For material changes to the terms, we will post a notice on the site with the date the changes take effect. Where permitted by law, continued use after that date means you accept the changes. We will ask for your agreement where required.
 
 #### 14) Governing Law & Venue
 
@@ -37932,22 +37936,23 @@ If any provision is found unenforceable, the remaining provisions remain in full
 
 #### 16) Contact
 
-General questions: **steve@seguin.email**\
+Steve Seguin, NinjafyTools Inc., Ontario, Canada\
+General questions: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: **steve@seguin.email** (plain description only; **no illegal media**)\
 Copyright notices: **steve@seguin.email**
 
 ## VDO.Ninja Privacy Policy
 
-[Source](https://raw.githubusercontent.com/steveseguin/vdo.ninja/8b9e2efd0c74bff7b35d8d9c3a21600038a5b713/help/privacy-and-security-details/vdo.ninja-privacy-policy.md)
+[Source](https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-privacy-policy.md)
 
-We strive to protect your privacy, but you use VDO.Ninja at your own risk
+How NinjafyTools Inc. handles information when you use VDO.Ninja and how to make a privacy request.
 
-**Effective Date:** December 26, 2025\
-**Supersedes:** September 8, 2025
+**Last revised December 24, 2026**\
+Previous version dated December 26, 2025
 
-VDO.Ninja is a peer-to-peer tool for real-time video, audio, and text. We don't host your call content, and we aim to keep what we process minimal. This policy explains **what we (and our providers) process**, **why**, and **your options**.
+**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide. In this policy, "we", "us" and "our" refer to NinjafyTools Inc.
 
-If you disagree with this policy, please don't use the Service.
+VDO.Ninja connects people directly for real-time video, audio and text. This policy explains what we and our providers process, why and how you can exercise your privacy rights. See our [Terms of Service](#vdoninja-terms-of-service) for the terms governing use of our services.
 
 ***
 
@@ -37974,18 +37979,17 @@ If you disagree with this policy, please don't use the Service.
 
 **Quality of Service (QoS) analytics (opt-out available):**
 
-* **Where collected:** QoS analytics are collected on **vdo.ninja** and **backup.vdo.ninja** only. **Self-hosted instances do not send QoS data** to us unless explicitly configured to do so.
+* **Where collected:** VDO.Ninja sends automatic connection quality reports only from pages running on **vdo.ninja**.
 * We collect **anonymized connection analytics** to monitor service health and improve reliability. This includes:
   * **Session metadata:** duration, connection type (publisher/viewer/director), success/failure status
   * **Technical details:** browser type, platform (desktop/mobile/tablet), transport type (P2P/TURN/SFU)
   * **Performance metrics:** packet loss, round-trip time, jitter, bitrate (aggregate statistics)
   * **Media info:** video/audio codec, resolution
   * **Server hostnames:** only for **official VDO.Ninja TURN and Meshcast servers**; custom/private servers are recorded as "private" (no hostname captured)
-  * **Geographic region:** derived from GeoIP lookup (**IP address is not stored**)
   * **Sanitized errors:** error messages with sensitive data (room IDs, passwords, IPs) removed
-* **What we do NOT collect:** room names, stream IDs, passwords, tokens, IP addresses, or any call content.
+* Connection quality reports contain no room names, stream IDs, passwords, tokens, IP addresses or call content.
 * **Why:** to identify connection issues, optimize server infrastructure, and improve service reliability.
-* **Retention:** QoS data is retained for approximately **30 days**.
+* **Retention:** Connection quality reports and diagnostic records are scheduled for deletion during daily cleanup once they are more than seven days old.
 * **Opt-out:** Add `&qos=0` to your URL to disable QoS reporting entirely.
 
 **Cloudflare (reverse proxy / DDoS & bot protection):**
@@ -38028,13 +38032,14 @@ If you disagree with this policy, please don't use the Service.
 * **SFU/Meshcast:** Not E2EE by default; a server could record.
 * **Anyone can record:** Viewers/participants can record locally (OBS/system tools) without notifying others.
 * **Built-in features:** If you enable recording/upload, content may be saved to a cloud you select (their policies apply).
+* When transcription is enabled, your browser may send audio to an external speech recognition service. Directors who enable transcript logging may store transcripts locally for recovery. Recovery expires 48 hours after the last entry, with expired data removed during subsequent cleanup. Saved or exported copies may remain longer under the director's control.
 
 ***
 
 #### 6) Retention
 
 * **Routine ops data:** typically **7–30 days**.
-* **QoS analytics:** typically **\~30 days**.
+* **QoS analytics:** Connection quality reports and diagnostic records are scheduled for deletion during daily cleanup once they are more than seven days old.
 * **Pre-check test results:** typically **\~7 days**.
 * **Incident/legal holds:** If there's a lawful request or a safety report, we may preserve **relevant** logs for the legally required period (e.g., up to **1 year** for certain child-safety matters).
 * **Cloudflare:** keeps its **own** security logs per its policies (we don't control that).
@@ -38049,13 +38054,13 @@ We don't keep more than we need.
 * **Web:** Clear preferences in **Settings** or via your browser's site-data controls.
 * **Mobile:** Clear/override settings in-app; uninstalling deletes local app data.
 * **Newly added or experimental features:** Please ask us if not yet covered here.
-* **Ask us:** You can request access/deletion of any operational data we still hold (note: due to minimal logging, we may have very little).
+* **Ask us.** You can request access to, correction of or deletion of information we hold about you, or object to how we use it. We may need to verify your request. We handle requests under applicable law. You may also raise a concern with the applicable privacy regulator.
 
 ***
 
 #### 8) International transfers
 
-Operational data (IP addresses, URLs, diagnostics) may be processed on infrastructure **outside your province/state or country**, including by **Cloudflare** and hosting providers. By using the Service, you **consent** to this cross-border processing for security and performance.
+We and our providers, including Cloudflare and hosting providers, may process IP addresses, URLs and diagnostics **outside your province, state or country** for security and performance. That information may be subject to local laws and lawful access by authorities there.
 
 ***
 
@@ -38096,12 +38101,13 @@ We use reasonable technical and organizational measures (TLS, Cloudflare DDoS/bo
 
 #### 14) Changes to this policy
 
-We may update this policy from time to time. If we make **material** changes, we'll update the effective date and post a notice. Continued use after changes take effect means you accept the updated policy.
+We will post revisions here and identify the revision date. We will give notice of material changes and seek consent for new uses of personal information where required.
 
 ***
 
 #### 15) Contact
 
+Steve Seguin, privacy contact for NinjafyTools Inc., Ontario, Canada\
 Privacy questions/requests: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: [**steve@seguin.email**](mailto:steve@seguin.email) (plain description only; **no illegal media**)\
 Copyright notices: [**steve@seguin.email**](mailto:steve@seguin.email)
@@ -38110,11 +38116,11 @@ Copyright notices: [**steve@seguin.email**](mailto:steve@seguin.email)
 
 ##### One-line summary
 
-We don't store your call content. **Cloudflare** fronts our site and logs request data (including **IP** and **full URLs with query parameters**) for security and performance. We collect **anonymized QoS analytics** (no IPs, room names, or content) on official VDO.Ninja domains to monitor service health. We keep only minimal operational logs and may preserve incident-related data when legally required.
+We don't store your call content. **Cloudflare** fronts our site and logs request data (including **IP** and **full URLs with query parameters**) for security and performance. We collect **anonymized QoS analytics** (no IPs, room names, or content) from pages running on **vdo.ninja** to monitor service health. We keep only minimal operational logs and may preserve incident-related data when legally required.
 
 ## Abuse & Child Safety
 
-[Source](https://raw.githubusercontent.com/steveseguin/vdo.ninja/8b9e2efd0c74bff7b35d8d9c3a21600038a5b713/help/privacy-and-security-details/abuse-and-child-safety.md)
+[Source](https://docs.vdo.ninja/help/privacy-and-security-details/abuse-and-child-safety.md)
 
 VDO.Ninja - Abuse & Child Safety
 
@@ -38123,6 +38129,8 @@ VDO.Ninja - Abuse & Child Safety
 **If anyone is in immediate danger, contact your local emergency services first.**\
 \
 VDO.Ninja is a peer-to-peer tool with minimal central control. We do **not** proactively monitor or record calls, and we do **not** run 24/7 moderation.
+
+NinjafyTools Inc., based in Ontario, Canada, operates VDO.Ninja's official website and hosted services.
 
 ***
 
@@ -38134,7 +38142,7 @@ We review reports about **child safety**, **harassment**, **hate**, **spam**, **
 
 Please include:
 
-* **Room link/name** (and any join tokens, stream IDs, hashes, or passwords)
+* **Room name or stream ID**, if known. Do not send passwords, private access tokens, or other credentials.
 * **Timestamps** (with time zone)
 * **Screen names** of participants involved
 * The **type of issue** (e.g., child safety, harassment, spam) and a **plain, non-graphic description** of what you personally observed
@@ -38188,10 +38196,7 @@ If the room is already over or rotating links is trivial, a late hard-block may 
 
 * Treat **room links/tokens** like passwords; share only with trusted participants.
 * Rotate links/tokens for recurring shows; set **passwords** and change them after incidents.
-*   If you want us to help **verify a report**, please email from the **host's email address**:
-
-    > "I am the host of **\[room link]** and consent to VDO.Ninja safety staff joining to verify a report."\
-    > _(If the room is passworded, include the password and a short time window you're comfortable with.)_
+* If you are the room host and would like us to investigate, provide the room name, your explicit consent and a suitable time window. We may contact you to arrange temporary access if necessary.
 
 ***
 
@@ -38293,80 +38298,48 @@ Media assets were created and contributed to VDO.Ninja by the community. Thank y
 
 VDO is the loose phonetic spelling of the world _video_.  "VeeDeeOh".  It is not an abbreviation.
 
-## Copyright & DMCA Policy
+## Copyright Policy
 
-[Source](https://raw.githubusercontent.com/steveseguin/vdo.ninja/8b9e2efd0c74bff7b35d8d9c3a21600038a5b713/help/copyright-and-dmca-policy.md)
+[Source](https://docs.vdo.ninja/help/copyright-and-dmca-policy.md)
 
-VDO.Ninja help page for Copyright & DMCA Policy including support policy and project resource information.
+How to report copyright infringement on VDO.Ninja or request review of an access restriction.
 
-_Last updated: October 29, 2025_
+**Last revised December 25, 2026**
 
-VDO.Ninja is a **real-time, peer-to-peer** tool. We **do not host or store user media** after a session ends. Reported URLs typically reference **ephemeral room or stream identifiers**, not hosted files.
+NinjafyTools Inc., based in Ontario, Canada, operates VDO.Ninja's official website and connection and relay services. This policy covers those services.
 
-Even so, we respect intellectual-property rights and process valid notices under the U.S. **DMCA (17 U.S.C. §512)** and analogous laws.
+#### Report copyright infringement
 
-***
+Email [steve@seguin.email](mailto:steve@seguin.email) with the following details.
 
-#### How to Submit a Notice
+* Your name and contact information. If you represent the copyright owner, identify the owner and explain your role.
+* The copyrighted work, the rights you or the owner hold and how you believe the use infringes those rights.
+* The VDO.Ninja room name, stream ID or other information that identifies where the use occurred.
+* The date, time and time zone of the incident.
 
-Email: [**steve@seguin.email**](mailto:steve@seguin.email)\
-_Subject:_ "DMCA Notice – VDO.Ninja"
+Do not send passwords, private access tokens or media files. If you are submitting a formal notice, include any additional information required by applicable law.
 
-Include all of the following (required by law):
+#### How we handle reports
 
-1. **Your contact info** (full name, role/company, email, and a mailing address).
-2. **Identification of the copyrighted work** you claim is infringed (title, owner, links to the authorized source).
-3.  **The exact URL(s)** on VDO.Ninja you claim are infringing (e.g., a page with `?view=` or room link).
+VDO.Ninja connects participants for live calls. We may be unable to identify or contact a participant, especially after a call ends.
 
-    > Note: Links are typically temporary and may no longer resolve.
-4. **A good-faith statement** that you believe the use is not authorized by the owner, agent, or the law.
-5. **A statement under penalty of perjury** that the information in your notice is accurate and that you are the copyright owner or authorized to act for the owner.
-6. **Your physical or electronic signature** (typing your full name is acceptable).
+We may share relevant details with the affected user or our infrastructure providers to address a report. Where required by law, we preserve relevant records, forward the notice and tell the sender whether we forwarded it or why we could not.
 
-_Do not send illegal media._ For child-safety material, report directly to your national hotline (e.g., Cybertip.ca / NCMEC) and include the hotline report number in your email to us.
+We may restrict access or disable links or tokens we control. Disabling a link may prevent new connections while an existing peer-to-peer call continues.
 
-***
+We cannot delete recordings on participants' devices. Contact the participant who made the recording. For recordings stored by Meshcast or another service, direct your request to that service.
 
-#### What We May Do
+#### Repeat infringement
 
-Because we do not host user media, "removal" typically means **disabling the specific link or token** reported (when technically feasible) or applying **edge-level restrictions** (e.g., rate-limits, IP/ASN blocks, geofencing). We may preserve minimal incident metadata if legally required.
+Our policy is to terminate access in appropriate circumstances for subscribers or account holders who repeatedly infringe copyright. Where we cannot identify individual participants, we may restrict the links or tokens used for repeated infringement.
 
-We may forward the essence of your notice to the affected user/host (if identifiable) or to our infrastructure providers.
+#### Request a review
 
-***
+If you believe we restricted access by mistake, email [steve@seguin.email](mailto:steve@seguin.email) with the affected room name or stream ID and explain why you believe the restriction was incorrect. Do not include passwords or private access tokens.
 
-#### Counter-Notice
+Knowingly making false claims in a copyright report or dispute may result in legal liability.
 
-If you believe access was disabled in error, email [**steve@seguin.email**](mailto:steve@seguin.email) with:
-
-1. Your contact info (name, address, email).
-2. The specific URL(s)/link(s) disabled.
-3. A statement under penalty of perjury that the material was disabled due to mistake or misidentification.
-4. Your consent to the jurisdiction of the courts in your district (or Toronto, Ontario, Canada if outside the U.S.) and to accept service from the original complainant.
-5. Your physical or electronic signature (full name).
-
-Where applicable, and if we have a way to contact the complainant, we may restore access after DMCA timelines (typically 10–14 business days) unless the complainant informs us they've filed court action.
-
-***
-
-#### Repeat-Infringer Policy
-
-Where technically feasible, links or tokens associated with **multiple valid notices within a reasonable period** may be restricted or disabled. Given the Service's ephemeral, P2P nature, this may involve **link/token disablement or edge-level measures**, not deletion of stored media.
-
-***
-
-#### Misrepresentation
-
-Knowingly submitting false claims or counter-notices may lead to liability under **17 U.S.C. §512(f)** and applicable laws.
-
-***
-
-#### Contact
-
-**Copyright Notices & Counter-Notices:** [steve@seguin.email](mailto:steve@seguin.email)\
-(Plain descriptions only-no illegal media.)
-
-_For general safety/abuse guidance, see **Abuse & Child Safety**._
+For other concerns, see [Abuse & Child Safety](#abuse--child-safety).
 
 ## Common errors and known issues
 
@@ -42354,7 +42327,7 @@ All useful links you might take a look at
 
 ## FAQ
 
-[Source](https://raw.githubusercontent.com/steveseguin/vdo.ninja/8b9e2efd0c74bff7b35d8d9c3a21600038a5b713/faq.md)
+[Source](https://docs.vdo.ninja/faq.md)
 
 Frequently asked questions about VDO.Ninja, with project links, support channels, bug reporting, and contact details.
 
@@ -42365,7 +42338,7 @@ Frequently asked questions about VDO.Ninja, with project links, support channels
 **Developer/maintainer**: [steve@seguin.email](mailto:steve@seguin.email)\
 **Donations**: [via GitHub Sponsors](https://github.com/sponsors/steveseguin)\
 **Terms of Service and Privacy Policy:** [https://docs.vdo.ninja/help/privacy-and-security-details](https://docs.vdo.ninja/help/privacy-and-security-details)\
-**Copyright & DMCA Policy**: [https://docs.vdo.ninja/help/copyright-and-dmca-policy](https://docs.vdo.ninja/help/copyright-and-dmca-policy)
+**Copyright Policy**: [https://docs.vdo.ninja/help/copyright-and-dmca-policy](https://docs.vdo.ninja/help/copyright-and-dmca-policy)
 
 #### Community Support
 

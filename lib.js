@@ -625,6 +625,13 @@ if (session.decrypted) {
 }
 delete urlEdited;
 
+// Also honor qos=0 from fragments, presets and invites once their options are resolved.
+if (urlParams.get("qos") === "0") {
+	session.qosEnabled = false;
+	session.qosCriticalEnabled = false;
+	session.qosData = null;
+}
+
 var isIFrame = false;
 if (parent && window.location !== window.parent.location) {
 	isIFrame = true;
@@ -22744,7 +22751,7 @@ function postQosPayload(payload, limit) {
 	try {
 		// Check the executing page, not the script URL, referrer or parent frame.
 		// Keep this boundary even if an older script enables session.qosEnabled.
-		if (location.hostname !== "vdo.ninja") return;
+		if (location.hostname !== "vdo.ninja" || !session.qosEnabled || urlParams.get("qos") === "0") return;
 		var blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
 		while (blob.size > limit && payload.errors && payload.errors.length > 1) {
 			payload.errors.shift(); // Keep the recent errors without losing the summary.
