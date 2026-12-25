@@ -8033,6 +8033,28 @@ iframe.insecure {
 	max-height: 100%;
 	overflow: auto;
 }
+#roomSettingsClose {
+	top: 4px;
+	right: 4px;
+	width: 22px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: transparent;
+	color: inherit;
+	font-family: inherit;
+	font-size: 22px;
+	line-height: 1;
+}
+#roomSettingsClose:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
+html.keyboard-nav #roomSettingsClose:focus {
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
 #roomSettings.above-toolbar:not(.pinToSide) {
 	top: calc(var(--room-available) / 2);
 	max-height: var(--room-available);
