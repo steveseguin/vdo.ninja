@@ -11164,7 +11164,7 @@ async function changeLg(lang, rtl = false, save = false) {
 		// XHR's timeout covers headers and the complete body, including on older iOS.
 		data = await new Promise(function (resolve, reject) {
 			var request = new XMLHttpRequest();
-			request.open("GET", "./translations/" + lang + ".json?v=8", true);
+			request.open("GET", "./translations/" + lang + ".json?v=9", true);
 			request.timeout = 2000;
 			request.onload = function () {
 				try {
