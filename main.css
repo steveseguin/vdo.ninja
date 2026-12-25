@@ -11304,3 +11304,24 @@ video.viewchroma-source-hidden {
 }
 
 .tipAmountBtn.selected, .tipConfirmBtn { color: #1a1a2e; }
+
+
+#container-10 .documentation-card-link {
+	color: inherit;
+	text-decoration: none;
+}
+#container-10 .documentation-card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+#container-10 .documentation-card-link:focus-visible::after {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+	border-radius: 12px;
+}
+html.keyboard-nav #container-10 .documentation-card-link:focus::after {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+	border-radius: 12px;
+}
