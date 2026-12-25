@@ -4,8 +4,10 @@ description: VDO.Ninja help page for VDO.Ninja Terms of Service including suppor
 
 # VDO.Ninja Terms of Service
 
-**Last revised December 24, 2026**\
-Previous version dated December 26, 2025
+**Revised and effective December 25, 2026**\
+Previous version dated December 24, 2026
+
+This update changes when we give notice of future revisions and clarifies who can rely on the Ontario law and Toronto court provisions.
 
 **NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide (the "Service"). In these terms, "we", "us" and "our" refer to NinjafyTools Inc.
 
@@ -78,11 +80,13 @@ We may **restrict or block access** to parts of the Service using the tools avai
 
 ### 13) Changes to the Service and to these Terms
 
-We may change the Service or update these terms for future use. For material changes to the terms, we will post a notice on the site with the date the changes take effect. Where permitted by law, continued use after that date means you accept the changes. We will ask for your agreement where required.
+We may change the Service or update these terms for future use. Revised terms take effect on the date indicated. We will provide notice and obtain agreement where required by applicable law. Where permitted by law, continued use after that date constitutes acceptance.
 
 ### 14) Governing Law & Venue
 
 These Terms are governed by the laws of the **Province of Ontario** and the federal laws of **Canada** applicable therein, without regard to conflict-of-law rules. You agree to the **exclusive jurisdiction and venue** of the courts located in **Toronto, Ontario**, for any dispute not subject to a different mandatory forum.
+
+The governing law and jurisdiction provisions also apply to claims against our directors, officers, employees, maintainers, contributors and service providers arising from their work on the Service. Each may rely on these provisions.
 
 ### 15) Severability; No Waiver
 

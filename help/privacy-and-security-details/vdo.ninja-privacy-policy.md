@@ -4,8 +4,10 @@ description: How NinjafyTools Inc. handles information when you use VDO.Ninja an
 
 # VDO.Ninja Privacy Policy
 
-**Last revised December 24, 2026**\
-Previous version dated December 26, 2025
+**Revised and effective December 25, 2026**\
+Previous version dated December 24, 2026
+
+This update clarifies when we give notice and obtain consent for changes to this policy.
 
 **NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide. In this policy, "we", "us" and "our" refer to NinjafyTools Inc.
 
@@ -158,7 +160,7 @@ We use reasonable technical and organizational measures (TLS, Cloudflare DDoS/bo
 
 ### 14) Changes to this policy
 
-We will post revisions here and identify the revision date. We will give notice of material changes and seek consent for new uses of personal information where required.
+We may update this policy from time to time. The latest revision date will appear here. We will provide notice and obtain consent where required by applicable law.
 
 ***
 
