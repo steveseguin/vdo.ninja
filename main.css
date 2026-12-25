@@ -4339,6 +4339,10 @@ video.packed-alpha-source-hidden {
 	padding: 7px 4px;
 }
 #translateButton {
+	background: none;
+	border: 0;
+	padding: 0;
+	font: inherit;
 	cursor: pointer;
 	z-index: 1;
 }
@@ -4780,6 +4784,24 @@ video::-webkit-media-controls-panel {
 	overflow-y: auto;
 	overscroll-behavior: contain;
 }
+#languagesList button {
+	background: none;
+	border: 0;
+	padding: 0 3px;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+.keyboard-nav #translateButton:focus,
+.keyboard-nav #languagesList button:focus {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+#languagesList button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
 @media (max-height: 510px) and (min-width: 391px) {
 	#languages {
 		width: 366px;
@@ -4794,7 +4816,7 @@ video::-webkit-media-controls-panel {
 		break-inside: avoid;
 		line-height: 24px;
 	}
-	#languagesList a {
+	#languagesList button {
 		display: block;
 	}
 }

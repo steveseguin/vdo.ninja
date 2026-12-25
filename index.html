@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4083" />
+		<link rel="stylesheet" href="./main.css?ver=4084" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -358,9 +358,9 @@
 				>
 				<i style="cursor: pointer;  color: #d9e4eb; padding: 2px; margin: 2px 2px 0 0; font-size: 140%;" class="las la-question-circle" aria-hidden="true"></i>
 			</span>
-			<span title="Language options" onclick="toggle(document.getElementById('languages'));" tabindex="3" role="button" aria-label="language options" aria-expanded="false" aria-controls="languages" id="translateButton" onkeydown="enterPressedClick(event,this);" onkeyup="enterPressedClick(event,this);">
+			<button type="button" title="Language options" onclick="setLanguagePicker();" tabindex="3" aria-label="language options" aria-expanded="false" aria-controls="languages" id="translateButton">
 				<i style="cursor: pointer;color: #d9e4eb; padding: 2px; margin: 2px 2px 0 0; font-size: 140%;" class="las la-language" aria-hidden="true"></i>
-			</span>
+			</button>
 			<span title="Add to Calendar" onclick="toggle(document.getElementById('calendar')); fitRoomSettings();" tabindex="3" role="button" id="calendarButton" onkeydown="enterPressedClick(event,this);" onkeyup="enterPressedClick(event,this);">
 				<i style="cursor: pointer;  color: #d9e4eb; padding: 2px; margin: 2px 2px 0 0; font-size: 140%;" class="las la-calendar" aria-hidden="true"></i>
 			</span>
@@ -3405,30 +3405,30 @@
 			</div>
 		</div>
 		<div id="messagePopup" class="popup-message"></div>
-		<div id="languages" style="right: 20px; bottom: 30px; display:none;" class="popup-message">
+		<div id="languages" style="right: 20px; bottom: 30px; display:none;" class="popup-message" onkeydown="if (event.key === 'Escape' && !event.isComposing) { event.preventDefault(); event.stopPropagation(); setLanguagePicker(false); }">
 			<b data-translate='available-languages'>Available Languages:</b>
 			<br />
 			<ul id="languagesList" style="list-style-type: none; margin: 0;">
-				<li><a lang="en" onclick="changeLg('en',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;">English</a></li>
-				<li><a lang="de" onclick="changeLg('de',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Berlin">Deutsch</a></li>
-				<li><a lang="fr" onclick="changeLg('fr',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Paris">français</a></li>
-				<li><a lang="it" onclick="changeLg('it',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Rome">italiano</a></li>
-				<li><a lang="es-ES" onclick="changeLg('es',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Madrid">español - España</a></li>
-				<li><a lang="pl" onclick="changeLg('pl',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Warsaw">polski</a></li>
-				<li><a lang="pt-PT" onclick="changeLg('pt',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Lisbon;">português do Portugal</a></li>
-				<li><a lang="pt-BR" onclick="changeLg('pt-br',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="America/Araguaina">português do Brasil</a></li>
-				<li><a lang="nl" onclick="changeLg('nl',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Amsterdam">Nederlands</a></li>
-				<li><a lang="tr" onclick="changeLg('tr',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Istanbul">Türkçe</a></li>
-				<li><a lang="ja" onclick="changeLg('ja',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Asia/Tokyo">日本語</a></li>
-				<li><a lang="ar" onclick="changeLg('ar', true, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-rtl="true" data-tz="Asia/Arabic">العربية</a></li>
-				<li><a lang="zh-CN" onclick="changeLg('cn',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Asia/China">简体中文 (中国大陆)</a></li>
-				<li><a lang="cs" onclick="changeLg('cs',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Prague">čeština</a></li>
-				<li><a lang="ru" onclick="changeLg('ru',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Moscow">русский</a></li>
-				<li><a lang="uk" onclick="changeLg('uk',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Ukraine">українська</a></li>
-				<li><a lang="eu" onclick="changeLg('eu',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Europe/Euskara">euskara</a></li>
-				<li><a lang="ko" onclick="changeLg('kr',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Asia/Korea">한국어</a></li>
-				<li><a lang="en-x-piglatin" onclick="changeLg('pig',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;">Igpay Atinlay</a></li>
-				<li><a lang="hi" onclick="changeLg('hi',false, true);toggle(document.getElementById('languages'));" style="cursor: pointer;" data-tz="Asia/India">हिन्दी</a></li>
+				<li><button type="button" lang="en" onclick="changeLg('en',false, true);setLanguagePicker(false);">English</button></li>
+				<li><button type="button" lang="de" onclick="changeLg('de',false, true);setLanguagePicker(false);" data-tz="Europe/Berlin">Deutsch</button></li>
+				<li><button type="button" lang="fr" onclick="changeLg('fr',false, true);setLanguagePicker(false);" data-tz="Europe/Paris">français</button></li>
+				<li><button type="button" lang="it" onclick="changeLg('it',false, true);setLanguagePicker(false);" data-tz="Europe/Rome">italiano</button></li>
+				<li><button type="button" lang="es-ES" onclick="changeLg('es',false, true);setLanguagePicker(false);" data-tz="Europe/Madrid">español - España</button></li>
+				<li><button type="button" lang="pl" onclick="changeLg('pl',false, true);setLanguagePicker(false);" data-tz="Europe/Warsaw">polski</button></li>
+				<li><button type="button" lang="pt-PT" onclick="changeLg('pt',false, true);setLanguagePicker(false);" data-tz="Europe/Lisbon;">português do Portugal</button></li>
+				<li><button type="button" lang="pt-BR" onclick="changeLg('pt-br',false, true);setLanguagePicker(false);" data-tz="America/Araguaina">português do Brasil</button></li>
+				<li><button type="button" lang="nl" onclick="changeLg('nl',false, true);setLanguagePicker(false);" data-tz="Europe/Amsterdam">Nederlands</button></li>
+				<li><button type="button" lang="tr" onclick="changeLg('tr',false, true);setLanguagePicker(false);" data-tz="Europe/Istanbul">Türkçe</button></li>
+				<li><button type="button" lang="ja" onclick="changeLg('ja',false, true);setLanguagePicker(false);" data-tz="Asia/Tokyo">日本語</button></li>
+				<li><button type="button" lang="ar" onclick="changeLg('ar', true, true);setLanguagePicker(false);" data-rtl="true" data-tz="Asia/Arabic">العربية</button></li>
+				<li><button type="button" lang="zh-CN" onclick="changeLg('cn',false, true);setLanguagePicker(false);" data-tz="Asia/China">简体中文 (中国大陆)</button></li>
+				<li><button type="button" lang="cs" onclick="changeLg('cs',false, true);setLanguagePicker(false);" data-tz="Europe/Prague">čeština</button></li>
+				<li><button type="button" lang="ru" onclick="changeLg('ru',false, true);setLanguagePicker(false);" data-tz="Europe/Moscow">русский</button></li>
+				<li><button type="button" lang="uk" onclick="changeLg('uk',false, true);setLanguagePicker(false);" data-tz="Europe/Ukraine">українська</button></li>
+				<li><button type="button" lang="eu" onclick="changeLg('eu',false, true);setLanguagePicker(false);" data-tz="Europe/Euskara">euskara</button></li>
+				<li><button type="button" lang="ko" onclick="changeLg('kr',false, true);setLanguagePicker(false);" data-tz="Asia/Korea">한국어</button></li>
+				<li><button type="button" lang="en-x-piglatin" onclick="changeLg('pig',false, true);setLanguagePicker(false);">Igpay Atinlay</button></li>
+				<li><button type="button" lang="hi" onclick="changeLg('hi',false, true);setLanguagePicker(false);" data-tz="Asia/India">हिन्दी</button></li>
 			</ul>
 			<span style="display:block;height:0;width:0;padding:0;margin:0;"></span>
 			<i class="las la-exclamation-circle"></i><a href="https://github.com/steveseguin/vdoninja/tree/master/translations" target="_blank" rel="noopener noreferrer" data-translate='add-more-here'>Add More Here!</a>
@@ -3609,7 +3609,7 @@
 		
 		<script src="./meshcast.js?ver=1"></script>
 		<script type="text/javascript" crossorigin="anonymous" id="lib-js" src="./lib.js?ver=14295" onerror="retryStartupOnBackup()"></script>
-		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1129" onerror="retryStartupOnBackup()"></script>
+		<script type="text/javascript" crossorigin="anonymous" id="main-js" src="./main.js?ver=1130" onerror="retryStartupOnBackup()"></script>
 		<script>
 			// Wait for the DOM, not for optional downloads or the window load event.
 			function showStartupError(error) {
