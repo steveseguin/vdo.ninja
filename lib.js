@@ -49889,12 +49889,23 @@ function dropDownButtonAction(event) {
 	var ele = getById("dropButton");
 	if (ele) {
 		var first = null;
+		var keyboard = ele.tabIndex === 1 && event && event.detail === 0;
 		ele.parentNode.removeChild(ele);
 		document.querySelectorAll("div.column.card.hidden").forEach(function (child) {
 			child.classList.remove("hidden");
-			if (!first && child.tabIndex >= 0 && child.offsetWidth) first = child;
+			if (keyboard && !first && child.offsetWidth) {
+				if (child.tabIndex >= 0) {
+					first = child;
+				} else {
+					var heading = child.querySelector("h2");
+					if (heading) {
+						heading.tabIndex = -1;
+						first = heading;
+					}
+				}
+			}
 		});
-		if (ele.tabIndex === 1 && event && event.detail === 0 && first) first.focus();
+		if (keyboard && first) first.focus();
 	}
 }
 
