@@ -614,6 +614,10 @@ async function main() {
 
 	if (urlParams.has("previewmode")) {
 		session.switchMode = true;
+		var previewButton = document.getElementById("togglePreviewMode");
+		if (previewButton) {
+			previewButton.setAttribute("aria-pressed", "true");
+		}
 	}
 	try {
 		if (sessionStorage.getItem("deleteWhipOnLoad")) {
