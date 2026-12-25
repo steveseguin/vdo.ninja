@@ -10,6 +10,8 @@ description: VDO.Ninja - Abuse & Child Safety
 \
 VDO.Ninja is a peer-to-peer tool with minimal central control. We do **not** proactively monitor or record calls, and we do **not** run 24/7 moderation.
 
+NinjafyTools Inc., based in Ontario, Canada, operates VDO.Ninja's official website and hosted services.
+
 ***
 
 ### How to report
@@ -20,7 +22,7 @@ We review reports about **child safety**, **harassment**, **hate**, **spam**, **
 
 Please include:
 
-* **Room link/name** (and any join tokens, stream IDs, hashes, or passwords)
+* **Room name or stream ID**, if known. Do not send passwords, private access tokens, or other credentials.
 * **Timestamps** (with time zone)
 * **Screen names** of participants involved
 * The **type of issue** (e.g., child safety, harassment, spam) and a **plain, non-graphic description** of what you personally observed
@@ -74,10 +76,7 @@ If the room is already over or rotating links is trivial, a late hard-block may 
 
 * Treat **room links/tokens** like passwords; share only with trusted participants.
 * Rotate links/tokens for recurring shows; set **passwords** and change them after incidents.
-*   If you want us to help **verify a report**, please email from the **host’s email address**:
-
-    > “I am the host of **\[room link]** and consent to VDO.Ninja safety staff joining to verify a report.”\
-    > _(If the room is passworded, include the password and a short time window you're comfortable with.)_
+* If you are the room host and would like us to investigate, provide the room name, your explicit consent and a suitable time window. We may contact you to arrange temporary access if necessary.
 
 ***
 

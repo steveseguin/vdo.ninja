@@ -11,7 +11,7 @@ description: Frequently asked questions about VDO.Ninja, with project links, sup
 **Developer/maintainer**: [steve@seguin.email](mailto:steve@seguin.email)\
 **Donations**: [via GitHub Sponsors](https://github.com/sponsors/steveseguin)\
 **Terms of Service and Privacy Policy:** [https://docs.vdo.ninja/help/privacy-and-security-details](https://docs.vdo.ninja/help/privacy-and-security-details)\
-**Copyright & DMCA Policy**: [https://docs.vdo.ninja/help/copyright-and-dmca-policy](https://docs.vdo.ninja/help/copyright-and-dmca-policy)
+**Copyright Policy**: [https://docs.vdo.ninja/help/copyright-and-dmca-policy](https://docs.vdo.ninja/help/copyright-and-dmca-policy)
 
 ### Community Support
 

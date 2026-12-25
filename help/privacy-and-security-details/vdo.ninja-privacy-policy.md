@@ -1,15 +1,15 @@
 ---
-description: We strive to protect your privacy, but you use VDO.Ninja at your own risk
+description: How NinjafyTools Inc. handles information when you use VDO.Ninja and how to make a privacy request.
 ---
 
 # VDO.Ninja Privacy Policy
 
-**Effective Date:** December 26, 2025\
-**Supersedes:** September 8, 2025
+**Last revised December 24, 2026**\
+Previous version dated December 26, 2025
 
-VDO.Ninja is a peer-to-peer tool for real-time video, audio, and text. We don’t host your call content, and we aim to keep what we process minimal. This policy explains **what we (and our providers) process**, **why**, and **your options**.
+**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide. In this policy, "we", "us" and "our" refer to NinjafyTools Inc.
 
-If you disagree with this policy, please don’t use the Service.
+VDO.Ninja connects people directly for real-time video, audio and text. This policy explains what we and our providers process, why and how you can exercise your privacy rights. See our [Terms of Service](vdo.ninja-terms-of-service.md) for the terms governing use of our services.
 
 ***
 
@@ -36,18 +36,17 @@ If you disagree with this policy, please don’t use the Service.
 
 **Quality of Service (QoS) analytics (opt-out available):**
 
-* **Where collected:** QoS analytics are collected on **vdo.ninja** and **backup.vdo.ninja** only. **Self-hosted instances do not send QoS data** to us unless explicitly configured to do so.
+* **Where collected:** VDO.Ninja sends automatic connection quality reports only from pages running on **vdo.ninja**.
 * We collect **anonymized connection analytics** to monitor service health and improve reliability. This includes:
   * **Session metadata:** duration, connection type (publisher/viewer/director), success/failure status
   * **Technical details:** browser type, platform (desktop/mobile/tablet), transport type (P2P/TURN/SFU)
   * **Performance metrics:** packet loss, round-trip time, jitter, bitrate (aggregate statistics)
   * **Media info:** video/audio codec, resolution
   * **Server hostnames:** only for **official VDO.Ninja TURN and Meshcast servers**; custom/private servers are recorded as "private" (no hostname captured)
-  * **Geographic region:** derived from GeoIP lookup (**IP address is not stored**)
   * **Sanitized errors:** error messages with sensitive data (room IDs, passwords, IPs) removed
-* **What we do NOT collect:** room names, stream IDs, passwords, tokens, IP addresses, or any call content.
+* Connection quality reports contain no room names, stream IDs, passwords, tokens, IP addresses or call content.
 * **Why:** to identify connection issues, optimize server infrastructure, and improve service reliability.
-* **Retention:** QoS data is retained for approximately **30 days**.
+* **Retention:** Connection quality reports and diagnostic records are scheduled for deletion during daily cleanup once they are more than seven days old.
 * **Opt-out:** Add `&qos=0` to your URL to disable QoS reporting entirely.
 
 **Cloudflare (reverse proxy / DDoS & bot protection):**
@@ -90,13 +89,14 @@ If you disagree with this policy, please don’t use the Service.
 * **SFU/Meshcast:** Not E2EE by default; a server could record.
 * **Anyone can record:** Viewers/participants can record locally (OBS/system tools) without notifying others.
 * **Built-in features:** If you enable recording/upload, content may be saved to a cloud you select (their policies apply).
+* When transcription is enabled, your browser may send audio to an external speech recognition service. Directors who enable transcript logging may store transcripts locally for recovery. Recovery expires 48 hours after the last entry, with expired data removed during subsequent cleanup. Saved or exported copies may remain longer under the director's control.
 
 ***
 
 ### 6) Retention
 
 * **Routine ops data:** typically **7–30 days**.
-* **QoS analytics:** typically **\~30 days**.
+* **QoS analytics:** Connection quality reports and diagnostic records are scheduled for deletion during daily cleanup once they are more than seven days old.
 * **Pre-check test results:** typically **\~7 days**.
 * **Incident/legal holds:** If there's a lawful request or a safety report, we may preserve **relevant** logs for the legally required period (e.g., up to **1 year** for certain child-safety matters).
 * **Cloudflare:** keeps its **own** security logs per its policies (we don't control that).
@@ -111,13 +111,13 @@ We don't keep more than we need.
 * **Web:** Clear preferences in **Settings** or via your browser’s site-data controls.
 * **Mobile:** Clear/override settings in-app; uninstalling deletes local app data.
 * **Newly added or experimental features:** Please ask us if not yet covered here.
-* **Ask us:** You can request access/deletion of any operational data we still hold (note: due to minimal logging, we may have very little).
+* **Ask us.** You can request access to, correction of or deletion of information we hold about you, or object to how we use it. We may need to verify your request. We handle requests under applicable law. You may also raise a concern with the applicable privacy regulator.
 
 ***
 
 ### 8) International transfers
 
-Operational data (IP addresses, URLs, diagnostics) may be processed on infrastructure **outside your province/state or country**, including by **Cloudflare** and hosting providers. By using the Service, you **consent** to this cross-border processing for security and performance.
+We and our providers, including Cloudflare and hosting providers, may process IP addresses, URLs and diagnostics **outside your province, state or country** for security and performance. That information may be subject to local laws and lawful access by authorities there.
 
 ***
 
@@ -158,12 +158,13 @@ We use reasonable technical and organizational measures (TLS, Cloudflare DDoS/bo
 
 ### 14) Changes to this policy
 
-We may update this policy from time to time. If we make **material** changes, we’ll update the effective date and post a notice. Continued use after changes take effect means you accept the updated policy.
+We will post revisions here and identify the revision date. We will give notice of material changes and seek consent for new uses of personal information where required.
 
 ***
 
 ### 15) Contact
 
+Steve Seguin, privacy contact for NinjafyTools Inc., Ontario, Canada\
 Privacy questions/requests: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: [**steve@seguin.email**](mailto:steve@seguin.email) (plain description only; **no illegal media**)\
 Copyright notices: [**steve@seguin.email**](mailto:steve@seguin.email)
@@ -172,4 +173,4 @@ Copyright notices: [**steve@seguin.email**](mailto:steve@seguin.email)
 
 #### One-line summary
 
-We don't store your call content. **Cloudflare** fronts our site and logs request data (including **IP** and **full URLs with query parameters**) for security and performance. We collect **anonymized QoS analytics** (no IPs, room names, or content) on official VDO.Ninja domains to monitor service health. We keep only minimal operational logs and may preserve incident-related data when legally required.
+We don't store your call content. **Cloudflare** fronts our site and logs request data (including **IP** and **full URLs with query parameters**) for security and performance. We collect **anonymized QoS analytics** (no IPs, room names, or content) from pages running on **vdo.ninja** to monitor service health. We keep only minimal operational logs and may preserve incident-related data when legally required.

@@ -4,14 +4,14 @@ description: VDO.Ninja help page for VDO.Ninja Terms of Service including suppor
 
 # VDO.Ninja Terms of Service
 
-**Effective Date:** December 26, 2025\
-**Supersedes:** September 8, 2025
+**Last revised December 24, 2026**\
+Previous version dated December 26, 2025
 
-Welcome to VDO.Ninja. By using the Service, you agree to these Terms of Service (“Terms”) and to our Privacy Policy and Copyright Policy.
+**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide (the "Service"). In these terms, "we", "us" and "our" refer to NinjafyTools Inc.
 
 ### 1) Acceptance of Terms
 
-By accessing or using VDO.Ninja (the “Service”), you agree to these Terms and to any policies referenced here. If you do not agree, do not use the Service.
+By accessing or using the Service, you agree to these terms and our [Copyright Policy](../copyright-and-dmca-policy.md). If you do not agree, do not use the Service. Our [Privacy Policy](vdo.ninja-privacy-policy.md) explains how we handle personal information. You can exercise your privacy rights without accepting these terms.
 
 ### 2) What the Service Is (and Isn’t)
 
@@ -58,15 +58,19 @@ Some features integrate third-party services (e.g., Discord, YouTube, Google ser
 
 ### 9) Disclaimers
 
-THE SERVICE IS PROVIDED **“AS IS”** AND **“AS AVAILABLE.”** We make no warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, non-infringement, availability, security, or error-free operation. Network conditions, device/browser choices, and third-party services may affect your results.
+To the fullest extent permitted by law, we provide the Service **"as is" and "as available"** without express or implied warranties, including merchantability, fitness for a particular purpose, non-infringement, availability, security or error-free operation. Network conditions, devices, browsers and third-party services can affect your results.
 
 ### 10) Limitation of Liability
 
-To the maximum extent permitted by law, we will **not be liable** for any indirect, incidental, special, consequential, punitive, or exemplary damages; or for lost profits, revenues, data, goodwill, or other intangible losses, arising from or related to your use of (or inability to use) the Service or third-party conduct/content—even if advised of the possibility of such damages. **In any case, our total liability will not exceed USD $100.** Some jurisdictions do not allow certain disclaimers; in that case, the limits apply to the fullest extent permitted.
+To the fullest extent permitted by law, NinjafyTools Inc., its directors, officers, employees, maintainers, contributors and service providers are not liable for indirect, incidental, special, consequential, punitive or exemplary damages, or for loss of profits, revenue, data, goodwill or other intangible losses. This applies to claims arising from the Service, your inability to use it or third-party conduct or content, even if the possibility of such losses was known.
+
+To the fullest extent permitted by law, these limitations expressly include losses arising from interrupted broadcasts, failed or corrupted recordings, connection failures, lost production revenue, missed events, and unauthorized recording or redistribution by participants.
+
+**The combined total liability of all these parties to you for all claims relating to the Service or these terms is limited to US$100.** Each of these parties may rely on these protections. Nothing in these terms excludes liability or limits rights or remedies that cannot lawfully be excluded or limited.
 
 ### 11) Indemnification
 
-You agree to **defend, indemnify, and hold harmless** the provider and our affiliates, officers, directors, and contributors from and against any claims, liabilities, damages, losses, and expenses (including reasonable attorneys’ fees) arising out of or related to your content, your use of the Service, or your violation of these Terms or applicable law.
+To the extent permitted by law, you agree to **defend, indemnify and hold harmless** NinjafyTools Inc., its affiliates, officers, directors, employees, maintainers and contributors against claims, liabilities, damages, losses and expenses, including reasonable legal costs, arising from or related to your content, your use of the Service or your violation of these terms or applicable law.
 
 ### 12) Access Restriction & Operational Limits
 
@@ -74,7 +78,7 @@ We may **restrict or block access** to parts of the Service using the tools avai
 
 ### 13) Changes to the Service and to these Terms
 
-We may modify the Service or these Terms from time to time. For **material** changes, we will update the effective date and post a notice on the site. Continued use after the new effective date constitutes acceptance.
+We may change the Service or update these terms for future use. For material changes to the terms, we will post a notice on the site with the date the changes take effect. Where permitted by law, continued use after that date means you accept the changes. We will ask for your agreement where required.
 
 ### 14) Governing Law & Venue
 
@@ -86,6 +90,7 @@ If any provision is found unenforceable, the remaining provisions remain in full
 
 ### 16) Contact
 
-General questions: **steve@seguin.email**\
+Steve Seguin, NinjafyTools Inc., Ontario, Canada\
+General questions: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: **steve@seguin.email** (plain description only; **no illegal media**)\
 Copyright notices: **steve@seguin.email**
