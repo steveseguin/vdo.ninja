@@ -37850,10 +37850,12 @@ If the fragment arrives, VDO.Ninja uses the password in it. If the sharing app r
 
 VDO.Ninja help page for VDO.Ninja Terms of Service including support policy and project resource information.
 
-**Last revised December 24, 2026**\
-Previous version dated December 26, 2025
+**Revised and effective December 25, 2026**\
+Previous version dated December 24, 2026
 
-**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide (the "Service"). In these terms, "we", "us" and "our" refer to NinjafyTools Inc.
+This update corrects the operator's name, changes when we give notice of future revisions and clarifies who can rely on the Ontario law and Toronto court provisions.
+
+**SKINDEEP.AI INC.**, doing business as **NINJAFY TOOLS** in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide (the "Service"). In these terms, "we", "us" and "our" refer to SKINDEEP.AI INC.
 
 #### 1) Acceptance of Terms
 
@@ -37908,7 +37910,7 @@ To the fullest extent permitted by law, we provide the Service **"as is" and "as
 
 #### 10) Limitation of Liability
 
-To the fullest extent permitted by law, NinjafyTools Inc., its directors, officers, employees, maintainers, contributors and service providers are not liable for indirect, incidental, special, consequential, punitive or exemplary damages, or for loss of profits, revenue, data, goodwill or other intangible losses. This applies to claims arising from the Service, your inability to use it or third-party conduct or content, even if the possibility of such losses was known.
+To the fullest extent permitted by law, SKINDEEP.AI INC., its directors, officers, employees, maintainers, contributors and service providers are not liable for indirect, incidental, special, consequential, punitive or exemplary damages, or for loss of profits, revenue, data, goodwill or other intangible losses. This applies to claims arising from the Service, your inability to use it or third-party conduct or content, even if the possibility of such losses was known.
 
 To the fullest extent permitted by law, these limitations expressly include losses arising from interrupted broadcasts, failed or corrupted recordings, connection failures, lost production revenue, missed events, and unauthorized recording or redistribution by participants.
 
@@ -37916,7 +37918,7 @@ To the fullest extent permitted by law, these limitations expressly include loss
 
 #### 11) Indemnification
 
-To the extent permitted by law, you agree to **defend, indemnify and hold harmless** NinjafyTools Inc., its affiliates, officers, directors, employees, maintainers and contributors against claims, liabilities, damages, losses and expenses, including reasonable legal costs, arising from or related to your content, your use of the Service or your violation of these terms or applicable law.
+To the extent permitted by law, you agree to **defend, indemnify and hold harmless** SKINDEEP.AI INC., its affiliates, officers, directors, employees, maintainers and contributors against claims, liabilities, damages, losses and expenses, including reasonable legal costs, arising from or related to your content, your use of the Service or your violation of these terms or applicable law.
 
 #### 12) Access Restriction & Operational Limits
 
@@ -37924,11 +37926,13 @@ We may **restrict or block access** to parts of the Service using the tools avai
 
 #### 13) Changes to the Service and to these Terms
 
-We may change the Service or update these terms for future use. For material changes to the terms, we will post a notice on the site with the date the changes take effect. Where permitted by law, continued use after that date means you accept the changes. We will ask for your agreement where required.
+We may change the Service or update these terms for future use. Revised terms take effect on the date indicated. We will provide notice and obtain agreement where required by applicable law. Where permitted by law, continued use after that date constitutes acceptance.
 
 #### 14) Governing Law & Venue
 
 These Terms are governed by the laws of the **Province of Ontario** and the federal laws of **Canada** applicable therein, without regard to conflict-of-law rules. You agree to the **exclusive jurisdiction and venue** of the courts located in **Toronto, Ontario**, for any dispute not subject to a different mandatory forum.
+
+The governing law and jurisdiction provisions also apply to claims against our directors, officers, employees, maintainers, contributors and service providers arising from their work on the Service. Each may rely on these provisions.
 
 #### 15) Severability; No Waiver
 
@@ -37936,7 +37940,7 @@ If any provision is found unenforceable, the remaining provisions remain in full
 
 #### 16) Contact
 
-Steve Seguin, NinjafyTools Inc., Ontario, Canada\
+Steve Seguin, SKINDEEP.AI INC., Ontario, Canada\
 General questions: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: **steve@seguin.email** (plain description only; **no illegal media**)\
 Copyright notices: **steve@seguin.email**
@@ -37945,12 +37949,14 @@ Copyright notices: **steve@seguin.email**
 
 [Source](https://docs.vdo.ninja/help/privacy-and-security-details/vdo.ninja-privacy-policy.md)
 
-How NinjafyTools Inc. handles information when you use VDO.Ninja and how to make a privacy request.
+How SKINDEEP.AI INC. handles information when you use VDO.Ninja and how to make a privacy request.
 
-**Last revised December 24, 2026**\
-Previous version dated December 26, 2025
+**Revised and effective December 25, 2026**\
+Previous version dated December 24, 2026
 
-**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide. In this policy, "we", "us" and "our" refer to NinjafyTools Inc.
+This update corrects the operator's name and clarifies when we give notice and obtain consent for changes to this policy.
+
+**SKINDEEP.AI INC.**, doing business as **NINJAFY TOOLS** in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide. In this policy, "we", "us" and "our" refer to SKINDEEP.AI INC.
 
 VDO.Ninja connects people directly for real-time video, audio and text. This policy explains what we and our providers process, why and how you can exercise your privacy rights. See our [Terms of Service](#vdoninja-terms-of-service) for the terms governing use of our services.
 
@@ -38101,13 +38107,13 @@ We use reasonable technical and organizational measures (TLS, Cloudflare DDoS/bo
 
 #### 14) Changes to this policy
 
-We will post revisions here and identify the revision date. We will give notice of material changes and seek consent for new uses of personal information where required.
+We may update this policy from time to time. The latest revision date will appear here. We will provide notice and obtain consent where required by applicable law.
 
 ***
 
 #### 15) Contact
 
-Steve Seguin, privacy contact for NinjafyTools Inc., Ontario, Canada\
+Steve Seguin, privacy contact for SKINDEEP.AI INC., Ontario, Canada\
 Privacy questions/requests: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: [**steve@seguin.email**](mailto:steve@seguin.email) (plain description only; **no illegal media**)\
 Copyright notices: [**steve@seguin.email**](mailto:steve@seguin.email)
@@ -38124,13 +38130,13 @@ We don't store your call content. **Cloudflare** fronts our site and logs reques
 
 VDO.Ninja - Abuse & Child Safety
 
-**Last updated:** September 8, 2025
+**Last updated:** December 25, 2026
 
 **If anyone is in immediate danger, contact your local emergency services first.**\
 \
 VDO.Ninja is a peer-to-peer tool with minimal central control. We do **not** proactively monitor or record calls, and we do **not** run 24/7 moderation.
 
-NinjafyTools Inc., based in Ontario, Canada, operates VDO.Ninja's official website and hosted services.
+SKINDEEP.AI INC., doing business as NINJAFY TOOLS in Ontario, Canada, operates VDO.Ninja's official website and hosted services.
 
 ***
 
@@ -38306,7 +38312,7 @@ How to report copyright infringement on VDO.Ninja or request review of an access
 
 **Last revised December 25, 2026**
 
-NinjafyTools Inc., based in Ontario, Canada, operates VDO.Ninja's official website and connection and relay services. This policy covers those services.
+SKINDEEP.AI INC., doing business as NINJAFY TOOLS in Ontario, Canada, operates VDO.Ninja's official website and connection and relay services. This policy covers those services.
 
 #### Report copyright infringement
 
