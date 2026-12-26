@@ -28,6 +28,8 @@ The most common mistake is sending the program mix back to a guest or caller. Th
 
 ## Voicemeeter example
 
+**Using WhatsApp on Windows?** [Bring the caller into the room as a separate guest](whatsapp-calls-with-vdo-ninja-and-obs.md) with Voicemeeter Banana or two virtual cables.
+
 Device names vary by system.
 
 1. Install Voicemeeter Banana or Potato and at least one virtual audio cable.

@@ -129,6 +129,7 @@
   * [Separate a guest's mic, game and music in OBS](guides/separate-guest-audio-in-obs.md)
   * [Room audio, OBS, Meshcast, and private talk](guides/room-audio-obs-meshcast-and-private-talk.md)
   * [Phone call-ins with VDO.Ninja and virtual audio cables](guides/phone-call-ins-with-vdo-ninja-and-virtual-audio-cables.md)
+  * [Take WhatsApp calls with VDO.Ninja and OBS on Windows](guides/whatsapp-calls-with-vdo-ninja-and-obs.md)
   * [Phone call-in provider options](guides/phone-call-in-provider-options.md)
   * [SignalWire SIP call-in setup](guides/signalwire-sip-call-in-setup.md)
   * [Twilio phone call-in setup](guides/twilio-phone-call-in-setup.md)
