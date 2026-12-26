@@ -1,71 +1,98 @@
 ---
-description: Let a WhatsApp caller talk to you and your VDO.Ninja guests using Voicemeeter Banana or two virtual audio cables. Give the caller a separate volume control in OBS.
+description: Connect a WhatsApp caller to your VDO.Ninja guests with Voicemeeter Banana or two virtual audio cables, then add the caller to OBS.
 ---
 
 # Take WhatsApp calls with VDO.Ninja and OBS on Windows
 
-Use [WhatsApp for Windows](https://www.whatsapp.com/download) on your host PC. Join your VDO.Ninja room a second time as an audio-only guest named **WhatsApp**. That tab sends the caller's voice into the room and lets the caller hear you and your guests.
+Bring a WhatsApp caller into your VDO.Ninja room as an audio-only guest. You and your guests can talk to the caller, and OBS can record everyone. The caller just needs WhatsApp.
 
-**Where do I select the cable?** In the caller's VDO.Ninja tab, look below the green **Start** button for **Audio Source(s)** and **Audio Output Destination**. After joining, click the **settings gear** to find them again.
+On the host PC, use [WhatsApp for Windows](https://www.whatsapp.com/download), headphones and **one** of these audio setups.
 
-## Open a guest tab for the caller
+* [Voicemeeter Banana](https://vb-audio.com/Voicemeeter/banana.htm) has both audio connections built in.
+* [VB-CABLE A+B](https://vb-audio.com/Cable/) works on its own. Use two spare cables if you already use Voicemeeter's B1 or B2 for your mic or OBS mix.
 
-1. Keep your mic and headphones selected in your host tab. In the Director's Room, click **Enable director's microphone or video** if guests can't hear you yet.
-2. Copy the link from **Invite a Guest**. Keep any password and append `&miconly&novideo&label=WhatsApp&proaudio=1`. Use your own room name in place of `PodcastRoom`.
+After installation, restart Windows as prompted and keep your headphones as the default playback device.
+
+## 1. Check your host audio
+
+Open your [VDO.Ninja room](../getting-started/rooms/README.md) in Chrome or Edge. Keep your usual microphone and headphones selected in this tab. Check that you and a guest can hear each other.
+
+<figure><img src="../.gitbook/assets/obs-audio-guides/director-audio-controls.png" alt="Director's Room toolbar with the speaker muted in red and Enable director's microphone or video on the right" width="484"><figcaption><p>In the Director's Room, click the red speaker to hear guests. Click Enable director's microphone or video to talk to them.</p></figcaption></figure>
+
+## 2. Open a guest tab for WhatsApp
+
+In the Director's Room, find **Invite a Guest**. Turn on **Guests hear others**, then click **Copy link**.
+
+<figure><img src="../.gitbook/assets/obs-audio-guides/whatsapp-guest-invite.png" alt="Invite a Guest panel with Guests hear others on and Copy link at the lower right" width="549"><figcaption></figcaption></figure>
+
+1. Open Chrome Incognito or Edge InPrivate on the same PC to keep the caller's settings separate.
+2. Paste the invite into the address bar. Keep the entire link, including any password, and add the following to the end.
 
    ```text
-   https://vdo.ninja/?room=PodcastRoom&miconly&novideo&label=WhatsApp&proaudio=1
+   &miconly&novideo&label=WhatsApp&proaudio=1
    ```
 
-3. On the host PC, open that link in Chrome Incognito or Edge InPrivate to keep its settings separate. Allow microphone access. Leave the tab on the setup screen.
-4. During a [WhatsApp test call](https://faq.whatsapp.com/1153602608602452?cms_platform=windows-desktop), click **More (...)** in the call window for device settings. Pick one setup below.
+3. Press **Enter** and allow microphone access. Leave the tab on the **Join Room with Microphone** screen.
 
-## Use Voicemeeter Banana
+## 3. Set up audio in the caller tab
 
-[Voicemeeter Banana](https://vb-audio.com/Voicemeeter/banana.htm) has both audio paths built in. If you already use B1 or B2 for your mic or OBS mix, [use two spare virtual cables](#use-two-virtual-cables) to keep your current setup.
+Use the two menus below **Start** for your chosen setup. Leave your own microphone unchecked in this tab.
 
-Under **Virtual Inputs**, turn on **B1 only** for **Voicemeeter VAIO** and **B2 only** for **Voicemeeter AUX**. Leave B1 and B2 off on all other strips, including your mic. Keep Windows playback on your headphones.
+### Use Voicemeeter Banana
 
-| App | Microphone / Audio Source(s) | Speaker / Audio Output Destination |
+1. In Banana, find **Virtual Inputs**. Turn on **B1 only** for **Voicemeeter VAIO** and **B2 only** for **Voicemeeter AUX**. Leave B1 and B2 off on all other strips.
+2. In the caller tab, set **Audio Source(s)** to **Voicemeeter Out B2** and **Audio Output Destination** to **Voicemeeter Input**.
+
+<figure><img src="../.gitbook/assets/obs-audio-guides/whatsapp-voicemeeter.png" alt="Only Voicemeeter Out B2 is checked. The output destination is Voicemeeter Input." width="494"><figcaption><p>Click Test. The VAIO and B1 meters in Banana should move.</p></figcaption></figure>
+
+Older [Voicemeeter drivers](https://voicemeeter.com/quick-tips-voicemeeter-virtual-inputs-and-outputs-windows-10-and-up/) call B1 **Voicemeeter Output** and B2 **Voicemeeter AUX Output**. [Continue to step 4](#4-set-the-whatsapp-microphone-and-speaker).
+
+### Use two virtual cables
+
+In the caller tab, select **CABLE-B Output** for **Audio Source(s)** and **CABLE-A Input** for **Audio Output Destination**.
+
+<figure><img src="../.gitbook/assets/obs-audio-guides/whatsapp-cables.png" alt="Only CABLE-B Output is checked. The output destination is CABLE-A Input." width="494"><figcaption><p>Cable A carries the room to WhatsApp. Cable B carries the caller back.</p></figcaption></figure>
+
+## 4. Set the WhatsApp microphone and speaker
+
+Make or answer a [voice call in WhatsApp for Windows](https://faq.whatsapp.com/1153602608602452?cms_platform=windows-desktop). In the call window, click **More (...)** to open the microphone and video settings.
+
+| Call settings | Voicemeeter | Two cables |
 | --- | --- | --- |
-| VDO.Ninja caller tab | **Voicemeeter Out B2** | **Voicemeeter Input** |
-| WhatsApp for Windows | **Voicemeeter Out B1** | **Voicemeeter AUX Input** |
+| **Mic** | Voicemeeter Out B1 | CABLE-A Output |
+| **Speaker** | Voicemeeter AUX Input | CABLE-B Input |
 
-<figure><img src="../.gitbook/assets/obs-audio-guides/whatsapp-voicemeeter.png" alt="VDO.Ninja caller tab with only Voicemeeter Out B2 checked and Voicemeeter Input selected as the audio output" width="494"><figcaption><p>Click Test beside Audio Output Destination. The VAIO and B1 meters should move. When the caller speaks, AUX and B2 should move.</p></figcaption></figure>
+Ask the caller to speak. The green meter beside **Audio Source(s)** in the caller tab should move. In Banana, look for activity on AUX and B2.
 
-Older [Voicemeeter drivers](https://voicemeeter.com/quick-tips-voicemeeter-virtual-inputs-and-outputs-windows-10-and-up/) call B1 **Voicemeeter Output** and B2 **Voicemeeter AUX Output**. [Continue to OBS](#bring-the-caller-on-air).
+## 5. Bring the caller on air
 
-## Use two virtual cables
+**Check your OBS scene first.** If it uses [Auto-add guests](../advanced-settings/view-parameters/scene.md) (`&scene=0`), clicking **Start** can put the caller on air immediately.
 
-With [VB-CABLE A+B](https://vb-audio.com/Cable/), cable A carries the room to WhatsApp and cable B carries the caller back. Use a different cable for each direction to prevent echo.
+Click **Start** in the caller tab. Leave it open. Have a guest and the caller speak to each other and check for echo.
 
-| App | Microphone / Audio Source(s) | Speaker / Audio Output Destination |
-| --- | --- | --- |
-| VDO.Ninja caller tab | **CABLE-B Output** | **CABLE-A Input** |
-| WhatsApp for Windows | **CABLE-A Output** | **CABLE-B Input** |
+### Give the caller a separate volume control in OBS
 
-<figure><img src="../.gitbook/assets/obs-audio-guides/whatsapp-cables.png" alt="VDO.Ninja caller tab with only CABLE-B Output checked and CABLE-A Input selected as the audio output" width="494"><figcaption></figcaption></figure>
-
-## Bring the caller on air
-
-If your live OBS scene uses [auto-add](../advanced-settings/view-parameters/scene.md) (`&scene=0`), **the caller goes on air as soon as they join**. Click **Start** in the caller tab when ready. Skip the separate source below if OBS already receives the caller.
-
-For a **separate WhatsApp volume control** in OBS, keep the caller out of the group scene. Use a [manually selected scene](call-in-show-with-obs.md#show-callers-together-in-one-source) or individual guest sources.
+If your OBS group scene already includes the caller, skip to [Check the recording](#check-the-recording). To control the caller separately, leave WhatsApp out of the [group scene](call-in-show-with-obs.md#show-callers-together-in-one-source) and add it as a Browser Source.
 
 1. In the Director's Room, click **Copy solo view link** on the WhatsApp tile.
 
-<figure><img src="../.gitbook/assets/view-only-copy-solo-link.png" alt="Copy solo view link at the bottom of the guest's controls in the Director's Room" width="380"><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/view-only-copy-solo-link.png" alt="Copy solo view link highlighted at the bottom of the guest controls" width="380"><figcaption></figcaption></figure>
 
-2. In OBS, choose **Sources > + > Browser**, name it **WhatsApp**, paste the solo link into **URL** and enable **Control audio via OBS**. Leave monitoring off. Listen through your host tab.
+2. In OBS, select **Sources > + > Browser**. Name the source **WhatsApp**, paste the solo link into **URL**, check **Control audio via OBS** and click **OK**.
 
-Before going live, have the caller and a guest talk to each other. Check for echo and record a short sample in OBS. You should hear each voice once.
+<figure><img src="../.gitbook/assets/obs-audio-guides/obs-receive-audio.png" alt="OBS Browser Source properties with the URL field and Control audio via OBS checked"><figcaption><p>Use the solo link from your WhatsApp tile. Leave audio monitoring off and listen through your host tab.</p></figcaption></figure>
 
-**Muting the caller in OBS leaves them in the conversation.** End the WhatsApp call to disconnect them.
+## Check the recording
 
-## Fix missing or doubled audio
+Record a short test in OBS. You should hear yourself, each guest and the caller once. Muting the OBS source leaves the caller in the conversation. End the WhatsApp call to disconnect them.
 
-| What you hear | What to check |
-| --- | --- |
-| The caller can't hear the room | Click **Test** in the caller tab's settings. If the caller hears the tone, check the tab's speaker mute. Otherwise check the WhatsApp microphone and B1 or cable A. |
-| The room can't hear the caller | If the caller tab's mic meter moves when the caller speaks, unmute that tab's mic. Otherwise check the WhatsApp speaker and B2 or cable B. |
-| A voice plays twice | Select just one audio source in the caller tab. In OBS, check for a second copy through Desktop Audio, a group scene or a solo source. |
+## Troubleshooting
+
+After joining, click the **settings gear** in the caller tab to check either audio device.
+
+<figure><img src="../.gitbook/assets/obs-audio-guides/audio-only-settings-button.png" alt="Audio-only toolbar with the settings gear highlighted beside the red hang-up button" width="332"><figcaption></figcaption></figure>
+
+* **The caller hears only the director.** Rejoin from the caller tab with **Guests hear others** enabled on the invite. If you use a solo source in OBS, update its link.
+* **The caller hears nothing.** Click **Test** beside **Audio Output Destination**. If the caller hears the tone, check that the tab's speaker is on. Otherwise check the WhatsApp microphone and B1 or cable A.
+* **Guests can't hear the caller.** If the caller tab's mic meter moves, unmute that tab's mic. Otherwise check the WhatsApp speaker and B2 or cable B.
+* **A voice plays twice.** Select just one audio source in the caller tab. In OBS, check for a second copy through Desktop Audio, a group scene or a solo source.
