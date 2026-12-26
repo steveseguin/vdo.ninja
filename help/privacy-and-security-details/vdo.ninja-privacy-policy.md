@@ -1,5 +1,5 @@
 ---
-description: How NinjafyTools Inc. handles information when you use VDO.Ninja and how to make a privacy request.
+description: How SKINDEEP.AI INC. handles information when you use VDO.Ninja and how to make a privacy request.
 ---
 
 # VDO.Ninja Privacy Policy
@@ -7,9 +7,9 @@ description: How NinjafyTools Inc. handles information when you use VDO.Ninja an
 **Revised and effective December 25, 2026**\
 Previous version dated December 24, 2026
 
-This update clarifies when we give notice and obtain consent for changes to this policy.
+This update corrects the operator's name and clarifies when we give notice and obtain consent for changes to this policy.
 
-**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide. In this policy, "we", "us" and "our" refer to NinjafyTools Inc.
+**SKINDEEP.AI INC.**, doing business as **NINJAFY TOOLS** in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide. In this policy, "we", "us" and "our" refer to SKINDEEP.AI INC.
 
 VDO.Ninja connects people directly for real-time video, audio and text. This policy explains what we and our providers process, why and how you can exercise your privacy rights. See our [Terms of Service](vdo.ninja-terms-of-service.md) for the terms governing use of our services.
 
@@ -166,7 +166,7 @@ We may update this policy from time to time. The latest revision date will appea
 
 ### 15) Contact
 
-Steve Seguin, privacy contact for NinjafyTools Inc., Ontario, Canada\
+Steve Seguin, privacy contact for SKINDEEP.AI INC., Ontario, Canada\
 Privacy questions/requests: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: [**steve@seguin.email**](mailto:steve@seguin.email) (plain description only; **no illegal media**)\
 Copyright notices: [**steve@seguin.email**](mailto:steve@seguin.email)

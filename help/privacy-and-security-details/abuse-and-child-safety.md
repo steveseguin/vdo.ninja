@@ -4,13 +4,13 @@ description: VDO.Ninja - Abuse & Child Safety
 
 # Abuse & Child Safety
 
-**Last updated:** September 8, 2025
+**Last updated:** December 25, 2026
 
 **If anyone is in immediate danger, contact your local emergency services first.**\
 \
 VDO.Ninja is a peer-to-peer tool with minimal central control. We do **not** proactively monitor or record calls, and we do **not** run 24/7 moderation.
 
-NinjafyTools Inc., based in Ontario, Canada, operates VDO.Ninja's official website and hosted services.
+SKINDEEP.AI INC., doing business as NINJAFY TOOLS in Ontario, Canada, operates VDO.Ninja's official website and hosted services.
 
 ***
 

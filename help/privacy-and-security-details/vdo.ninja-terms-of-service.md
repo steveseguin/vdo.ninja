@@ -7,9 +7,9 @@ description: VDO.Ninja help page for VDO.Ninja Terms of Service including suppor
 **Revised and effective December 25, 2026**\
 Previous version dated December 24, 2026
 
-This update changes when we give notice of future revisions and clarifies who can rely on the Ontario law and Toronto court provisions.
+This update corrects the operator's name, changes when we give notice of future revisions and clarifies who can rely on the Ontario law and Toronto court provisions.
 
-**NinjafyTools Inc.**, based in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide (the "Service"). In these terms, "we", "us" and "our" refer to NinjafyTools Inc.
+**SKINDEEP.AI INC.**, doing business as **NINJAFY TOOLS** in Ontario, Canada, operates the official VDO.Ninja website and the connection and relay services we provide (the "Service"). In these terms, "we", "us" and "our" refer to SKINDEEP.AI INC.
 
 ### 1) Acceptance of Terms
 
@@ -64,7 +64,7 @@ To the fullest extent permitted by law, we provide the Service **"as is" and "as
 
 ### 10) Limitation of Liability
 
-To the fullest extent permitted by law, NinjafyTools Inc., its directors, officers, employees, maintainers, contributors and service providers are not liable for indirect, incidental, special, consequential, punitive or exemplary damages, or for loss of profits, revenue, data, goodwill or other intangible losses. This applies to claims arising from the Service, your inability to use it or third-party conduct or content, even if the possibility of such losses was known.
+To the fullest extent permitted by law, SKINDEEP.AI INC., its directors, officers, employees, maintainers, contributors and service providers are not liable for indirect, incidental, special, consequential, punitive or exemplary damages, or for loss of profits, revenue, data, goodwill or other intangible losses. This applies to claims arising from the Service, your inability to use it or third-party conduct or content, even if the possibility of such losses was known.
 
 To the fullest extent permitted by law, these limitations expressly include losses arising from interrupted broadcasts, failed or corrupted recordings, connection failures, lost production revenue, missed events, and unauthorized recording or redistribution by participants.
 
@@ -72,7 +72,7 @@ To the fullest extent permitted by law, these limitations expressly include loss
 
 ### 11) Indemnification
 
-To the extent permitted by law, you agree to **defend, indemnify and hold harmless** NinjafyTools Inc., its affiliates, officers, directors, employees, maintainers and contributors against claims, liabilities, damages, losses and expenses, including reasonable legal costs, arising from or related to your content, your use of the Service or your violation of these terms or applicable law.
+To the extent permitted by law, you agree to **defend, indemnify and hold harmless** SKINDEEP.AI INC., its affiliates, officers, directors, employees, maintainers and contributors against claims, liabilities, damages, losses and expenses, including reasonable legal costs, arising from or related to your content, your use of the Service or your violation of these terms or applicable law.
 
 ### 12) Access Restriction & Operational Limits
 
@@ -94,7 +94,7 @@ If any provision is found unenforceable, the remaining provisions remain in full
 
 ### 16) Contact
 
-Steve Seguin, NinjafyTools Inc., Ontario, Canada\
+Steve Seguin, SKINDEEP.AI INC., Ontario, Canada\
 General questions: [**steve@seguin.email**](mailto:steve@seguin.email)\
 Abuse & child-safety reports: **steve@seguin.email** (plain description only; **no illegal media**)\
 Copyright notices: **steve@seguin.email**

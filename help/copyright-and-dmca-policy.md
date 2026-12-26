@@ -6,7 +6,7 @@ description: How to report copyright infringement on VDO.Ninja or request review
 
 **Last revised December 25, 2026**
 
-NinjafyTools Inc., based in Ontario, Canada, operates VDO.Ninja's official website and connection and relay services. This policy covers those services.
+SKINDEEP.AI INC., doing business as NINJAFY TOOLS in Ontario, Canada, operates VDO.Ninja's official website and connection and relay services. This policy covers those services.
 
 ### Report copyright infringement
 
