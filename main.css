@@ -3205,7 +3205,9 @@ label {
 }
 
 #dropButton{
+	font-family: inherit;
 	font-size: 2em;
+	border: 0;
 	display: block;
 	margin: 1.6% auto;
 	background-color: #5555;
@@ -3214,6 +3216,15 @@ label {
 	color: var(--join-arrow, #636363);
 	padding: 3px;
 	width: 100px;
+}
+#dropButton:focus,
+#mainmenu .card h2[tabindex="-1"]:focus {
+	outline: 2px solid #bbddff;
+	outline-offset: 3px;
+}
+.whitetheme #dropButton:focus,
+.whitetheme #mainmenu .card h2[tabindex="-1"]:focus {
+	outline-color: #146293;
 }
 .fullcolumn {
 	float: left;

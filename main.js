@@ -8392,7 +8392,7 @@ async function main() {
 		document.querySelectorAll("#credits, #credits a, #dropButton").forEach(function (ele) {
 			ele.removeAttribute("aria-hidden");
 		});
-		var guestOptions = "#dropButton, #container-5.pointer, #container-6.pointer";
+		var guestOptions = "#container-5.pointer, #container-6.pointer";
 		document.querySelectorAll(guestOptions).forEach(function (ele) {
 			ele.setAttribute("role", "button");
 			ele.tabIndex = 1;
