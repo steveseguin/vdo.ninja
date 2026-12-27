@@ -23895,6 +23895,9 @@ function directEnable(ele, event, director = false) {
 	msg.action = "display";
 	msg.value = ele.value;
 	msg.target = ele.dataset.sid;
+	if (session.directorState === true && (!session.directorUUID || session.directorUUID === session.UUID)) {
+		ele.sceneOrder = msg.value == 1 ? ++session.sceneSelectionOrder : 0;
+	}
 
 	try {
 		if (msg.value == 1) {
@@ -23923,7 +23926,7 @@ function directEnable(ele, event, director = false) {
 	} catch (e) {
 		errorlog(e);
 	}
-	syncDirectorState(ele);
+	syncDirectorState(ele, msg.value == 1 ? scene : false);
 
 	if (msg.value) {
 		return true;
@@ -23932,7 +23935,7 @@ function directEnable(ele, event, director = false) {
 	}
 }
 
-function syncDirectorState(ele) {
+function syncDirectorState(ele, selectedScene = false) {
 	//if (session.director){ // assumed director, since this is a directEnable sub-function
 	var msg = {};
 	msg.directorState = getDetailedState(ele.dataset.sid);
@@ -23945,7 +23948,12 @@ function syncDirectorState(ele) {
 	for (var i in session.directorList) {
 		var uuid = session.directorList[i];
 		if (session.rpcs[uuid]) {
-			session.sendRequest(msg, uuid);
+			if (selectedScene && uuid === session.directorUUID) {
+				// A Ctrl+click changes the selection without changing membership.
+				session.sendRequest({ directorState: msg.directorState, selectedScene: selectedScene }, uuid);
+			} else {
+				session.sendRequest(msg, uuid);
+			}
 		}
 	}
 
@@ -24557,7 +24565,7 @@ function syncLabelState(sid) {
 	}
 }
 
-function syncSceneState(sid) {
+function syncSceneState(sid, selectedScene = null) {
 	if (!session.syncState) {
 		return;
 	}
@@ -24570,6 +24578,9 @@ function syncSceneState(sid) {
 			var ele = document.querySelector('[data-sid="' + sid + '"][data-action-type="addToScene"][data-scene="' + scene + '"]');
 			if (ele) {
 				if (scenes[scene]) {
+					if (selectedScene !== null && (ele.value != 1 || selectedScene === scene)) {
+						ele.sceneOrder = ++session.sceneSelectionOrder;
+					}
 					ele.value = 1;
 					ele.classList.add("pressed");
 					ele.ariaPressed = "true";
@@ -24578,6 +24589,7 @@ function syncSceneState(sid) {
 						ele.children[1].innerHTML = "Remove";
 					}
 				} else {
+					ele.sceneOrder = 0;
 					ele.value = 0;
 					ele.classList.remove("pressed");
 					ele.ariaPressed = "false";
@@ -26664,6 +26676,14 @@ function openTipModal(UUID) {
 	var currency = peer.tipCurrency || session.tipCurrency || "USD";
 	var currencySymbol = escapeHtml(String(getTipCurrencySymbol(currency)));
 
+	var tipServer = peer.tipServer || session.tipServer || "https://ninjabacker.com";
+	var tipNotice = "";
+	if (/^https:\/\/(?:(?:www\.)?ninjabacker\.com|tip\.(?:vdo|socialstream)\.ninja|tips?dojo\.com)\/?$/i.test(tipServer)) {
+		tipNotice = '<div class="tipInputGroup"><small>Your name, message and tip amount may appear on stream. ' +
+			'<a style="color:inherit;text-decoration:underline" href="https://ninjabacker.com/privacy.html#sending" target="_blank" rel="noopener noreferrer">Privacy</a> &middot; ' +
+			'<a style="color:inherit;text-decoration:underline" href="https://ninjabacker.com/terms.html#tips" target="_blank" rel="noopener noreferrer">Terms</a></small></div>';
+	}
+
 	var modalID = "tipModal_" + UUID;
 	var zindex = 32 + document.querySelectorAll(".promptModal").length + document.querySelectorAll(".alertModal").length;
 
@@ -26693,7 +26713,7 @@ function openTipModal(UUID) {
 					'<input type="text" class="tipCustomInput" aria-label="Message (optional)" id="tipMessageInput_' + UUID + '" maxlength="200" placeholder="Say something nice..." />' +
 				'</div>' +
 				'<div class="tipInputGroup"><label>Email receipt (optional):</label>' +
-				'<input type="email" class="tipCustomInput" aria-label="Email receipt (optional)" autocomplete="email" maxlength="254" id="tipReceipt_' + UUID + '" placeholder="you@example.com" /><small>Stripe sends the receipt; not shown in stream alerts.</small></div>' +
+				'<input type="email" class="tipCustomInput" aria-label="Email receipt (optional)" autocomplete="email" maxlength="254" id="tipReceipt_' + UUID + '" placeholder="you@example.com" /><small>' + (tipNotice ? "The creator may see this email in Stripe." : "Stripe sends the receipt; not shown in stream alerts.") + '</small></div>' +
 				'<div class="tipCardElement">' +
 					'<label>Card details:</label>' +
 					'<div id="tipCardElement_' + UUID + '"></div>' +
@@ -26705,6 +26725,7 @@ function openTipModal(UUID) {
 				'<div class="tipTotal">' +
 					'<span>Selected: </span><span id="tipSelectedAmount_' + UUID + '">' + currencySymbol + '0</span>' +
 				'</div>' +
+				tipNotice +
 				'<button id="tipConfirmBtn_' + UUID + '" class="tipConfirmBtn" disabled onclick="confirmTip(\'' + UUID + '\')">' +
 					'Send Tip' +
 				'</button>' +
@@ -26719,7 +26740,7 @@ function openTipModal(UUID) {
 	tipModal.keyHandler = function(e) {
 		if (e.key === "Escape") { e.preventDefault(); closeTipModal(modalID, UUID); return; }
 		if (e.key !== "Tab") return;
-		var items = Array.from(tipModal.querySelectorAll('button, input, iframe, [tabindex="0"]')).filter(function(el) { return !el.disabled && el.getClientRects().length; });
+		var items = Array.from(tipModal.querySelectorAll('button, a[href], input, iframe, [tabindex="0"]')).filter(function(el) { return !el.disabled && el.getClientRects().length; });
 		var first = items[0], last = items[items.length - 1];
 		if (e.shiftKey && (document.activeElement === first || !tipModal.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
 		else if (!e.shiftKey && (document.activeElement === last || !tipModal.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
@@ -32231,6 +32252,9 @@ function getDirectorSettings(scene = false) {
 					msg.action = "display";
 					msg.value = eles[i].value;
 					msg.target = eles[i].dataset.sid;
+					if (eles[i].sceneOrder) {
+						msg.sceneOrder = eles[i].sceneOrder;
+					}
 
 					settings.scene[eles[i].dataset.sid] = msg;
 				}
@@ -65442,22 +65466,25 @@ function syncOptimizeZeroActivatedSceneStream(UUID) {
 		delete session.activatedStreamsQueue[streamID];
 	}
 
-	rpc.mutedStateScene = false;
-	applyMuteState(UUID);
+	var restoreSelection = session.sceneType === 2 && !session.view;
+	if (!restoreSelection) {
+		rpc.mutedStateScene = false;
+		applyMuteState(UUID);
+	}
 
-	if (hasVideoTrack) {
-		if (videoElement.style.display !== "block") {
-			session.directorActions({
-				scene: session.scene + "",
-				action: "display",
-				value: 1,
-				target: streamID
-			});
-		} else {
-			session.sceneSync(UUID);
-			updateMixer();
-		}
-	} else if (rpc.settings && rpc.settings.video === false) {
+	// A late track on a hidden guest must not unmute it or select it again.
+	if (hasVideoTrack && videoElement.style.display === "block") {
+		session.sceneSync(UUID);
+		updateMixer();
+	} else if (restoreSelection || hasVideoTrack) {
+		session.directorActions({
+			scene: session.scene + "",
+			action: "display",
+			value: 1,
+			target: streamID
+		}, false, restoreSelection);
+	}
+	if (!hasVideoTrack && rpc.settings && rpc.settings.video === false) {
 		if (videoElement.style.display && videoElement.style.display !== "none") {
 			videoElement.style.display = "none";
 			updateMixer();
@@ -65565,7 +65592,11 @@ function updateIncomingVideoElement(UUID, video = true, audio = true) {
 		}
 	}
 	if (session.rpcs[UUID].packedAlpha) configureIncomingViewChroma(UUID);
-	syncOptimizeZeroActivatedSceneStream(UUID);
+	if (session.optimize === 0) {
+		syncOptimizeZeroActivatedSceneStream(UUID);
+	} else if (session.sceneType === 2) {
+		session.restorePendingSceneSelection(UUID);
+	}
 	if (session.scene !== false && session.optimize !== false && session.optimize !== 0) {
 		// re-assert the scene's display/bitrate state whenever media (re)arrives, so a raise or cap
 		// lost during connection setup or transport recovery converges instead of sticking

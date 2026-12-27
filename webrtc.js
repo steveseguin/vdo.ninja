@@ -1578,6 +1578,7 @@ WebRTC.Media = (function () {
 	};
 	session.stats.reliability = session.reliabilityCounters;
 	session.sceneType = false;
+	session.sceneSelectionOrder = 0;
 	session.maxScene = 8;
 	session.sharperScreen = false;
 	session.screenStream = false;
@@ -7085,12 +7086,109 @@ WebRTC.Media = (function () {
 		}
 	};
 
-	session.directorActions = function (msg, retrying = false) {
+	// Keep the original selection order across asynchronous media setup and retries.
+	var sceneSelections = new Map();
+
+	function rememberSceneSelection(msg) {
+		if (msg.scene !== session.scene || msg.action !== "display") {
+			return;
+		}
+		if (msg.value == 0) {
+			sceneSelections.delete(msg.target);
+		} else {
+			sceneSelections.set(msg.target, { order: ++session.sceneSelectionOrder, pending: false });
+		}
+	}
+
+	session.restorePendingSceneSelection = function (UUID) {
+		if (session.sceneType !== 2 || session.view || !session.rpcs[UUID]) {
+			return;
+		}
+		var selection = sceneSelections.get(session.rpcs[UUID].streamID);
+		if (selection && selection.pending) {
+			session.directorActions(selection.pending, false, true);
+		}
+	};
+
+	function applySceneType2(target, selection) {
+		var rpc = session.rpcs[target];
+		var order = selection ? selection.order : false;
+		if (rpc && rpc.videoElement) {
+			rpc.videoElement.sceneType2 = order;
+		}
+		if (rpc && rpc.iframeEle) {
+			rpc.iframeEle.sceneType2 = order;
+		}
+
+		// Removal clears even a hidden guest. Falling back never changes the order.
+		var latest = order || 0;
+		var selected = order ? target : false;
+		for (var uid in session.rpcs) {
+			rpc = session.rpcs[uid];
+			var rank = (rpc.videoElement && rpc.videoElement.sceneType2) || (rpc.iframeEle && rpc.iframeEle.sceneType2);
+			if (rank > latest) {
+				latest = rank;
+				selected = uid;
+			}
+		}
+
+		// Never put an older guest on air while the selected feed is connecting.
+		for (var entry of sceneSelections.values()) {
+			if (entry.pending && entry.order > latest) {
+				if (order) {
+					return false; // Keep the current guest on air during a live switch.
+				}
+				selected = false;
+				break;
+			}
+		}
+
+		var changed = false;
+		for (var uid in session.rpcs) {
+			if (!order && uid !== target && uid !== selected) {
+				continue;
+			}
+			rpc = session.rpcs[uid];
+			rpc.mutedStateScene = uid !== selected;
+			applyMuteState(uid);
+			var display = uid === selected ? "block" : "none";
+			if (rpc.videoElement) {
+				if (uid === selected) {
+					if (rpc.videoElement.controlTimer) {
+						clearInterval(rpc.videoElement.controlTimer);
+					}
+					rpc.videoElement.controls = false;
+					if (session.showControls) {
+						rpc.videoElement.controlTimer = setTimeout(showControlBar.bind(null, rpc.videoElement), 1000);
+					}
+				}
+				if (rpc.videoElement.style.display && rpc.videoElement.style.display !== display) {
+					rpc.videoElement.style.display = display;
+					changed = true;
+				}
+			}
+			if (rpc.iframeEle && rpc.iframeEle.style.display && rpc.iframeEle.style.display !== display) {
+				rpc.iframeEle.style.display = display;
+				changed = true;
+			}
+		}
+		return changed;
+	}
+
+	session.directorActions = function (msg, retrying = false, restoring = false) {
 		log(msg);
 		if ("action" in msg) {
 			if ("target" in msg) {
 				if ("scene" in msg) {
 					// scene specific
+					var singleGuest = session.sceneType === 2 && !session.view && session.scene === msg.scene && msg.action === "display" && "value" in msg;
+					if (singleGuest) {
+						if (!retrying && !restoring) {
+							rememberSceneSelection(msg);
+						} else if ((msg.value != 0) !== sceneSelections.has(msg.target)) {
+							return; // A newer live action superseded this delayed one.
+						}
+					}
 
 					if (session.retryScenes[msg.target]) {
 						clearTimeout(session.retryScenes[msg.target]);
@@ -7131,6 +7229,7 @@ WebRTC.Media = (function () {
 						}
 
 						let matched = false;
+						var sceneTarget = false;
 
 						for (var i in session.rpcs) {
 							// If you are VIEWING this use
@@ -7138,6 +7237,10 @@ WebRTC.Media = (function () {
 							if (session.rpcs[i].streamID === msg.target) {
 								log("Found target for scene change");
 								matched = true;
+								if (singleGuest) {
+									sceneTarget = i;
+									break;
+								}
 								if ("value" in msg) {
 									if (msg.action == "mute") {
 										if (msg.value == 1) {
@@ -7157,123 +7260,7 @@ WebRTC.Media = (function () {
 									} // DO NOT DO HIDE FOR SOLO FEEDS (TODO: Revisit this; scene=solo maybe could solve this?
 
 										if (session.scene === msg.scene) {
-											if (session.sceneType == 2) {
-												if (msg.value == 0) {
-													session.rpcs[i].mutedStateScene = true;
-													applyMuteState(i);
-													if (session.rpcs[i].videoElement) {
-														if (session.rpcs[i].videoElement.style.display && session.rpcs[i].videoElement.style.display !== "none") {
-															session.rpcs[i].videoElement.style.display = "none";
-															session.rpcs[i].videoElement.sceneType2 = false;
-															updateMix = true;
-														}
-													}
-													if (session.rpcs[i].iframeEle && session.rpcs[i].iframeEle.style.display && session.rpcs[i].iframeEle.style.display !== "none") {
-														session.rpcs[i].iframeEle.style.display = "none";
-														session.rpcs[i].iframeEle.sceneType2 = false;
-														updateMix = true;
-													}
-													var recentDate = 0;
-													var recentUID = false;
-													for (var uid in session.rpcs) {
-														if (uid !== i) {
-															if (session.rpcs[uid].videoElement && session.rpcs[uid].videoElement.sceneType2) {
-																if (session.rpcs[uid].videoElement.sceneType2 > recentDate) {
-																	recentDate = session.rpcs[uid].videoElement.sceneType2;
-																	recentUID = uid;
-																}
-															}
-															if (session.rpcs[uid].iframeEle && session.rpcs[uid].iframeEle.sceneType2) {
-																if (session.rpcs[uid].iframeEle.sceneType2 > recentDate) {
-																	recentDate = session.rpcs[uid].iframeEle.sceneType2;
-																	recentUID = uid;
-																}
-															}
-														}
-													}
-													if (recentUID) {
-														session.rpcs[recentUID].mutedStateScene = false;
-														applyMuteState(recentUID);
-														if (session.rpcs[recentUID].videoElement) {
-															if (session.rpcs[recentUID].videoElement.controlTimer) {
-																clearInterval(session.rpcs[recentUID].videoElement.controlTimer);
-															}
-															session.rpcs[recentUID].videoElement.controls = false;
-															if (session.showControls) {
-																session.rpcs[recentUID].videoElement.controlTimer = setTimeout(showControlBar.bind(null, session.rpcs[recentUID].videoElement), 1000);
-															}
-
-															if (session.rpcs[recentUID].videoElement.style.display && session.rpcs[recentUID].videoElement.style.display !== "block") {
-																session.rpcs[recentUID].videoElement.style.display = "block";
-																session.rpcs[recentUID].videoElement.sceneType2 = Date.now();
-																updateMix = true;
-															}
-															////if (session.rpcs[recentUID].mutedState===null){
-															//	session.rpcs[recentUID].videoElement.muted=false;
-															//} else {
-															//	session.rpcs[recentUID].videoElement.muted = session.rpcs[recentUID].mutedState;
-															//}
-														}
-														if (session.rpcs[recentUID].iframeEle && session.rpcs[recentUID].iframeEle.style.display && session.rpcs[recentUID].iframeEle.style.display !== "block") {
-															session.rpcs[recentUID].iframeEle.style.display = "block";
-															session.rpcs[recentUID].iframeEle.sceneType2 = Date.now();
-															updateMix = true;
-														}
-													}
-												} else {
-													for (var uid in session.rpcs) {
-														// If you are VIEWING this use
-														if (uid !== i) {
-															session.rpcs[uid].mutedStateScene = true;
-															applyMuteState(uid);
-															if (session.rpcs[uid].videoElement) {
-																//session.rpcs[uid].videoElement.muted=true
-																if (session.rpcs[uid].videoElement.style.display && session.rpcs[uid].videoElement.style.display !== "none") {
-																	session.rpcs[uid].videoElement.style.display = "none";
-																	//session.rpcs[uid].videoElement.sceneType2 = false;
-																	updateMix = true;
-																}
-															}
-															if (session.rpcs[uid].iframeEle && session.rpcs[uid].iframeEle.style.display && session.rpcs[uid].iframeEle.style.display !== "none") {
-																session.rpcs[uid].iframeEle.style.display = "none";
-																//session.rpcs[uid].iframeEle.sceneType2 = false;
-																updateMix = true;
-															}
-														}
-													}
-													session.rpcs[i].mutedStateScene = false;
-													applyMuteState(i);
-													if (session.rpcs[i].videoElement) {
-														if (session.rpcs[i].videoElement.controlTimer) {
-															clearInterval(session.rpcs[i].videoElement.controlTimer);
-														}
-
-														session.rpcs[i].videoElement.controls = false;
-														if (session.showControls) {
-															session.rpcs[i].videoElement.controlTimer = setTimeout(showControlBar.bind(null, session.rpcs[i].videoElement), 1000);
-														}
-
-														if (session.rpcs[i].videoElement.style.display && session.rpcs[i].videoElement.style.display !== "block") {
-															session.rpcs[i].videoElement.style.display = "block";
-															session.rpcs[i].videoElement.sceneType2 = Date.now();
-															updateMix = true;
-														}
-														//if (session.rpcs[i].mutedState===null){
-														//	session.rpcs[i].videoElement.muted=false;
-														//} else {
-														//	session.rpcs[i].videoElement.muted = session.rpcs[i].mutedState;
-														//}
-													} else {
-														matched = false;
-													}
-													if (session.rpcs[i].iframeEle && session.rpcs[i].iframeEle.style.display && session.rpcs[i].iframeEle.style.display !== "block") {
-														session.rpcs[i].iframeEle.style.display = "block";
-														session.rpcs[i].iframeEle.sceneType2 = Date.now();
-														updateMix = true;
-													}
-													//setTimeout(function(){updateMixer();},1);
-												}
-											} else if (session.sceneType == 1) {
+											if (session.sceneType == 1) {
 												if (msg.value == 0) {
 													if (session.rpcs[i].videoElement) {
 														if (session.rpcs[i].videoElement.style.display && session.rpcs[i].videoElement.style.display !== "none") {
@@ -7388,6 +7375,21 @@ WebRTC.Media = (function () {
 							}
 						}
 
+						if (singleGuest) {
+							var selection = sceneSelections.get(msg.target);
+							if (selection && (!sceneTarget || (!session.rpcs[sceneTarget].videoElement && !session.rpcs[sceneTarget].iframeEle))) {
+								selection.pending = msg;
+								matched = false;
+							} else {
+								if (selection) {
+									selection.pending = false;
+								}
+								updateMix = applySceneType2(sceneTarget, selection);
+								if (sceneTarget) {
+									session.sceneSync(sceneTarget);
+								}
+							}
+						}
 						if (!matched && !retrying) {
 							warnlog("Target for scene not found; retrying in 3 seconds");
 							if (session.retryScenes[msg.target]) {
@@ -9108,6 +9110,9 @@ WebRTC.Media = (function () {
 							currentSharedElement.slot = previousSharedElement.slot;
 							currentSharedElement.slotBlank = previousSharedElement.slotBlank;
 						}
+						if (currentSharedElement) {
+							session.restorePendingSceneSelection(UUID);
+						}
 					} catch (e) {
 						errorlog(e);
 					}
@@ -10198,14 +10203,19 @@ WebRTC.Media = (function () {
 						}
 						if (session.scene !== false) {
 							if (msg.directorSettings.scene) {
-								for (var uid in msg.directorSettings.scene) {
-									setTimeout(
-										function (dat) {
-											session.directorActions(dat);
-										},
-										1000,
-										msg.directorSettings.scene[uid]
-									);
+								var actions = Object.values(msg.directorSettings.scene);
+								if (session.sceneType === 2 && !session.view) {
+									// Reserve the order before media arrives. Older directors send no order.
+									actions.sort(function (a, b) {
+										return (a.sceneOrder || 0) - (b.sceneOrder || 0);
+									});
+									actions.forEach(rememberSceneSelection);
+									actions.reverse(); // Apply the selected guest first to avoid flashing older feeds.
+								}
+								for (var action of actions) {
+									setTimeout(function (dat) {
+										session.directorActions(dat, false, true);
+									}, 1000, action);
 								}
 							}
 							if (msg.directorSettings.mute) {
@@ -13967,8 +13977,12 @@ WebRTC.Media = (function () {
 					// this is a post-connection incremental scene state update.
 					log(msg);
 					session.syncState = msg.directorState;
+					var selectedScene = null;
+					if (session.directorState === true && (!session.directorUUID || session.directorUUID === session.UUID) && session.pcs[UUID].coDirector === true) {
+						selectedScene = msg.selectedScene || false;
+					}
 					for (var sid in session.syncState) {
-						syncSceneState(sid);
+						syncSceneState(sid, selectedScene);
 						syncOtherState(sid);
 						syncLabelState(sid);
 
