@@ -11304,3 +11304,52 @@ video.viewchroma-source-hidden {
 }
 
 .tipAmountBtn.selected, .tipConfirmBtn { color: #1a1a2e; }
+
+/* Local status for a publisher's live caption recognition. */
+.caption-recognition-status {
+	position: fixed;
+	top: .75rem;
+	top: max(.75rem, env(safe-area-inset-top));
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 30;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: calc(100vw - 1.5rem);
+	max-width: min(32rem, calc(100vw - 1.5rem));
+	pointer-events: none;
+}
+
+.caption-recognition-status-active {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5rem .75rem;
+	padding: .65rem .85rem;
+	background: #192027;
+	color: #fff;
+	border: 1px solid #adb9c4;
+	border-radius: .45rem;
+	font: 1rem/1.4 system-ui, sans-serif;
+	pointer-events: auto;
+}
+
+.caption-recognition-status button[hidden] {
+	display: none !important;
+}
+
+.caption-recognition-status button:not([hidden]) {
+	display: inline-block;
+	padding: .4rem .65rem;
+	color: #192027;
+	background: #f5f8fa;
+	border: 1px solid #fff;
+	border-radius: .3rem;
+	font: inherit;
+	cursor: pointer;
+}
+
+.caption-recognition-status button:focus {
+	outline: 3px solid #ffdc70;
+	outline-offset: 3px;
+}
