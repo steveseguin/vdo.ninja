@@ -3433,15 +3433,11 @@ function bindEvents() {
 			}
 		}
 	});
-	window.addEventListener("keydown", event => {
-		const target = event.target;
+	stageOverlay.addEventListener("keydown", event => {
+		if (event.target !== stageOverlay || event.defaultPrevented) return;
 		if (layoutDialog.open) return;
 		if (stage.dataset.directorOpen === "true" || stage.dataset.dialogOpen === "true" || state.dragOperation) return;
-		if (target && target.closest('[data-panel="chat"]')) return;
 		if (event.ctrlKey || event.metaKey || event.altKey) return;
-		if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) {
-			return;
-		}
 		if (event.key === "Delete" || event.key === "Backspace") {
 			if (getSelectedLayoutItem()) {
 				event.preventDefault();
