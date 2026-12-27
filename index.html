@@ -371,7 +371,7 @@
 					<h2>
 						<span data-translate="add-group-chat">Create a Room</span>
 					</h2>
-					<div class="container-inner">
+					<div class="container-inner" title="">
 						<br />
 						<br />
 						<span data-translate="rooms-allow-for">Rooms allow for group-chat and the tools to manage multiple guests.</span>
@@ -539,7 +539,7 @@
 				<h2 id="add_camera">
 					<span data-translate="add-your-camera">Add your Camera to OBS</span>
 				</h2>
-				<div class="container-inner" id="add_camera_inner">
+				<div class="container-inner" id="add_camera_inner" title="">
 					<br />
 					<p>
 						<video id="previewWebcam" class="previewWebcam task" aria-label="Camera preview" data-translate-aria="camera-preview" title="Right-click this video for additional options" data-menu="context-menu-video" oncanplay="updateStats();" controlsList="nodownload" muted autoplay playsinline ></video>
@@ -781,7 +781,7 @@
 				<h2 id="add_screen">
 					<span data-translate="remote-screenshare-obs">Remote Screenshare into OBS</span>
 				</h2>
-				<div class="container-inner">
+				<div class="container-inner" title="">
 					<div class="screenshare-icon">
 						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
 						  <rect x="40" y="20" width="160" height="100" rx="4" fill="none" stroke="#999" stroke-width="4"/>
@@ -883,8 +883,8 @@
 				<h2>
 					<span data-translate="create-reusable-invite">Create Reusable Invite</span>
 				</h2>
-				<div id="gencontent2" style="display:none;min-height: 90%;"></div>
-				<div id="gencontent" class="container-inner">
+				<div id="gencontent2" style="display:none;min-height: 90%;" title=""></div>
+				<div id="gencontent" class="container-inner" title="">
 					
 					<br />
 					<br />
@@ -905,19 +905,19 @@
 							<h4>
 								<span data-translate="quality-paramaters">Quality settings</span>
 							</h4>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="Ideal for 1080p60 gaming, if your computer and upload are up for it">
 								<input type="checkbox" autocomplete="off" id="invite_bitrate" />
 								<label for="invite_bitrate">
 									<span data-translate="unlock-video-bitrate" title="Ideal for 1080p60 gaming, if your computer and upload are up for it" >Unlock the video bitrate (20-Mbps)</span>
 								</label>
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="Better video compression and quality at the cost of increased CPU encoding load">
 								<input type="checkbox" autocomplete="off" id="invite_vp9" />
 								<label for="invite_vp9">
 									<span data-translate="force-vp9-video-codec" title="Better video compression and quality at the cost of increased CPU encoding load">Use the VP9 video codec</span>
 								</label>
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="Disable digital audio-effects and increase audio bitrate">
 								<input type="checkbox" autocomplete="off" id="invite_stereo" />
 								<label for="invite_stereo">
 									<span data-translate="enable-stereo-and-pro" title="Disable digital audio-effects and increase audio bitrate">Enable stereo and pro HD audio</span>
@@ -937,31 +937,31 @@
 							<h4>
 								<span data-translate="general-paramaters">User options</span>
 							</h4>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="The guest will be able to select digital video effects to apply.">
 								<input type="checkbox" autocomplete="off" id="invite_effects" />
 								<label for="invite_effects">
 									<span data-translate="allow-effects-invite" title="The guest will be able to select digital video effects to apply.">Allow video effects to be used</span>
 								</label>
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="The guest will not have a choice over audio-options">
 								<input type="checkbox" autocomplete="off" id="invite_automic" />
 								<label for="invite_automic">
 									<span data-translate="hide-mic-selection" title="The guest will not have a choice over audio-options">Force select the default microphone</span>
 								</label>
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="The guest will only be able to select their webcam as an option">
 								<input type="checkbox" autocomplete="off" id="invite_hidescreen" />
 								<label for="invite_hidescreen">
 									<span data-translate="hide-screen-share" title="The guest will only be able to select their webcam as an option">Hide the screenshare option</span>
 								</label>
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="Encode the URL so that it's harder for a guest to modify the settings.">
 								<input type="checkbox" autocomplete="off" id="invite_obfuscate" />
 								<label for="invite_obfuscate">
 									<span data-translate="obfuscate_url" title="Encode the URL so that it's harder for a guest to modify the settings.">Obfuscate the invite URL</span>
 								</label>
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="Add a password to make the stream inaccessible to those without the password">
 								<span data-translate="add-a-password-to-stream" title="Add a password to make the stream inaccessible to those without the password"> Add a password:</span>
 								<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" id="invite_password" placeholder="Add an optional password" />
 							</div>
@@ -970,17 +970,17 @@
 							<h4>
 								<span data-translate="interview-paramaters">Two-way chat</span>
 							</h4>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="A link for the host speaker to chat with the guest; 2-way interview chat.">
 								<input type="checkbox" autocomplete="off" id="invite_hostlink" />
 								<label for="invite_hostlink">
 									<span data-translate="generate-host-link" title="A link for the host speaker to chat with the guest; 2-way interview chat.">Create a link for the host speaker</span>
 								</label>
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="Add the guest to a group-chat room; it will be created automatically if needed.">
 								<span data-translate="add-the-guest-to-a-room" title="Add the guest to a group-chat room; it will be created automatically if needed."> Add the guest to a room:</span>
 								<input type="text" autocomplete="off" autocorrect="off" autocapitalize="none" id="invite_joinroom" placeholder="Enter Room name here" oninput="document.getElementById('invitegroupchat').style.display='block';" />
 							</div>
-							<div class="invite_setting_item">
+							<div class="invite_setting_item" title="Customize the room settings for this guest">
 								<span id="invitegroupchat" style="display: none;" title="Customize the room settings for this guest">
 									<label for="invite_group_chat_type" data-translate="invite-group-chat-type">This room guest can:</label>
 									<select id="invite_group_chat_type" name="invite_group_chat_type" autocomplete="off">
@@ -1010,7 +1010,7 @@
 			
 			<div id="container-5" class="column columnfade pointer card hidden" style=" overflow-y: auto;">
 				<h2 id="add_file"><span data-translate="share-local-video-file">Stream Media File</span></h2>
-				<div class="container-inner fileshare-panel">
+				<div class="container-inner fileshare-panel" title="">
 					<p class="fileshare-intro" data-translate="select-the-video-files-to-share">Select a video, audio, or image file to stream to viewers.</p>
 					<input id="fileselector" onchange="session.publishFile(this,event);" type="file" accept="video/*,audio/*,image/*" alt="Hold CTRL (or CMD) to select multiple files" title="Hold CTRL (or CMD) to select multiple files" multiple/>
 					<label for="fileselector">Choose media files</label>
@@ -1045,7 +1045,7 @@
 			<div id="container-6" class="column columnfade pointer card hidden" style=" overflow-y: auto;">
 				<h2 id="add_website"><span data-translate="share-website-iframe">Share Website</span></h2>
 				<i style="margin-top:30px;font-size:560%;overflow:hidden;" class="largeDarkIcon las la-broadcast-tower"></i>
-				<div class="container-inner">
+				<div class="container-inner" title="">
 					<br />
 					<div id="previewIframe"></div>
 					<br />
@@ -1075,7 +1075,7 @@
 			<div id="container-18" class="column columnfade pointer card hidden" style="display:none!important; opacity:0; width:0; height:0; overflow-y: auto;">
 				<h2><span data-translate="whip-in">Join Room via WHIP</span></h2>
 				<i style="margin-top:30px;font-size:560%;overflow:hidden;" class="largeDarkIcon las la-broadcast-tower"></i>
-				<div class="container-inner">
+				<div class="container-inner" title="">
 					<br />
 					WIP || SELECT SERVER || CUSTOM MEDIAMTX || CUSTOM WHIP || GENERATE TOKEN
 					|| PREVIEW HERE 
@@ -1168,7 +1168,7 @@
 			<div id="container-11" class="column columnfade pointer card hidden" style="overflow: hidden;" onclick="window.location = 'https://docs.vdo.ninja/steves-helper-apps/native-mobile-app-versions';">
 				<h2><span data-translate="get-the-native-app">Native Mobile Apps</span></h2>
 				<i style="margin-top:30px;font-size:600%;overflow:hidden;" class="largeDarkIcon las la-mobile"></i>
-				<div class="container-inner">
+				<div class="container-inner" title="">
 					Loading ...
 				</div>
 			</div>
@@ -1279,7 +1279,7 @@
 				<div id="container-16" class="column columnfade pointer card hidden" style=" overflow-y: auto;">
 					<h2><span data-translate="share-whepsrc">Share via WHEP</span></h2>
 					<i style="margin-top:30px;font-size:560%;overflow:hidden;" class="largeDarkIcon las la-broadcast-tower"></i>
-					<div class="container-inner">
+					<div class="container-inner" title="">
 						<br />
 						<span data-translate="enter-the-whep-URL-you-wish-to-share">Enter the WHEP URL you wish to share.</span><br /><br />
 						<input type="url" inputmode="url" spellcheck="false" autocomplete="off" autocorrect="off" id="whepURL" autocapitalize="none" style="margin:10px; border:2px solid; padding:10px; width:400px;" title="Enter an HTTPS URL" placeholder="https://example.com/path/whep" aria-describedby="whepURLHelp whepPreviewState" oninput="handleWhepUrlInputChange(event)" /><br />
