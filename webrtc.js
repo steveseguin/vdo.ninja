@@ -10819,6 +10819,10 @@ WebRTC.Media = (function () {
 			if (!(session.director || session.directorState || session.scene)) {
 				return;
 			}
+			// Only the main director broadcasts automatic updates. A joining co-director may still have empty scene controls.
+			if (reason === "guest-info" && (!session.director || session.directorState !== true || (session.directorUUID && session.directorUUID !== session.UUID))) {
+				return;
+			}
 			if (session.debug) {
 				log("[queue-sync] sending directorState update (" + reason + ")");
 			}
