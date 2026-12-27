@@ -506,10 +506,10 @@
 								<span data-translate="added-notes" >
 									<i>Important Tips:</i>
 									<br><br>
-									<li>Disabling video sharing between guests will improve performance</li>
-									<li>Invite only guests to the room that you trust.</li>
-									<li>The "Recording" option is considered experimental.</li>
-									<li><a href="https://params.vdo.ninja"><u>Advanced URL parameters</u></a> are available to customize rooms.</li>
+									<li data-translate="room-note-disable-guest-video">Disabling video sharing between guests will improve performance</li>
+									<li data-translate="room-note-invite-trusted-guests">Invite only guests to the room that you trust.</li>
+									<li data-translate="room-note-recording-experimental">The "Recording" option is considered experimental.</li>
+									<li data-translate="room-note-advanced-url-params"><a href="https://params.vdo.ninja"><u>Advanced URL parameters</u></a> are available to customize rooms.</li>
 								</span>
 							</ul>
 						</span>
@@ -644,12 +644,12 @@
 					<span style="display:block;height:0;width:0;padding:0;margin:0;"></span>
 					<div id="headphonesDiv" class="audioMenu hidden">
 						<div class="title">
-							<i class="las la-headphones"></i><span id="outputCaption" data-translate="select-output-source"> Audio Output Destination</span><button onclick="playtone()" title="Play a sound out of the selected audio playback device" class="testtonebutton" type="button">Test</button>
+							<i class="las la-headphones"></i><span id="outputCaption" data-translate="select-output-source"> Audio Output Destination</span><button onclick="playtone()" title="Play a sound out of the selected audio playback device" class="testtonebutton" type="button" data-translate="test-audio-output">Test</button>
 						</div>
 						<select aria-labelledby="outputCaption" id="outputSource" autocomplete="off" alt="Audio output device" ></select>
 						<div id="speakerMutedOutputHint" class="cameraTip hidden">
 							<i class="las la-info-circle"></i>
-							<p>Speaker output is muted in the main control bar.</p>
+							<p data-translate="speaker-output-muted-notice">Speaker output is muted in the main control bar.</p>
 						</div>
 						<div id="headphoneTip1" class="cameraTip hidden">
 							<i class="las la-info-circle"></i>
@@ -686,7 +686,7 @@
 						<select id="effectSelector" autocomplete="off" alt="Digital video effect options" onchange="effectsDynamicallyUpdate(event, this);">
 							<option value="0" data-translate="no-effects-applied">No effects applied</option>
 							<option value="3" data-translate="blurred-background">Blurred background</option>
-							<option value="16">Background transparent</option>
+							<option value="16" data-translate="background-transparent">Background transparent</option>
 							<option value="13" class="hidden" disabled data-translate="blurred-background-2">Blurred background 2 🧪</option>
 							<option value="4" data-translate="digital-greenscreen">Digital greenscreen</option>    
 							<option value="5" data-translate="virtual-background">Virtual background</option>
@@ -709,7 +709,7 @@
 						<div id="selectImageOverlay" style="display:none;margin-top:10px;"></div>
 						
 						<div id="selectEffectAmount" style="display:none;margin-top:10px;">
-							<label for="selectEffectAmountInput" style="width: 113px;display: inline-block;">Effect Amount</label>
+							<label for="selectEffectAmountInput" style="width: 113px;display: inline-block;" data-translate="effect-amount">Effect Amount</label>
 							<input id="selectEffectAmountInput" style="display: inline-block;width: 350px; max-width: 60%;margin:6px 0;" 
 								   name="selectEffectAmountInput" title="Adjust the amount of effect applied" type="range" 
 								   oninput="changeEffectAmount(event, this)" onchange="changeEffectAmount(event, this)" 
@@ -717,13 +717,13 @@
 						</div>
 						<div id="zoomPositionControls" style="display:none;margin-top:10px;">
 							<div style="margin-bottom: 10px;">
-								<label for="zoomPositionX1" style="width: 113px;display: inline-block;">Horizontal Position:</label>
+								<label for="zoomPositionX1" style="width: 113px;display: inline-block;" data-translate="horizontal-position">Horizontal Position:</label>
 								<input id="zoomPositionX1" style="display: inline-block;width: 350px; max-width: 60%;margin:6px 0;" 
 									   type="range" oninput="changeZoomPosition(event, this)" onchange="changeZoomPosition(event, this)" 
 									   min="0" max="1" step="0.01" value="0.5">
 							</div>
 							<div>
-								<label for="zoomPositionY1" style="width: 113px;display: inline-block;">Vertical Position:</label>
+								<label for="zoomPositionY1" style="width: 113px;display: inline-block;" data-translate="vertical-position">Vertical Position:</label>
 								<input id="zoomPositionY1" style="display: inline-block;width: 350px; max-width: 60%;margin:6px 0;" 
 									   type="range" oninput="changeZoomPosition(event, this)" onchange="changeZoomPosition(event, this)" 
 									   min="0" max="1" step="0.01" value="0.5">
@@ -833,9 +833,9 @@
 					<div id="audioScreenShare1" class="audio-selector">
 						<div class="title">
 							<i class="las la-microphone-alt"></i>
-							<span>Additional Audio Sources</span>
+							<span data-translate="additional-audio-sources">Additional Audio Sources</span>
 						</div>
-						<button id="showAudioDevices" class="audio-select-btn" onclick="requestAudioStream();">
+						<button id="showAudioDevices" class="audio-select-btn" onclick="requestAudioStream();" data-translate="add-microphone-sources">
 							Add Microphone Sources
 						</button>
 						<div id="audioDeviceList" class="audio-device-list" style="display: none;"></div>
@@ -846,21 +846,21 @@
                         <div class="title">
                             <i class="las la-headphones"></i>
                             <span id="outputCaption2" data-translate="select-output-source"> Audio Output Destination</span>
-							<button onclick="playtone(true)" class="testtonebutton" style="padding:3px 5px 2px 5px; margin:0; margin-left:15px; position: relative;" type="button">Test</button>
+							<button onclick="playtone(true)" class="testtonebutton" style="padding:3px 5px 2px 5px; margin:0; margin-left:15px; position: relative;" type="button" data-translate="test-audio-output">Test</button>
 						</div>
                         <select aria-labelledby="outputCaption2" id="outputSourceScreenshare" autocomplete="off" onclick="requestOutputAudioStream();">
-							<option value="default">
+							<option value="default" data-translate="default-audio-device">
 								Default Device
 							</option>
 						</select>
 					</div>
 					<br /><br />
 					<div class="info-box">
-						<h3><i class="las la-info-circle"></i> Things to Note</h3>
+						<h3><i class="las la-info-circle"></i> <span data-translate="things-to-note">Things to Note</span></h3>
 						<ul>
-							<li>Screen audio selection will be handled by your browser's sharing dialog</li>
-							<li>Additional microphone sources can be added and will be mixed with your screen audio</li>
-							<li>Quality settings affect maximum capture resolution - lower settings may be smoother</li>
+							<li data-translate="screen-share-note-browser-audio">Screen audio selection will be handled by your browser's sharing dialog</li>
+							<li data-translate="screen-share-note-additional-mic">Additional microphone sources can be added and will be mixed with your screen audio</li>
+							<li data-translate="screen-share-note-quality-settings">Quality settings affect maximum capture resolution - lower settings may be smoother</li>
 							<li id="audioScreenCaptureDocs" data-translate="application-audio-capture">For application-specific audio capture, <a href="https://docs.vdo.ninja/audio" target="_blank">see here</a></li>
 							<li id="audioScreenCaptureDocs2" data-translate="1080p-screen-capture-guide">For achieving 1080p60 game-capture, <a href="https://docs.vdo.ninja/guides/how-to-screen-share-in-1080p" target="_blank">see here</a></li>
 						</ul>
@@ -926,10 +926,10 @@
 							<div class="invite_setting_item">
 								<label for="invite_quality" data-translate="video-resolution">Target video resolution: </label>
 								<select id="invite_quality" name="invite_quality" autocomplete="off">
-									<option value="-1" selected>User selectable</option>
-									<option value="0">1080p (high-quality)</option>
-									<option value="1">720p (balanced)</option>
-									<option value="2">360p (older computers)</option>
+									<option value="-1" selected data-translate="invite-quality-user-selectable">User selectable</option>
+									<option value="0" data-translate="invite-quality-1080p">1080p (high-quality)</option>
+									<option value="1" data-translate="invite-quality-720p">720p (balanced)</option>
+									<option value="2" data-translate="invite-quality-360p">360p (older computers)</option>
 								</select>
 							</div>
 						</div>
@@ -991,7 +991,7 @@
 								</span>
 							</div>
 						</div>
-						<div class="invite_setting_group_links">See the 
+						<div class="invite_setting_group_links" data-translate="invite-settings-docs-links">See the 
 							<a target="_blank" href="https://docs.vdo.ninja/advanced-settings">documentation</a> for a list of all options and details.<br /><br />
 							Try out the advanced <a target="_blank" href="https://invite.vdo.ninja/">invite generator</a> here as well.
 						</div>
@@ -2550,12 +2550,12 @@
 					<div class="title">
 						<i class="las la-headphones"></i>
 						<span id="outputCaption3" data-translate="select-output-source"> Audio Output Destination</span>
-						<button onclick="playtone()" class="testtonebutton" type="button">Test</button>
+						<button onclick="playtone()" class="testtonebutton" type="button" data-translate="test-audio-output">Test</button>
 					</div>
 					<select aria-labelledby="outputCaption3" id="outputSource3" autocomplete="off" ></select>
 					<div id="speakerMutedOutputHint3" class="cameraTip hidden">
 						<i class="las la-info-circle"></i>
-						<p>Speaker output is muted in the main control bar.</p>
+						<p data-translate="speaker-output-muted-notice">Speaker output is muted in the main control bar.</p>
 					</div>
 				</span>
 				
@@ -2586,7 +2586,7 @@
 						<select id="effectSelector3" autocomplete="off" onchange="effectsDynamicallyUpdate(event, this);">
 							<option value="0" data-translate="no-effects-applied">No effects applied</option>
 							<option value="3" data-translate="blurred-background">Blurred background</option>
-							<option value="16">Background transparent</option>
+							<option value="16" data-translate="background-transparent">Background transparent</option>
 							<option value="13" class="hidden" disabled data-translate="blurred-background-2">Blurred background 2 🧪</option>
 							<option value="4" data-translate="digital-greenscreen">Digital greenscreen</option>    
 							<option value="5" data-translate="virtual-background">Virtual background</option>
@@ -2616,7 +2616,7 @@
 					<div id="selectImageOverlay3" style="display:none;margin-top:10px;"></div>
 					<div id="zoomPositionControls3" style="display:none;" role="group" aria-label="Digital Zoom Controls">
 						<div class="zoom-control-group">
-							<label for="zoomPositionX" id="zoomPosXLabel">Horizontal Position:</label>
+							<label for="zoomPositionX" id="zoomPosXLabel" data-translate="horizontal-position">Horizontal Position:</label>
 							<input id="zoomPositionX" 
 								   type="range" 
 								   aria-labelledby="zoomPosXLabel"
@@ -2631,7 +2631,7 @@
 						</div>
 						
 						<div class="zoom-control-group">
-							<label for="zoomPositionY" id="zoomPosYLabel">Vertical Position:</label>
+							<label for="zoomPositionY" id="zoomPosYLabel" data-translate="vertical-position">Vertical Position:</label>
 							<input id="zoomPositionY" 
 								   type="range" 
 								   aria-labelledby="zoomPosYLabel"
