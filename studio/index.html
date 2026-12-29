@@ -6,7 +6,7 @@
 		<title>VDO.Ninja Live Studio</title>
 		<link rel="icon" href="../media/favicon.ico" />
 		<link rel="stylesheet" href="../lineawesome/css/line-awesome.min.css" />
-		<link rel="stylesheet" href="./styles.css?ver=20261222-3" />
+		<link rel="stylesheet" href="./styles.css?ver=20261229-2" />
 	</head>
 	<body>
 		<div id="studio-root" class="studio-shell" data-state="setup">
@@ -26,7 +26,7 @@
 						<input id="room-password" name="password" autocomplete="off" placeholder="Optional" />
 					</label>
 					<div class="room-gate__actions">
-						<button type="button" id="random-room" class="button button--secondary" data-translate="studio-random">Random</button>
+						<button type="button" id="random-room" class="button button--secondary" data-translate="studio-random" data-key="studio-random-room" title="Generate a random room name.">Random</button>
 						<button type="submit" class="button button--primary" data-translate="studio-enter-studio">Enter Studio</button>
 					</div>
 					<a class="studio-switch" href="../podcast/"><span data-translate="studio-multitrack-recording-in-podcast-studio">Multitrack recording in Podcast Studio</span><i class="las la-arrow-right" aria-hidden="true"></i></a>
@@ -39,7 +39,7 @@
 						<div class="brand-mark">VDO</div>
 						<div>
 							<div class="topbar__title">Live Studio</div>
-							<button type="button" id="room-copy" class="topbar__room" title="Copy the room name"></button>
+							<button type="button" id="room-copy" class="topbar__room" data-key="studio-room-copy" title="Copy the room name."></button>
 						</div>
 					</div>
 					<div class="topbar__status">
@@ -48,7 +48,7 @@
 						</button>
 						<button type="button" id="toggle-director" class="button button--secondary" aria-pressed="false" disabled data-key="studio-director-controls" title="Open director controls to share OBS Virtual Camera"><span data-translate="studio-director">Director</span></button>
 						<span class="status-pill" id="connection-status" data-state="idle">Starting</span>
-						<button type="button" id="refresh-state" class="icon-button" title="Refresh source list" aria-label="Refresh source list"><i class="las la-sync"></i></button>
+						<button type="button" id="refresh-state" class="icon-button" aria-label="Refresh source list" data-key="studio-refresh-state" title="Refresh the guest list and connection status."><i class="las la-sync"></i></button>
 					</div>
 				</header>
 
@@ -56,9 +56,9 @@
 					<div class="panel-heading">
 						<h2 data-translate="studio-scenes">Scenes</h2>
 						<div class="panel-heading__actions">
-							<button type="button" id="import-template" class="button button--secondary button--compact" title="Add Mixer layouts or replace the show with a Studio template" data-translate="studio-import">Import</button>
-							<button type="button" id="export-template" class="button button--secondary button--compact" data-translate="studio-export">Export</button>
-							<button type="button" id="add-scene" class="button button--secondary button--compact" title="Create a scene from the current program" data-translate="studio-new">New</button>
+							<button type="button" id="import-template" class="button button--secondary button--compact" data-translate="studio-import" data-key="studio-import-template" title="Add Mixer layouts or replace the show with a Studio template.">Import</button>
+							<button type="button" id="export-template" class="button button--secondary button--compact" data-translate="studio-export" data-key="studio-export-template" title="Save scenes, layouts and guest slots as a Studio template.">Export</button>
+							<button type="button" id="add-scene" class="button button--secondary button--compact" data-translate="studio-new" data-key="studio-add-scene" title="Add a copy of the current scene to the end of the list and switch to it.">New</button>
 						</div>
 						<input id="template-file" class="hidden" type="file" accept="application/json,.json" />
 						<div id="obs-export" class="obs-export hidden">
@@ -78,14 +78,14 @@
 						<div>
 							<div class="program-toolbar__label" data-translate="studio-program">Program</div>
 							<label class="scene-name-label" for="active-scene-title">Scene name</label>
-							<input id="active-scene-title" class="scene-name-input" value="Scene" maxlength="48" autocomplete="off" />
+							<input id="active-scene-title" class="scene-name-input" value="Scene" maxlength="48" autocomplete="off" data-key="studio-scene-name" title="Edit this name to rename the current scene." />
 						</div>
 						<div class="program-toolbar__actions">
-							<button type="button" class="icon-button" id="move-scene-up" title="Move scene up" aria-label="Move scene up"><i class="las la-arrow-up"></i></button>
-							<button type="button" class="icon-button" id="move-scene-down" title="Move scene down" aria-label="Move scene down"><i class="las la-arrow-down"></i></button>
-							<button type="button" class="button button--secondary" id="duplicate-scene" data-translate="studio-duplicate">Duplicate</button>
-							<button type="button" class="button button--secondary" id="delete-scene" data-translate="studio-delete">Delete</button>
-							<button type="button" class="button button--primary" id="go-live" title="Apply the selected scene to the program preview and scene links" data-translate="studio-update-scene">Update Scene</button>
+							<button type="button" class="icon-button" id="move-scene-up" aria-label="Move scene up" data-key="studio-move-scene-up" title="Move this scene up one position in the list."><i class="las la-arrow-up"></i></button>
+							<button type="button" class="icon-button" id="move-scene-down" aria-label="Move scene down" data-key="studio-move-scene-down" title="Move this scene down one position in the list."><i class="las la-arrow-down"></i></button>
+							<button type="button" class="button button--secondary" id="duplicate-scene" data-translate="studio-duplicate" data-key="studio-duplicate-scene" title="Insert a copy after this scene and switch to it.">Duplicate</button>
+							<button type="button" class="button button--secondary" id="delete-scene" data-translate="studio-delete" data-key="studio-delete-scene" title="Confirm to delete this scene and switch to another one.">Delete</button>
+							<button type="button" class="button button--secondary" id="go-live" title="Changes apply automatically. Send the current layout again." data-translate="studio-reapply-scene">Reapply Scene</button>
 						</div>
 					</div>
 
@@ -101,20 +101,20 @@
 								<strong id="box-inspector-title">No source selected</strong>
 							</div>
 							<div class="box-inspector__actions">
-								<button type="button" class="icon-button" id="box-backward" title="Send backward" aria-label="Send backward"><i class="las la-step-backward"></i></button>
-								<button type="button" class="icon-button" id="box-forward" title="Bring forward" aria-label="Bring forward"><i class="las la-step-forward"></i></button>
+								<button type="button" class="icon-button" id="box-backward" aria-label="Send backward" data-key="studio-box-backward" title="Move the selected source back one layer."><i class="las la-step-backward"></i></button>
+								<button type="button" class="icon-button" id="box-forward" aria-label="Bring forward" data-key="studio-box-forward" title="Move the selected source forward one layer."><i class="las la-step-forward"></i></button>
 								<button type="button" class="button button--secondary" id="box-fit-toggle" data-translate="studio-fit">Fit</button>
-								<button type="button" class="button button--secondary" id="box-reset" data-translate="studio-reset">Reset</button>
-								<button type="button" class="button button--danger" id="box-remove" data-translate="studio-remove">Remove</button>
+								<button type="button" class="button button--secondary" id="box-reset" data-translate="studio-reset" data-key="studio-box-reset" title="Expand this source to nearly fill the frame.">Reset</button>
+								<button type="button" class="button button--danger" id="box-remove" data-translate="studio-remove" data-key="studio-box-remove" title="Remove this source from the current scene only.">Remove</button>
 								<button type="button" class="button button--secondary hidden" id="restore-layout"></button>
-								<button type="button" class="button button--secondary" id="save-layout" aria-haspopup="dialog" data-translate="studio-save-layout">Save layout</button>
-								<button type="button" class="button button--secondary" id="toggle-guides" aria-controls="stage-overlay" aria-expanded="true">Hide guides</button>
+								<button type="button" class="button button--secondary" id="save-layout" aria-haspopup="dialog" data-translate="studio-save-layout" data-key="studio-save-layout" title="Save this arrangement, guest slots and pinned sources for reuse.">Save layout</button>
+								<button type="button" class="button button--secondary" id="toggle-guides" aria-controls="stage-overlay" aria-expanded="true" data-key="studio-toggle-guides" title="Show or hide editing guides in the preview only.">Hide guides</button>
 							</div>
 							<div class="box-inspector__fields">
-								<label><span>X</span><input id="box-x" aria-label="X position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" /></label>
-								<label><span>Y</span><input id="box-y" aria-label="Y position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" /></label>
-								<label><span>W</span><input id="box-w" aria-label="Width (%)" type="number" min="7" max="100" step="0.1" autocomplete="off" /></label>
-								<label><span>H</span><input id="box-h" aria-label="Height (%)" type="number" min="8" max="100" step="0.1" autocomplete="off" /></label>
+								<label><span>X</span><input id="box-x" aria-label="X position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" data-key="studio-box-x" title="Left edge as a percentage of the frame width." /></label>
+								<label><span>Y</span><input id="box-y" aria-label="Y position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" data-key="studio-box-y" title="Top edge as a percentage of the frame height." /></label>
+								<label><span>W</span><input id="box-w" aria-label="Width (%)" type="number" min="7" max="100" step="0.1" autocomplete="off" data-key="studio-box-w" title="Source width as a percentage of the frame width." /></label>
+								<label><span>H</span><input id="box-h" aria-label="Height (%)" type="number" min="8" max="100" step="0.1" autocomplete="off" data-key="studio-box-h" title="Source height as a percentage of the frame height." /></label>
 							</div>
 						</div>
 					</section>
@@ -122,12 +122,12 @@
 					<section class="custom-layouts hidden" id="custom-layouts" aria-labelledby="custom-layouts-title">
 						<div class="custom-layouts__heading">
 							<span id="custom-layouts-title" data-translate="studio-custom">Custom</span>
-							<button type="button" id="manage-layouts" class="button button--secondary button--compact" aria-haspopup="dialog" data-translate="studio-manage">Manage</button>
+							<button type="button" id="manage-layouts" class="button button--secondary button--compact" aria-haspopup="dialog" data-translate="studio-manage" data-key="studio-manage-layouts" title="Rename or delete saved layouts.">Manage</button>
 						</div>
 						<div id="custom-layout-list"></div>
 						<div id="layout-scroll" class="hidden">
-							<button type="button" class="icon-button" id="layout-scroll-back" aria-label="Previous layouts" aria-controls="custom-layout-list"><i class="las la-angle-left" aria-hidden="true"></i></button>
-							<button type="button" class="icon-button" id="layout-scroll-forward" aria-label="Next layouts" aria-controls="custom-layout-list"><i class="las la-angle-right" aria-hidden="true"></i></button>
+							<button type="button" class="icon-button" id="layout-scroll-back" aria-label="Previous layouts" aria-controls="custom-layout-list" data-key="studio-layout-scroll-back" title="Scroll to earlier saved layouts."><i class="las la-angle-left" aria-hidden="true"></i></button>
+							<button type="button" class="icon-button" id="layout-scroll-forward" aria-label="Next layouts" aria-controls="custom-layout-list" data-key="studio-layout-scroll-forward" title="Scroll to more saved layouts."><i class="las la-angle-right" aria-hidden="true"></i></button>
 						</div>
 					</section>
 
@@ -146,49 +146,49 @@
 							<div class="layout-dialog__actions">
 								<button type="submit" class="button button--primary" id="layout-submit" data-translate="studio-save">Save</button>
 								<button type="button" class="button button--secondary" id="layout-cancel" data-translate="studio-cancel">Cancel</button>
-								<button type="button" class="button button--danger" id="layout-delete"></button>
+								<button type="button" class="button button--danger" id="layout-delete" data-key="studio-layout-delete" title="Delete the saved layout. Scenes that use it stay as they are."></button>
 							</div>
 						</form>
 					</dialog>
 
 					<section class="layout-strip" aria-label="Layout presets">
-						<button type="button" class="layout-preset" data-preset="auto">
+						<button type="button" class="layout-preset" data-preset="auto" data-key="studio-preset-auto" title="Automatically arrange all connected guests who are cleared to join.">
 							<i class="las la-magic" aria-hidden="true"></i>
 							<span data-translate="studio-auto">Auto</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="solo">
+						<button type="button" class="layout-preset" data-preset="solo" data-key="studio-preset-solo" title="Show only the first source in this scene.">
 							<span class="preset-icon preset-icon--solo"></span>
 							<span data-translate="studio-solo">Solo</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="duo">
+						<button type="button" class="layout-preset" data-preset="duo" data-key="studio-preset-duo" title="Place the first two sources side by side.">
 							<span class="preset-icon preset-icon--duo"></span>
 							<span data-translate="studio-side-by-side">Side by Side</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="pip">
+						<button type="button" class="layout-preset" data-preset="pip" data-key="studio-preset-pip" title="Show the second source in the lower right corner of the first.">
 							<span class="preset-icon preset-icon--pip"></span>
 							<span data-translate="studio-picture">Picture</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="screen">
+						<button type="button" class="layout-preset" data-preset="screen" data-key="studio-preset-screen" title="Give a shared screen the largest area and line up other sources beside it.">
 							<span class="preset-icon preset-icon--screen"></span>
 							<span data-translate="studio-screen">Screen</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="spotlight">
+						<button type="button" class="layout-preset" data-preset="spotlight" data-key="studio-preset-spotlight" title="Enlarge the first source and place up to eight others beside it.">
 							<span class="preset-icon preset-icon--spotlight"></span>
 							<span data-translate="studio-spotlight">Spotlight</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="grid">
+						<button type="button" class="layout-preset" data-preset="grid" data-key="studio-preset-grid" title="Arrange up to nine sources in equal tiles, filling each row first.">
 							<span class="preset-icon preset-icon--grid"></span>
 							<span data-translate="studio-grid">Grid</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="nine">
+						<button type="button" class="layout-preset" data-preset="nine" data-key="studio-preset-grid" title="Arrange up to nine sources in equal tiles, filling each row first.">
 							<span class="preset-icon preset-icon--nine"></span>
 							<span data-translate="studio-9-grid">9 Grid</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="rows">
+						<button type="button" class="layout-preset" data-preset="rows" data-key="studio-preset-rows" title="Stack up to three sources per column, filling each column first.">
 							<span class="preset-icon preset-icon--rows"></span>
 							<span data-translate="studio-rows">Rows</span>
 						</button>
-						<button type="button" class="layout-preset" data-preset="vertical">
+						<button type="button" class="layout-preset" data-preset="vertical" data-key="studio-preset-vertical" title="Place two portrait videos side by side.">
 							<span class="preset-icon preset-icon--vertical"></span>
 							<span data-translate="studio-vertical">Vertical</span>
 						</button>
@@ -208,15 +208,18 @@
 							<h2 data-translate="studio-guests">Guests</h2>
 							<div class="guest-actions">
 								<button type="button" id="toggle-join-sound" class="button button--secondary button--compact" aria-pressed="false" data-translate="studio-sound-off">Sound Off</button>
-								<button type="button" id="add-samples" class="button button--secondary button--compact" data-translate="studio-samples">Samples</button>
-								<button type="button" id="add-placeholder" class="icon-button" title="Add guest slot" aria-label="Add guest slot"><i class="las la-plus-square"></i></button>
+								<button type="button" id="add-samples" class="button button--secondary button--compact" data-translate="studio-samples" data-key="studio-add-samples" title="Try layouts with two sample guests and a simulated screen share.">Samples</button>
+								<button type="button" id="add-placeholder" class="button button--secondary button--compact" aria-label="Add guest slot" data-key="studio-add-guest-slot" title="Create an empty guest slot to set up a scene before the guest joins.">+ <span data-translate="studio-slot">Slot</span></button>
 							</div>
 						</div>
 						<label class="field-row field-row--stacked">
-							<span data-translate="studio-guest-invite">Guest invite</span>
+							<span aria-live="polite">
+								<span data-translate="studio-guest-invite">Guest invite</span>
+								<span id="invite-password-included" class="hidden" data-translate="studio-password-included">(password included)</span>
+							</span>
 							<div class="copy-row">
 								<input id="invite-link" readonly />
-								<button type="button" class="icon-button" id="copy-invite" title="Copy invite link" aria-label="Copy invite link"><i class="las la-copy"></i></button>
+								<button type="button" class="icon-button" id="copy-invite" data-key="studio-copy-invite" title="Copy invite link" aria-label="Copy invite link"><i class="las la-copy"></i></button>
 							</div>
 						</label>
 						<div class="invite-options">
@@ -233,11 +236,11 @@
 								<span data-translate="studio-password-prompt">Ask guests for password</span>
 							</label>
 						</div>
-						<label class="field-row field-row--stacked password-card" id="password-card" data-empty="true">
+						<label class="field-row field-row--stacked hidden" id="password-card">
 							<span data-translate="studio-room-password">Room password</span>
 							<div class="copy-row">
 								<input id="room-password-display" readonly />
-								<button type="button" class="icon-button" id="copy-password" title="Copy room password" aria-label="Copy room password"><i class="las la-key"></i></button>
+								<button type="button" class="icon-button" id="copy-password" data-key="studio-copy-password" title="Copy room password" aria-label="Copy room password"><i class="las la-key"></i></button>
 							</div>
 						</label>
 						<div id="source-list" class="source-list" aria-live="polite"></div>
@@ -254,15 +257,15 @@
 								<label class="field-row field-row--stacked"><span data-translate="studio-websocket-server">WebSocket server</span><input id="chat-server" type="url" value="wss://io.socialstream.ninja/extension" spellcheck="false" /></label>
 								<p class="chat-help" data-translate="studio-chat-server-help">For server mode, enable "Send chat messages to API server" in SSN. Lite uses peer-to-peer. Pasted links select the connection mode automatically.</p>
 							</details>
-							<div class="chat-actions"><button class="button button--primary" type="submit" data-translate="studio-connect">Connect</button><button id="chat-disconnect" class="button button--secondary" type="button" disabled data-translate="studio-disconnect">Disconnect</button></div>
+							<div class="chat-actions"><button class="button button--primary" type="submit" data-translate="studio-connect" data-key="studio-chat-connect" title="Connect to this chat and clear previous messages from Studio and the stream.">Connect</button><button id="chat-disconnect" class="button button--secondary" type="button" disabled data-translate="studio-disconnect" data-key="studio-chat-disconnect" title="Stop receiving messages and keep the current chat history.">Disconnect</button></div>
 						</form>
 						<p id="chat-status" class="chat-help" role="status"><span data-translate="studio-not-connected">Not connected</span></p>
 						<div class="chat-toolbar">
-							<label class="field-row field-row--stacked"><span data-translate="studio-platform">Platform</span><select id="chat-filter"><option value="" data-translate="studio-all-platforms">All platforms</option></select></label>
-							<button id="chat-pause" class="button button--secondary" type="button" aria-pressed="false"><span data-translate="studio-pause-scrolling">Pause scrolling</span></button>
-							<button id="chat-clear" class="button button--secondary" type="button" data-translate="studio-clear-panel">Clear panel</button>
+							<label class="field-row field-row--stacked"><span data-translate="studio-platform">Platform</span><select id="chat-filter" data-key="studio-chat-filter" title="Filter the chat list without changing the message on stream."><option value="" data-translate="studio-all-platforms">All platforms</option></select></label>
+							<button id="chat-pause" class="button button--secondary" type="button" aria-pressed="false" data-key="studio-chat-pause" title="Toggle automatic scrolling. New messages still arrive."><span data-translate="studio-pause-scrolling">Pause scrolling</span></button>
+							<button id="chat-clear" class="button button--secondary" type="button" data-translate="studio-clear-panel" data-key="studio-chat-clear" title="Clear the chat list and remove the message on stream.">Clear panel</button>
 						</div>
-						<div class="chat-featured"><span id="chat-featured-label"><span data-translate="studio-no-chat-on-stream">No chat on stream</span></span><button id="chat-hide" class="button button--secondary" type="button" disabled data-translate="studio-hide">Hide</button></div>
+						<div class="chat-featured"><span id="chat-featured-label"><span data-translate="studio-no-chat-on-stream">No chat on stream</span></span><button id="chat-hide" class="button button--secondary" type="button" disabled data-translate="studio-hide" data-key="studio-chat-hide" title="Take the message off stream and keep it in the chat list.">Hide</button></div>
 						<p class="chat-help" data-translate="studio-chat-history">Latest 200 messages. Only selected text appears on stream. Long messages are shortened.</p>
 						<div id="chat-messages" class="chat-messages" aria-label="Social Stream chat"><p class="chat-empty" data-translate="studio-chat-empty">Messages will appear here after your source connects.</p></div>
 					</section>
@@ -282,13 +285,13 @@
 						<p class="output-help" id="scene-background-help"></p>
 						<label class="field-row">
 							<span><span id="radius-label" data-translate="studio-corner-radius">Corner radius</span> <span id="brand-radius-value" aria-hidden="true"></span></span>
-							<input type="range" id="brand-radius" aria-labelledby="radius-label" aria-valuetext="10 px" min="0" max="32" value="10" />
+							<input type="range" id="brand-radius" aria-labelledby="radius-label" aria-valuetext="10 px" min="0" max="32" value="10" data-key="studio-brand-radius" title="Round the corners of video boxes in layouts other than Auto." />
 						</label>
-						<label class="check-row">
+						<label class="check-row" data-key="studio-brand-labels" title="Show source names in the editor. Set viewer labels under Output.">
 							<input type="checkbox" id="brand-labels" checked autocomplete="off" />
 							<span data-translate="studio-show-editor-labels">Show editor labels</span>
 						</label>
-						<label class="check-row" title="When switching to a larger layout, bring back guests hidden by the previous preset. Guests you left backstage stay there.">
+						<label class="check-row" data-key="studio-restore-guests" title="When switching to a larger layout, bring back guests hidden by the previous preset. Guests you left backstage stay there.">
 							<input type="checkbox" id="restore-guests" autocomplete="off" />
 							<span data-translate="studio-restore-guests">Restore guests on larger layouts</span>
 						</label>
@@ -302,20 +305,20 @@
 							<label for="scene-link" data-translate="studio-scene-link">Scene link</label>
 							<div class="copy-row copy-row--settings">
 								<input id="scene-link" readonly />
-								<button type="button" class="icon-button" id="copy-scene" title="Copy scene link" aria-label="Copy scene link"><i class="las la-copy"></i></button>
-								<button type="button" class="icon-button" id="scene-settings-toggle" title="Scene settings" aria-label="Scene settings" aria-expanded="false" aria-controls="scene-settings"><i class="las la-cog"></i></button>
+								<button type="button" class="icon-button" id="copy-scene" aria-label="Copy scene link" data-key="studio-copy-scene" title="Copy the program link for an OBS browser source."><i class="las la-copy"></i></button>
+								<button type="button" class="icon-button" id="scene-settings-toggle" aria-label="Scene settings" aria-expanded="false" aria-controls="scene-settings" data-key="studio-scene-settings-toggle" title="Set transitions, guest labels and background transparency."><i class="las la-cog"></i></button>
 							</div>
 						</div>
 						<div id="scene-settings" class="scene-settings hidden">
-							<label class="field-row" title="Movement duration for arranged layouts. Choose a layout preset instead of Auto. Use 0 for a cut; leave blank for the default timing.">
+							<label class="field-row" data-key="studio-scene-transition" title="Movement duration for arranged layouts. Choose a layout preset instead of Auto. Use 0 for a cut. Leave blank for the default timing.">
 								<span data-translate="studio-transition-ms-">Transition (ms)</span><input id="scene-transition" type="number" min="0" max="5000" step="50" placeholder="Default" data-placeholder-key="studio-transition-default" />
 							</label>
-							<label class="check-row" title="Show guest labels in the scene link. Recopy the link into OBS after changing this."><input id="scene-labels" type="checkbox" /><span data-translate="studio-labels">Labels</span></label>
-							<label class="check-row" title="Use a transparent scene background. Recopy the link into OBS after changing this."><input id="scene-transparent" type="checkbox" /><span data-translate="studio-transparent-background">Transparent background</span></label>
+							<label class="check-row" data-key="studio-scene-labels" title="Show guest labels in the scene link. Recopy the link into OBS after changing this."><input id="scene-labels" type="checkbox" /><span data-translate="studio-labels">Labels</span></label>
+							<label class="check-row" data-key="studio-scene-transparent" title="Use a transparent scene background. Recopy the link into OBS after changing this."><input id="scene-transparent" type="checkbox" /><span data-translate="studio-transparent-background">Transparent background</span></label>
 						</div>
 						<div class="output-actions">
-							<button type="button" class="button button--secondary" id="open-scene" data-translate="studio-open-scene-link">Open Scene Link</button>
-							<button type="button" class="button button--secondary" id="record-scene" data-translate="studio-open-recorder">Open Recorder</button>
+							<button type="button" class="button button--secondary" id="open-scene" data-translate="studio-open-scene-link" data-key="studio-open-scene" title="Open the program output in a separate tab.">Open Scene Link</button>
+							<button type="button" class="button button--secondary" id="record-scene" data-translate="studio-open-recorder" data-key="studio-record-scene" title="Open the program in a separate tab to set up recording.">Open Recorder</button>
 						</div>
 						<div class="whip-output">
 							<label class="field-row field-row--stacked">
@@ -323,7 +326,7 @@
 								<input id="whip-endpoint" autocomplete="off" placeholder="https://example.com/whip/..." />
 							</label>
 							<div class="output-actions">
-								<button type="button" class="button button--secondary" id="publish-whip" data-translate="studio-open-whip-publisher">Open WHIP Publisher</button>
+								<button type="button" class="button button--secondary" id="publish-whip" data-translate="studio-open-whip-publisher" data-key="studio-publish-whip" title="Open a publisher tab for the WHIP endpoint above.">Open WHIP Publisher</button>
 							</div>
 						</div>
 						<section class="meshcast-output" id="multistream-output" aria-label="Multistream" hidden></section>
@@ -334,8 +337,8 @@
 							</div>
 							<p class="output-help hidden" id="meshcast-codec-warning" data-translate="studio-meshcast-codec">This browser doesn't offer H.264. Use a browser with H.264 for RTMP destinations.</p>
 							<div class="output-actions">
-								<button type="button" class="button button--secondary" id="publish-meshcast" data-translate="studio-meshcast-publish">Go Live with Meshcast</button>
-								<button type="button" class="button button--secondary" id="meshcast-settings-toggle" aria-expanded="false" aria-controls="meshcast-settings" data-translate="settings">Settings</button>
+								<button type="button" class="button button--secondary" id="publish-meshcast" data-translate="studio-meshcast-publish" data-key="studio-publish-meshcast" title="Open the Meshcast publisher, then share its tab with audio.">Go Live with Meshcast</button>
+								<button type="button" class="button button--secondary" id="meshcast-settings-toggle" aria-expanded="false" aria-controls="meshcast-settings" data-translate="settings" data-key="studio-meshcast-settings" title="Set or change the Meshcast publishing URL or key.">Settings</button>
 							</div>
 							<div id="meshcast-settings" hidden>
 								<div class="panel-heading">
@@ -350,11 +353,11 @@
 										<input type="checkbox" id="remember-meshcast" autocomplete="off" />
 										<span data-translate="studio-remember-url">Remember URL</span>
 									</label>
-									<button type="button" class="button button--secondary button--compact" id="forget-meshcast" data-translate="studio-forget-url">Forget URL</button>
+									<button type="button" class="button button--secondary button--compact" id="forget-meshcast" data-translate="studio-forget-url" data-key="studio-forget-meshcast" title="Remove the saved URL from this browser. An open publisher keeps running.">Forget URL</button>
 								</div>
 								<p class="output-help" id="meshcast-storage-status" role="status">Private URL is not saved.</p>
 								<div class="output-actions">
-									<button type="button" class="button button--secondary" id="open-meshcast" aria-label="Open Meshcast Stream Links"><span data-translate="studio-stream-links">Stream Links</span><i class="las la-external-link-alt" aria-hidden="true"></i></button>
+									<button type="button" class="button button--secondary" id="open-meshcast" aria-label="Open Meshcast Stream Links" data-key="studio-open-meshcast" title="Open Meshcast Stream Links to copy the WHIP URL."><span data-translate="studio-stream-links">Stream Links</span><i class="las la-external-link-alt" aria-hidden="true"></i></button>
 									<a class="button button--secondary" href="https://app.meshcast.io/dashboard#restream" target="_blank" rel="noopener noreferrer"><span data-translate="studio-destinations">Destinations</span><i class="las la-external-link-alt" aria-hidden="true"></i></a>
 								</div>
 								<p class="output-help" data-translate="studio-meshcast-setup">Choose Copy WHIP in Stream Links. Use the same source for each destination.</p>
@@ -368,6 +371,6 @@
 
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
 		<script src="../meshcast.js?ver=1"></script>
-		<script type="module" src="./app.js?ver=20261228-1"></script>
+		<script type="module" src="./app.js?ver=20261229-2"></script>
 	</body>
 </html>

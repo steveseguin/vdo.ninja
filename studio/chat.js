@@ -302,6 +302,7 @@ function receive(data, depth = 0) {
 		show.type = "button";
 		show.className = "button button--secondary button--compact";
 		show.textContent = chat.tr("Show on stream");
+		show.title = chat.tr("Put this message on stream in place of the previous one.");
 		show.onclick = function () { feature(message); };
 		row.append(show);
 	}

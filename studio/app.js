@@ -1,5 +1,5 @@
 import { createMeshcastOutput } from "../meshcast-output.js?ver=1";
-import { initChat } from "./chat.js?ver=20261211-1";
+import { initChat } from "./chat.js?ver=20261229-1";
 import { guestLabelText } from "../core/legacy/label-text.js?v=3";
 
 const root = document.getElementById("studio-root");
@@ -138,6 +138,7 @@ async function translateRoomGate() {
 		if (!response.ok) return;
 		var catalog = await response.json();
 		roomForm.lang = lang;
+		if (catalog.titles && catalog.titles["studio-random-room"]) randomRoomButton.title = catalog.titles["studio-random-room"];
 		roomForm.querySelectorAll("[data-translate]").forEach(function (element) {
 			var text = catalog.innerHTML && catalog.innerHTML[element.dataset.translate];
 			if (text) element.textContent = text;
@@ -647,16 +648,17 @@ function setupMultistream() {
 			manual.hidden = true;
 			panel.hidden = false;
 		}
-	});
+	}, "Choose a Meshcast stream to use with this show.");
 	manual.querySelector(".panel-heading a").replaceWith(change);
 	manual.hidden = !saved;
 	panel.hidden = !!saved;
 
-	function button(label, handler) {
+	function button(label, handler, hint) {
 		const element = document.createElement("button");
 		element.type = "button";
 		element.className = "button button--secondary";
 		element.textContent = tr(label);
+		if (hint) element.title = tr(hint);
 		element.onclick = handler;
 		return element;
 	}
@@ -758,7 +760,7 @@ function setupMultistream() {
 		if (!grant) {
 			heading(tr("Multistream"), "Guide", () => window.open("https://app.meshcast.io/docs/restreaming", "_blank", "noopener,noreferrer"));
 			const row = line("output-actions");
-			const connect = button(output.busy ? "Connecting…" : "Connect Meshcast", output.connect);
+			const connect = button(output.busy ? "Connecting…" : "Connect Meshcast", output.connect, "Choose a Meshcast stream to use with this show.");
 			connect.disabled = output.busy;
 			row.appendChild(connect);
 			const key = button("URL or key", () => {
@@ -766,7 +768,7 @@ function setupMultistream() {
 				manual.hidden = false;
 				showMeshcastSettings(true);
 				document.getElementById("meshcast-endpoint").focus();
-			});
+			}, "Enter a WHIP URL or publishing key manually.");
 			key.disabled = output.busy;
 			row.appendChild(key);
 		} else {
@@ -824,18 +826,18 @@ function setupMultistream() {
 			}
 			const row = line("output-actions");
 			if (active) {
-				row.appendChild(button(output.phase === "live" ? "Stop publishing" : "Cancel", () => output.stop()));
+				row.appendChild(button(output.phase === "live" ? "Stop publishing" : "Cancel", () => output.stop(), "Stop sending video to Meshcast. Reconnect protection can keep destinations live."));
 			} else if (output.busy) {
 				line("output-help", tr("Checking…"));
 			} else if (info && !output.error) {
 				const count = info.enabled_destinations.length;
 				if (publisher) {
-					if (stream) row.appendChild(button(count === 0 ? "Publish stream" : count === 1 ? "Go live on 1 channel" : "Go live on " + count + " channels", () => output.start(stream)));
+					if (stream) row.appendChild(button(count === 0 ? "Publish stream" : count === 1 ? "Go live on 1 channel" : "Go live on " + count + " channels", () => output.start(stream), "Send the program to Meshcast and any enabled destinations."));
 					else row.appendChild(button("Show preview", () => publisher.focus()));
 					row.appendChild(button("Cancel", () => output.stop()));
 				} else {
 					if (!count) row.appendChild(button("Add destination", output.manage));
-					row.appendChild(button(count ? "Preview program" : "Stream only", preview));
+					row.appendChild(button(count ? "Preview program" : "Stream only", preview, count ? "Share the scene tab with audio for a preview before going live." : "Preview the stream without forwarding it to other destinations."));
 				}
 			} else if (grant.canPublish) row.appendChild(button("Check stream", () => output.refresh()));
 			if (publisher && (output.busy || (!active && output.error))) row.appendChild(button("Cancel", () => output.stop()));
@@ -1501,6 +1503,7 @@ function renderSources() {
 		action.type = "button";
 		action.className = "button button--secondary source-empty__action";
 		action.textContent = tr("Copy Invite");
+		action.title = document.getElementById("copy-invite").title;
 		action.disabled = document.getElementById("copy-invite").disabled;
 		action.addEventListener("click", () => copyText(document.getElementById("invite-link").value, "Invite link"));
 		empty.append(text, action);
@@ -1529,6 +1532,7 @@ function renderSources() {
 
 		const preview = document.createElement("div");
 		preview.className = "source-card__preview";
+		if (card.draggable) preview.title = tr("With guides visible, drag onto a scene box to replace or swap sources.");
 		preview.setAttribute("aria-hidden", "true");
 		if (source.thumbnailUrl) {
 			const image = document.createElement("img");
@@ -1549,7 +1553,7 @@ function renderSources() {
 		meter.setAttribute("aria-label", `${source.label || source.streamID} VU level`);
 		meter.setAttribute("aria-valuemin", "0");
 		meter.setAttribute("aria-valuemax", "100");
-		meter.title = "Relative incoming audio level; the marker holds the highest level for one second. This is not a dB or clipping measurement.";
+		meter.title = tr("The marker holds the peak for one second. This relative level does not measure dB or clipping.");
 		meter.innerHTML = '<div class="source-card__meter-heading"><span>VU <small>relative level</small></span><span class="source-card__meter-value"></span></div><div class="source-card__meter"><span class="source-card__meter-fill"></span><span class="source-card__meter-peak" hidden></span></div><div class="source-card__meter-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>';
 		meter.querySelector("small").textContent = tr("relative level");
 		updateSourceMeter(source, meter);
@@ -1583,6 +1587,8 @@ function renderSources() {
 		stageButton.className = "button button--secondary";
 		stageButton.textContent = tr(source.disconnected && !onStage ? "Waiting to reconnect" : onStage ? "Remove from Scene" : "Add to Scene");
 		stageButton.disabled = Boolean(source.disconnected && !onStage);
+		if (onStage) stageButton.title = tr("Remove this source from the current scene only.");
+		else if (!stageButton.disabled) stageButton.title = tr(isPlaceholder && !source.sample ? "Place this slot in the scene. The guest assigned to it will appear here." : "Show this source in the current scene.");
 		stageButton.addEventListener("click", () => {
 			if (onStage) {
 				removeSourceFromStage(source.streamID);
@@ -1594,8 +1600,9 @@ function renderSources() {
 		if (isPlaceholder) {
 			const removeButton = document.createElement("button");
 			removeButton.type = "button";
-			removeButton.className = "button button--secondary";
-			removeButton.textContent = tr("Remove");
+			removeButton.className = "button button--danger";
+			removeButton.textContent = tr(source.sample ? "Delete Sample" : "Delete Slot");
+			removeButton.title = tr("Delete from all scenes");
 			removeButton.addEventListener("click", () => {
 				state.placeholders = state.placeholders.filter(item => item.streamID !== source.streamID);
 				state.scenes.forEach(scene => {
@@ -1610,6 +1617,7 @@ function renderSources() {
 			activateButton.type = "button";
 			activateButton.className = "button button--primary";
 			activateButton.textContent = tr("Activate Guest");
+			activateButton.title = tr("Admit this guest from the waiting room.");
 			activateButton.addEventListener("click", () => activateQueuedGuest(source.streamID));
 			actions.append(activateButton);
 		}
@@ -1618,6 +1626,7 @@ function renderSources() {
 			spotlightButton.type = "button";
 			spotlightButton.className = "button button--secondary";
 			spotlightButton.textContent = tr("Spotlight");
+			spotlightButton.title = tr("Give this source the largest area in the current scene.");
 			spotlightButton.addEventListener("click", () => spotlightSource(source.streamID));
 			actions.append(spotlightButton);
 		}
@@ -1626,6 +1635,7 @@ function renderSources() {
 			micButton.type = "button";
 			micButton.className = "button button--secondary";
 			micButton.textContent = tr(source.muted ? "Unmute Mic" : "Mute Mic");
+			micButton.title = tr(source.muted ? "Request that the guest turn their microphone back on." : "Send a mute request to this guest.");
 			micButton.addEventListener("click", () => toggleSourceControl(source.streamID, "mic"));
 			actions.append(micButton);
 
@@ -1633,6 +1643,7 @@ function renderSources() {
 			videoButton.type = "button";
 			videoButton.className = "button button--secondary";
 			videoButton.textContent = tr(source.videoMuted ? "Camera On" : "Camera Off");
+			videoButton.title = tr(source.videoMuted ? "Request that the guest turn their camera back on." : "Request that the guest turn off their camera.");
 			videoButton.addEventListener("click", () => toggleSourceControl(source.streamID, "video"));
 			actions.append(videoButton);
 
@@ -1641,6 +1652,7 @@ function renderSources() {
 			devicesButton.className = "button button--secondary";
 			devicesButton.textContent = tr(source.devicesLoading ? "Loading Devices" : source.devicesLoaded ? "Refresh Devices" : "Devices");
 			devicesButton.disabled = Boolean(source.devicesLoading);
+			devicesButton.title = tr("Request the list of devices available to this guest.");
 			devicesButton.addEventListener("click", () => loadSourceDevices(source.streamID));
 			actions.append(devicesButton);
 
@@ -1648,6 +1660,7 @@ function renderSources() {
 			soloButton.type = "button";
 			soloButton.className = "button button--secondary";
 			soloButton.textContent = tr("Solo");
+			soloButton.title = tr("Show only this guest in the current scene.");
 			soloButton.addEventListener("click", () => soloSource(source.streamID));
 			actions.append(soloButton);
 		}
@@ -1693,8 +1706,14 @@ function registerStudioCommands(director) {
 		return true;
 	};
 	commands.studioPreset = function (value, target) {
-		if (target != null || !layoutPresets.includes(value)) return false;
-		applyPreset(value);
+		if (target != null) return false;
+		if (layoutPresets.includes(value)) {
+			applyPreset(value);
+		} else {
+			const saved = state.customLayouts.find(layout => layout.id === value);
+			if (!saved) return false;
+			applyCustomLayout(saved);
+		}
 		return true;
 	};
 	function studioGuest(target) {
@@ -1735,7 +1754,7 @@ function registerStudioCommands(director) {
 	updateStudioStatus();
 }
 
-function updateStudioStatus() {
+function updateStudioStatus(layoutsChanged = false) {
 	if (!state.iframeReady || !directorFrame.contentDocument) return;
 	const director = directorFrame.contentWindow;
 	if (!director.Commands || !director.Commands.studioScene) return;
@@ -1744,14 +1763,17 @@ function updateStudioStatus() {
 	const auto = !!scene.auto;
 	const preset = auto ? "auto" : scene.preset || "";
 	const scenes = state.scenes.map(item => item.name);
+	const saved = !preset && matchingCustomLayout(scene);
+	const activeLayout = saved ? saved.id : "";
 	const stage = auto ? Array.from(state.sources.values()).filter(isSourceOnStage).map(source => source.streamID) : scene.layout.map(presetSourceId);
-	if (studioStatus && active === studioStatus.active && preset === studioStatus.preset && scenes.length === studioStatus.scenes.length) {
+	if (!layoutsChanged && studioStatus && active === studioStatus.active && preset === studioStatus.preset && activeLayout === studioStatus.activeLayout && scenes.length === studioStatus.scenes.length) {
 		if (stage.length === studioStatus.stage.length && stage.every((id, index) => id === studioStatus.stage[index]) &&
 			scenes.every((name, index) => name === studioStatus.scenes[index])) return;
 	}
+	const layouts = state.customLayouts.map(({ id, name }) => ({ id, name }));
 	// A poll can arrive after a newer scene change sent over the live connection.
 	const revision = Math.max(Date.now(), studioStatus ? studioStatus.revision + 1 : 0);
-	studioStatus = { active, scenes, auto, preset, stage, revision };
+	studioStatus = { active, scenes, auto, preset, layouts, activeLayout, stage, revision };
 	director.pokeAPI("studio", studioStatus);
 }
 
@@ -1793,7 +1815,7 @@ function renderScenes(reveal = false) {
 		const button = document.createElement("button");
 		button.type = "button";
 		button.className = "scene-card";
-		button.title = scene.name;
+		button.title = scene.name + "\n" + tr("Switch the live output to this scene.");
 		button.setAttribute("aria-selected", scene.id === state.activeSceneId ? "true" : "false");
 		if (scene.id === state.activeSceneId) button.setAttribute("aria-current", "true");
 		button.dataset.sceneId = scene.id;
@@ -1870,6 +1892,7 @@ function renderLayout() {
 		.forEach(item => {
 			const box = document.createElement("div");
 			box.className = "layout-box";
+			box.title = tr("Drag to move this source in the current scene.");
 			box.dataset.boxId = item.id;
 			box.dataset.testid = `layout-box-${item.id}`;
 			box.dataset.selected = item.id === state.selectedBoxId ? "true" : "false";
@@ -1906,13 +1929,13 @@ function renderLayout() {
 				const label = document.createElement("div");
 				label.className = "layout-box__label";
 				label.textContent = sourceLabelForItem(item);
-				label.title = label.textContent;
+				box.title = label.textContent + "\n" + box.title;
 				box.append(label);
 			}
 
 			const handle = document.createElement("div");
 			handle.className = "layout-box__handle";
-			handle.title = "Resize";
+			handle.title = tr("Drag to resize this source.");
 			handle.addEventListener("pointerdown", event => beginBoxDrag(event, item.id, "resize"));
 			box.append(handle);
 			stageOverlay.append(box);
@@ -1924,21 +1947,16 @@ function renderLinks() {
 	document.getElementById("room-copy").textContent = state.room ? `${tr("Room")}: ${state.room}` : "";
 	const password = getGuestPassword();
 	passwordPrompt.parentElement.classList.toggle("hidden", !password);
+	document.getElementById("invite-password-included").classList.toggle("hidden", !password || passwordPrompt.checked);
 	const invite = buildInviteUrl(password && passwordPrompt.checked);
 	document.getElementById("invite-link").value = invite;
 	document.getElementById("copy-invite").disabled = !invite;
 	const copyInvite = sourceList.querySelector(".source-empty__action");
 	if (copyInvite) copyInvite.disabled = !invite;
 	renderSceneLink();
-	const passwordInput = document.getElementById("room-password-display");
-	const passwordCard = document.getElementById("password-card");
-	const copyPassword = document.getElementById("copy-password");
-	if (passwordInput && passwordCard && copyPassword) {
-		const displayPassword = password || state.password;
-		passwordInput.value = displayPassword || tr("No password set");
-		passwordCard.dataset.empty = displayPassword ? "false" : "true";
-		copyPassword.disabled = !displayPassword;
-	}
+	document.getElementById("password-card").classList.toggle("hidden", !password);
+	document.getElementById("room-password-display").value = password;
+	document.getElementById("copy-password").disabled = !password;
 }
 
 function isCleanPreview() {
@@ -1966,10 +1984,13 @@ function renderSceneLink() {
 	const background = document.getElementById("scene-background");
 	background.disabled = transparent;
 	background.checked = !transparent && !!state.sceneOptions.useBackground;
-	document.getElementById("scene-background-help").textContent = tr(transparent
+	const colorHelp = tr(transparent
 		? "Turn off Transparent background in Output to use this color."
 		: background.checked ? "Reopen your output or recopy the scene link after changing the color."
 		: "Only the preview uses this color.");
+	document.getElementById("scene-background-help").textContent = colorHelp;
+	document.getElementById("brand-background").title = colorHelp;
+	background.parentElement.title = colorHelp;
 }
 
 function renderAll() {
@@ -2030,7 +2051,7 @@ function renderBoxInspector() {
 	boxInspector.dataset.canRestore = String(!!previousPreset);
 	if (previousPreset) {
 		restoreButton.textContent = tr("Restore layout") + " (" + previousPreset.layout.length + ")";
-		restoreButton.title = previousPreset.layout.map(sourceLabelForItem).join(", ");
+		restoreButton.title = tr("Restore the previous arrangement and its sources.") + "\n" + previousPreset.layout.map(sourceLabelForItem).join(", ");
 	}
 	const item = getSelectedLayoutItem();
 	if (!item) {
@@ -2042,7 +2063,9 @@ function renderBoxInspector() {
 	boxInspector.dataset.empty = "false";
 	boxInspectorTitle.textContent = sourceLabelForItem(item);
 	boxInspectorTitle.title = boxInspectorTitle.textContent;
-	document.getElementById("box-fit-toggle").textContent = tr(item.cover === false ? "Fill" : "Fit");
+	const fitButton = document.getElementById("box-fit-toggle");
+	fitButton.textContent = tr(item.cover === false ? "Fill" : "Fit");
+	fitButton.title = tr(item.cover === false ? "Fill the box by cropping the video edges." : "Show the whole video without cropping.");
 	document.getElementById("box-x").value = round(item.x);
 	document.getElementById("box-y").value = round(item.y);
 	document.getElementById("box-w").value = round(item.w);
@@ -2715,9 +2738,14 @@ function availableLayoutName(layouts, original, layout) {
 	return name;
 }
 
-function addCustomLayout(layouts, scene) {
+function addCustomLayout(layouts, scene, id) {
 	const name = availableLayoutName(layouts, scene.name, scene.layout);
-	if (name) layouts.push({ name, layout: layoutSnapshot(scene) });
+	if (!name) return;
+	// Stream Deck keys follow a saved layout across renames and template imports.
+	if (typeof id !== "string" || !/^layout_[a-z0-9]{1,12}_[a-z0-9]{1,6}$/.test(id) || layouts.some(saved => saved.id === id)) {
+		id = createId("layout");
+	}
+	layouts.push({ id, name, layout: layoutSnapshot(scene) });
 }
 
 function readCustomLayouts(payload, scenes, onDamaged) {
@@ -2738,7 +2766,7 @@ function readCustomLayouts(payload, scenes, onDamaged) {
 		try {
 			const saved = normalizeTemplateScene(item, index);
 			if (!saved.layout.length) throw new Error("Empty custom layout");
-			addCustomLayout(layouts, saved);
+			addCustomLayout(layouts, saved, item.id);
 		} catch (error) {
 			if (!onDamaged) throw error;
 			onDamaged();
@@ -2759,13 +2787,15 @@ function applyCustomLayout(saved) {
 	finishLayoutEdit();
 }
 
+function matchingCustomLayout(scene) {
+	if (!scene || scene.auto) return null;
+	if (state.customLayouts.includes(selectedCustomLayout) && sameLayout(selectedCustomLayout.layout, scene.layout)) return selectedCustomLayout;
+	return scene.preset ? null : state.customLayouts.find(saved => sameLayout(saved.layout, scene.layout));
+}
+
 function syncCustomLayouts(scene) {
 	saveLayoutButton.disabled = !scene || scene.auto || !scene.layout.length;
-	if (!scene || scene.auto) {
-		selectedCustomLayout = null;
-	} else if (!state.customLayouts.includes(selectedCustomLayout) || !sameLayout(selectedCustomLayout.layout, scene.layout)) {
-		selectedCustomLayout = scene.preset ? null : state.customLayouts.find(saved => sameLayout(saved.layout, scene.layout));
-	}
+	selectedCustomLayout = matchingCustomLayout(scene);
 	state.customLayouts.forEach((saved, index) => {
 		const button = customLayoutList.children[index];
 		// Saving a built-in preset keeps that preset active but selects the new copy in Manage.
@@ -2773,6 +2803,7 @@ function syncCustomLayouts(scene) {
 		if (active && button.getAttribute("aria-pressed") !== "true") revealCustomLayout(button);
 		button.setAttribute("aria-pressed", String(active));
 		button.title = saved.name + " — " + saved.layout.map(sourceLabelForItem).join(", ");
+		button.title += "\n" + tr("Apply these saved positions and guest assignments to the current scene.");
 	});
 }
 
@@ -2815,6 +2846,7 @@ function renderCustomLayouts() {
 	customLayoutList.scrollLeft = scroll;
 	resizeCustomLayouts();
 	syncCustomLayouts(getActiveScene());
+	updateStudioStatus(true);
 }
 
 function resetLayoutForm() {
@@ -2856,7 +2888,7 @@ function saveCustomLayout(event) {
 		return;
 	}
 	if (index < 0) {
-		selectedCustomLayout = { name, layout: layoutToSave };
+		selectedCustomLayout = { id: createId("layout"), name, layout: layoutToSave };
 		state.customLayouts.push(selectedCustomLayout);
 	} else {
 		state.customLayouts[index].name = name;
@@ -3116,7 +3148,7 @@ function beginBoxDrag(event, boxId, mode) {
 	}
 	state.selectedBoxId = boxId;
 	const rect = stageOverlay.getBoundingClientRect();
-	// Guest changes and Update Scene can resend the layout before pointerup.
+	// Guest changes and Reapply Scene can resend the layout before pointerup.
 	state.dragOperation = {
 		mode,
 		item,
@@ -3189,7 +3221,7 @@ function renderJoinSoundButton() {
 	}
 	joinSoundButton.textContent = tr(state.joinSound ? "Sound On" : "Sound Off");
 	joinSoundButton.setAttribute("aria-pressed", state.joinSound ? "true" : "false");
-	joinSoundButton.title = state.joinSound ? "Disable guest join sound" : "Enable guest join sound";
+	joinSoundButton.title = tr(state.joinSound ? "Turn off the guest join sound." : "Play a sound when a guest joins.");
 }
 
 function ensureAudioContext() {
@@ -3257,7 +3289,7 @@ function addPlaceholder() {
 	};
 	state.placeholders.push(placeholder);
 	renderSources();
-	saveSession();
+	showToast(saveSession() ? tr("Guest Slot {slot} added at the bottom of the list.").replace("{slot}", nextSlot) : STORAGE_WARNING);
 }
 
 function getNextSlot() {
@@ -3393,9 +3425,11 @@ async function startStudio() {
 
 function bindEvents() {
 	const directorButton = document.getElementById("toggle-director");
+	let directorTitle = directorButton.title;
 	directorButton.addEventListener("click", function () {
 		const open = directorButton.getAttribute("aria-pressed") !== "true";
 		directorButton.setAttribute("aria-pressed", open ? "true" : "false");
+		directorButton.title = open ? tr("Return to the program preview.") : directorTitle;
 		stage.dataset.directorOpen = open ? "true" : "false";
 		directorFrame.contentDocument.documentElement.dataset.studioDirector = open ? "true" : "false";
 		framePost({ previewMode: !open });
@@ -3441,6 +3475,7 @@ function bindEvents() {
 		frameDocument.head.appendChild(style);
 		syncPreviewGuides();
 		directorButton.disabled = false;
+		directorButton.title = directorTitle;
 		directorButton.setAttribute("aria-pressed", "false");
 		stage.dataset.directorOpen = "false";
 		const director = directorFrame.contentWindow;
@@ -3453,6 +3488,14 @@ function bindEvents() {
 				studioText = director.translation.innerHTML;
 				document.documentElement.lang = frameDocument.documentElement.lang || "en";
 				director.miniTranslate(document.querySelector(".studio-workspace"));
+				directorTitle = directorButton.title;
+				document.querySelectorAll(".meshcast-output button[title]").forEach(button => {
+					button.title = tr(button.title);
+				});
+				document.getElementById("add-placeholder").setAttribute("aria-label", tr("Add guest slot"));
+				document.querySelectorAll("#sources-panel .icon-button[title]").forEach(button => {
+					button.setAttribute("aria-label", button.title);
+				});
 				const storage = document.getElementById("meshcast-storage-status");
 				storage.textContent = tr(storage.textContent);
 				renderAll();

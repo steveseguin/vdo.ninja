@@ -544,6 +544,7 @@ button {
 }
 
 .program-toolbar__actions {
+	align-items: stretch;
 	justify-content: flex-end;
 	flex-wrap: wrap;
 	gap: 6px;
@@ -1487,6 +1488,7 @@ button {
 }
 
 .source-card__actions {
+	align-items: stretch;
 	flex-wrap: wrap;
 	margin-top: 12px;
 }
@@ -1540,7 +1542,12 @@ button {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
+	gap: 6px;
+}
+
+.guest-actions .button {
+	gap: 4px;
+	padding: 0 5px;
 }
 
 .tab-panel .panel-heading {
@@ -1591,8 +1598,8 @@ button {
 	width: 100%;
 }
 
-.password-card[data-empty="true"] input {
-	color: var(--soft);
+#invite-password-included {
+	color: var(--warning);
 }
 
 .utility-card {
