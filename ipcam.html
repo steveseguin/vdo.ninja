@@ -416,6 +416,15 @@
             return iframe;
         }
 
+		function setVideoPassword(url, password) {
+			if (!password) return;
+			if (["false", "0", "off"].includes(password)) {
+				url.searchParams.set("password", password);
+			} else {
+				url.hash = "p=" + encodeURIComponent(password);
+			}
+		}
+
         function startPublishing() {
 			if (!publishConfig || isPublishing) return;
 			
@@ -432,7 +441,7 @@
 				case 'vdo':
 					iframeUrl.searchParams.set('push', publishConfig.push);
 					if (publishConfig.room) iframeUrl.searchParams.set('room', publishConfig.room);
-					if (publishConfig.password) iframeUrl.searchParams.set('password', publishConfig.password);
+					setVideoPassword(iframeUrl, publishConfig.password);
 					break;
 				case 'whip':
 					iframeUrl.searchParams.set('whippush', publishConfig.whipUrl);
@@ -791,7 +800,7 @@
 			if (push) viewUrl.searchParams.set("view", push);
 			if (room) viewUrl.searchParams.set("room", room);
 			if (publishConfig.push && publishConfig.room) viewUrl.searchParams.set("solo", "");
-			if (password) viewUrl.searchParams.set("password", password);
+			setVideoPassword(viewUrl, password);
 			viewUrl.searchParams.set("sharperscreen", "");
 			
 			document.getElementById('viewLink').value = viewUrl.toString();

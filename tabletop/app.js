@@ -342,6 +342,16 @@ function avoidBlockedRoomText(text) {
 	].reduce((value, replacement) => value.split(replacement[0]).join(replacement[1]), text);
 }
 
+// Only links to the main VDO.Ninja page read passwords from the fragment.
+function setVideoPassword(url) {
+	if (!state.password) return;
+	if (["false", "0", "off"].includes(state.password)) {
+		url.searchParams.set("password", state.password);
+	} else {
+		url.hash = "p=" + encodeURIComponent(state.password);
+	}
+}
+
 function setupVdoFrame() {
 	clearTransportSyncTimers();
 	if (!state.room) {
@@ -364,9 +374,7 @@ function setupVdoFrame() {
 	url.searchParams.set("datachannel", "1");
 	url.searchParams.set("webcam", "");
 	url.searchParams.set("autostart", "");
-	if (state.password) {
-		url.searchParams.set("password", state.password);
-	}
+	setVideoPassword(url);
 	vdoFrame.src = url.toString();
 	syncStatus.textContent = "Connecting";
 	syncStatus.dataset.state = "warn";
@@ -1806,9 +1814,7 @@ function publishBoard() {
 	url.searchParams.set("label", "Tabletop Board");
 	url.searchParams.set("cleanoutput", "");
 	url.searchParams.set("transparent", "");
-	if (state.password) {
-		url.searchParams.set("password", state.password);
-	}
+	setVideoPassword(url);
 	boardPublishFrame = document.createElement("iframe");
 	boardPublishFrame.className = "hidden";
 	boardPublishFrame.allow = "autoplay;camera;microphone;fullscreen;picture-in-picture;display-capture;screen-wake-lock;";
@@ -1829,9 +1835,7 @@ function publishBoard() {
 	view.searchParams.set("room", state.room);
 	view.searchParams.set("solo", "");
 	view.searchParams.set("sharperscreen", "");
-	if (state.password) {
-		view.searchParams.set("password", state.password);
-	}
+	setVideoPassword(view);
 	boardOutputLink.textContent = view.toString();
 	publishBoardButton.textContent = "Stop Board";
 	applyLocalMutation("board-output");

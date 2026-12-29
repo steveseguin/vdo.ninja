@@ -28189,9 +28189,12 @@ function soloLinkGenerator(streamID, scene = true) {
 	}
 
 	var passAdd2 = "";
-	if (session.password) {
-		if (session.defaultPassword === false) {
+	var passwordFragment = "";
+	if (session.password && session.defaultPassword === false) {
+		if (session.authMode) {
 			passAdd2 = "&password=" + session.password;
+		} else {
+			passwordFragment = "#p=" + session.password;
 		}
 	} else if (session.password === false && session.defaultPassword === false) {
 		passAdd2 = "&password=false";
@@ -28218,9 +28221,9 @@ function soloLinkGenerator(streamID, scene = true) {
 	}
 
 	if (scene) {
-		return "https://" + location.host + location.pathname + "?view=" + streamID + "&solo=1" + codecGroupFlag + "&room=" + session.roomid + passAdd2 + authParams + wss + soloLinkAppended;
+		return "https://" + location.host + location.pathname + "?view=" + streamID + "&solo=1" + codecGroupFlag + "&room=" + session.roomid + passAdd2 + authParams + wss + soloLinkAppended + passwordFragment;
 	} else {
-		return "https://" + location.host + location.pathname + "?view=" + streamID + codecGroupFlag + passAdd2 + authParams + wss + soloLinkAppended;
+		return "https://" + location.host + location.pathname + "?view=" + streamID + codecGroupFlag + passAdd2 + authParams + wss + soloLinkAppended + passwordFragment;
 	}
 }
 
@@ -31246,7 +31249,7 @@ async function createRoom(roomname = false, reload = false) {
 	await registerToken();
 
 	if (session.defaultPassword === false && session.password) {
-		passAdd2 = "&password=" + session.password;
+		passAdd2 = session.authMode ? "&password=" + session.password : "#p=" + session.password;
 		return generateHash(session.password + session.salt, 4)
 			.then(async function (hash) {
 				passAdd = "&hash=" + hash;
@@ -32049,9 +32052,11 @@ async function createRoomCallback(passAdd, passAdd2) {
 		sceneAuthParams = "&auth=1";
 	}
 
-	getById("director_block_3").dataset.raw = "https://" + location.host + location.pathname + "?scene=0&room=" + session.roomid + codecGroupFlag + passAdd2 + sceneWss + token + sceneAuthParams + roomKeyParam;
-	getById("director_block_3").href = "https://" + location.host + location.pathname + "?scene=0&room=" + session.roomid + codecGroupFlag + passAdd2 + sceneWss + token + sceneAuthParams + roomKeyParam;
-	getById("director_block_3").innerText = "https://" + location.host + location.pathname + "?scene=0&room=" + session.roomid + codecGroupFlag + passAdd2 + sceneWss + token + sceneAuthParams + roomKeyParam;
+	var sceneLink = "https://" + location.host + location.pathname + "?scene=0&room=" + session.roomid + codecGroupFlag + passAdd2;
+	sceneLink = updateLinkParams(sceneLink, sceneWss + token + sceneAuthParams + roomKeyParam);
+	getById("director_block_3").dataset.raw = sceneLink;
+	getById("director_block_3").href = sceneLink;
+	getById("director_block_3").innerText = sceneLink;
 
 	if (session.cleanDirector == false && session.cleanOutput == false) {
 		getById("roomHeader").style.display = "";
@@ -57925,8 +57930,14 @@ function createScreenShareURL(transparent = true, roomid = session.roomid) {
 	}
 
 	var extras = "";
+	var passwordFragment = "";
 	if (session.password) {
-		extras += "&password=" + session.password; // encodeURIComponent(
+		// The standalone popup rewrites its push ID in the address bar on startup.
+		if (transparent && !session.authMode && session.defaultPassword === false) {
+			passwordFragment = "#p=" + session.password;
+		} else {
+			extras += "&password=" + session.password;
+		}
 	} else if (session.password === false && session.defaultPassword === false) {
 		extras += "&password=false";
 	}
@@ -58055,7 +58066,7 @@ function createScreenShareURL(transparent = true, roomid = session.roomid) {
 		extras += "&screensharevideoonly&audiodevice=0";
 	}
 	// manual, since I don't want to use the auto-mixer.
-	return "?manual&screenshare&cb=0&nvb&nsb&autostart&view&room=" + roomid + "&push=" + iFrameID + extras;
+	return "?manual&screenshare&cb=0&nvb&nsb&autostart&view&room=" + roomid + "&push=" + iFrameID + extras + passwordFragment;
 }
 
 function usePrimaryScreenShareInQueue() {
@@ -58374,6 +58385,18 @@ function updateLinkWebP(arg, input, intent = {}) {
 	return updateLink(arg, input, false, intent);
 }
 
+// Keep scene options in the query, before the password fragment.
+function updateLinkParams(url, option, enabled = true, scene = true) {
+	var query = scene ? url.split("#")[0] : url;
+	var fragment = url.slice(query.length);
+	if (enabled) {
+		query += option;
+	} else {
+		query = (query + "&").replace(option + "&", "&").slice(0, -1);
+	}
+	return query + fragment;
+}
+
 var soloLinkAppended = "";
 function updateLink(arg, input, solo = false, intent = {}) {
 	intent = captureDirectorSettingIntent(input, intent);
@@ -58388,47 +58411,19 @@ function updateLink(arg, input, solo = false, intent = {}) {
 	} else if (arg == 3 && (linkParam === "&cleanoutput" || linkParam === "&nocontrols")) {
 		linkParam += "=1";
 	}
-	if (input.checked) {
-		getById("director_block_" + arg).dataset.raw += linkParam;
-
-		if (solo) {
-			soloLinkAppended += linkParam;
-		}
-
-		var string = getById("director_block_" + arg).dataset.raw;
-
-		if (arg == 1 && getById("obfuscate_director_" + arg).checked) {
-			string = obfuscateURL(string);
-		}
-
-		getById("director_block_" + arg).href = string;
-		getById("director_block_" + arg).innerText = string;
-	} else {
-		var string = getById("director_block_" + arg).dataset.raw + "&";
-		string = string.replace(linkParam + "&", "&");
-		string = string.substring(0, string.length - 1);
-		getById("director_block_" + arg).dataset.raw = string;
-
-		if (solo) {
-			soloLinkAppended += "&";
-			soloLinkAppended = soloLinkAppended.replace(linkParam + "&", "&");
-			soloLinkAppended = soloLinkAppended.substring(0, soloLinkAppended.length - 1);
-		}
-
-		if (arg == 1 && getById("obfuscate_director_" + arg).checked) {
-			string = obfuscateURL(string);
-		}
-
-		// document.querySelector("soloLink")
-		// soloLink
-
-		getById("director_block_" + arg).href = string;
-		getById("director_block_" + arg).innerText = string;
+	var link = getById("director_block_" + arg);
+	var string = updateLinkParams(link.dataset.raw || "", linkParam, input.checked, arg == 3);
+	link.dataset.raw = string;
+	if (arg == 1 && getById("obfuscate_director_" + arg).checked) {
+		string = obfuscateURL(string);
 	}
+	link.href = string;
+	link.innerText = string;
 	if (solo) {
+		soloLinkAppended = updateLinkParams(soloLinkAppended, linkParam, input.checked);
 		document.querySelectorAll("a.soloLink").forEach(ele => {
 			try {
-				var href = ele.getAttribute("value") + soloLinkAppended;
+				var href = updateLinkParams(ele.getAttribute("value"), soloLinkAppended);
 				ele.href = href;
 				ele.innerHTML = href;
 			} catch (e) {
@@ -58506,11 +58501,8 @@ function updateLinkScene(arg, input, intent = {}) {
 	log("updateLinkScene");
 	var string = getById("director_block_" + arg).dataset.raw || "";
 
-	if (input.checked) {
-		string = changeParam(string, "scene", "0");
-	} else {
-		string = changeParam(string, "scene", "1");
-	}
+	var query = string.split("#")[0];
+	string = changeParam(query, "scene", input.checked ? "0" : "1") + string.slice(query.length);
 	getById("director_block_" + arg).dataset.raw = string;
 
 	if (arg == 1 && getById("obfuscate_director_" + arg).checked) {
@@ -58613,6 +58605,7 @@ function generateQRPageCallback(hash) {
 		var sid = session.generateStreamID(8);
 
 		var viewstr = "";
+		var passwordFragment = "";
 		var sendstr = "";
 
 		if (getById("invite_bitrate").checked) {
@@ -58649,7 +58642,12 @@ function generateQRPageCallback(hash) {
 
 		if (getById("invite_password").value.trim().length) {
 			sendstr += "&hash=" + hash;
-			viewstr += "&password=" + sanitizePassword(getById("invite_password").value.trim());
+			var password = sanitizePassword(getById("invite_password").value.trim());
+			if (["false", "0", "off"].includes(password)) {
+				viewstr += "&password=" + password;
+			} else {
+				passwordFragment = "#p=" + password;
+			}
 		}
 
 		if (session.token) {
@@ -58702,7 +58700,7 @@ function generateQRPageCallback(hash) {
 			sendstr = obfuscateURL(sendstr);
 		}
 
-		viewstr = "https://" + location.host + location.pathname + "?view=" + sid + viewstr + title + wss;
+		viewstr = "https://" + location.host + location.pathname + "?view=" + sid + viewstr + title + wss + passwordFragment;
 		getById("gencontent").style.display = "none";
 		getById("gencontent").className = ""; //
 		getById("gencontent2").style.display = "block";
@@ -59347,14 +59345,12 @@ function pauseVideo(videoEle, update = true) {
 		} else if (link.getAttribute("data-action") === "pip-clock") {
 			popOutClock(taskItemInContext.children[0]);
 		} else if (link.getAttribute("data-action") === "Publish") {
-			var URL = taskItemInContext.href;
-			URL += "&clean&chroma=000&ssar=landscape&nosettings&prefercurrenttab&selfbrowsersurface=include&displaysurface=browser&np&nopush&publish&whippush&whippushtoken&q=1";
+			var URL = updateLinkParams(taskItemInContext.href, "&clean&chroma=000&ssar=landscape&nosettings&prefercurrenttab&selfbrowsersurface=include&displaysurface=browser&np&nopush&publish&whippush&whippushtoken&q=1");
 			var win = window.open(URL, "targetWindow", "toolbar=no,location=no,status=no,scaling=no,menubar=no,scrollbars=no,resizable=no,width=1280,height=720");
 			win.focus();
 			win.resizeTo(1280, 720);
 		} else if (link.getAttribute("data-action") === "RecordWindow") {
-			var URL = taskItemInContext.href;
-			URL += "&clean&chroma=000&ssar=landscape&nosettings&prefercurrenttab&selfbrowsersurface=include&displaysurface=browser&np&nopush&publish&autorecordlocal";
+			var URL = updateLinkParams(taskItemInContext.href, "&clean&chroma=000&ssar=landscape&nosettings&prefercurrenttab&selfbrowsersurface=include&displaysurface=browser&np&nopush&publish&autorecordlocal");
 			var win = window.open(URL, "targetWindow", "toolbar=no,location=no,status=no,scaling=no,menubar=no,scrollbars=no,resizable=no,width=1280,height=720");
 			win.focus();
 			win.resizeTo(1280, 720);

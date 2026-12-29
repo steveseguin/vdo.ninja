@@ -4031,12 +4031,14 @@
 	}
 
 	function createIframeURL(){
-		var additional = ""; // guest/scene links also
-		if (password){
-			additional = "&password="+encodeURIComponent(password);
-		}
-		
+		var additional = password ? "&password=" + encodeURIComponent(password) : "";
 		sceneBroadcastBaseParams = additional;
+		// Keep custom Mixer URLs intact. Their full query is forwarded to the director.
+		var passwordFragment = "";
+		if (password && !window.location.search && !["false", "0", "off"].includes(password)) {
+			passwordFragment = "#p=" + encodeURIComponent(password);
+			additional = "";
+		}
 
 		var additional2 = ""; // this iframe only
 		if (api){
@@ -4080,7 +4082,7 @@
 			remoteURL.searchParams.delete("mixercontrols");
 			iframesrc = remoteURL.href;
 		}
-		return iframesrc
+		return iframesrc + passwordFragment;
 	}
 	
 	async function registerMixerFrameLookup(){
@@ -4340,7 +4342,10 @@
 		
 		var a = document.createElement("a");
 		a.innerHTML = "Scene View Link 📎";
-		a.href = "./?scene=0&layout&remote&showlabels&room="+roomname+additional;
+		a.href = "./?scene=0&layout&remote&showlabels&room=" + roomname;
+		if (password) {
+			a.href += ["false", "0", "off"].includes(password) ? additional : "#p=" + encodeURIComponent(password);
+		}
 		a.target = "_blank";
 		a.onclick = function(evt){copyFunction(this, evt);};
 		document.getElementById("sources").appendChild(a);

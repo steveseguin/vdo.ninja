@@ -662,6 +662,16 @@
 		animationFrameId = requestAnimationFrame(drawScreenShare);
 	}
 		
+	function setVideoPassword(url, password) {
+		if (!password) return;
+		if (["false", "0", "off"].includes(password) || ["auth", "requireauth", "authtoken", "universaltoken", "history"].some(key => url.searchParams.has(key))) {
+			url.searchParams.set("password", password);
+			return;
+		}
+		["password", "pass", "pw", "p"].forEach(key => url.searchParams.delete(key));
+		url.hash = "p=" + encodeURIComponent(password);
+	}
+
 	function createAndAppendIframe(config) {
         if (config.mode === 'playground') return null;
         
@@ -670,7 +680,6 @@
         if (config.mode === 'vdo') {
             if (config.room) url.searchParams.set("room", config.room);
             if (config.push) url.searchParams.set("push", config.push);
-            if (config.password) url.searchParams.set("password", config.password);
         } else if (config.mode === 'whip') {
             url.searchParams.set("whippush", config.whipUrl);
             if (config.whipToken) url.searchParams.set("whippushtoken", config.whipToken);
@@ -687,7 +696,10 @@
 		url.searchParams.set("framegrabaudio", enableAudioCheckbox.checked ? "1" : "0");
 		if (enableAudioCheckbox.checked) url.searchParams.set("audiodevice", audioDeviceSelect.value);
 		saveAudioOptions();
-		if (config.mode === "vdo") showViewLink(config);
+		if (config.mode === "vdo") {
+			setVideoPassword(url, config.password);
+			showViewLink(config);
+		}
 	
         const iframe = document.createElement("iframe");
         iframe.style.width = "0";
@@ -778,9 +790,10 @@
 		if (config.push) viewUrl.searchParams.set("view", config.push);
 		if (config.room) viewUrl.searchParams.set("room", config.room);
 		if (config.push && config.room) viewUrl.searchParams.set("solo", "")
-		if (config.password) viewUrl.searchParams.set("password", config.password);
+		setVideoPassword(viewUrl, config.password);
+		viewUrl.searchParams.set("sharperscreen", "");
 		
-		document.getElementById('viewLink').value = viewUrl.toString()+"&sharperscreen";
+		document.getElementById('viewLink').value = viewUrl.toString();
 		document.querySelector('.view-link-container').style.display = 'flex';
 		
 	}

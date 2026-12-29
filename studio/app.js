@@ -71,6 +71,7 @@ try {
 const state = {
 	room: params.get("room") || params.get("r") || params.get("director") || params.get("dir") || "",
 	password: params.get("password") || params.get("pass") || params.get("pw") || "",
+	inviteHash: null,
 	iframeReady: false,
 	sourceSnapshotReady: false,
 	pollTimer: null,
@@ -865,6 +866,20 @@ function appendParams(url, extra) {
 	}
 }
 
+function setOutputPassword(url) {
+	const password = state.password || url.searchParams.get("p");
+	if (!password) return;
+	// Leave sign-in redirects and pages that rewrite their address on the existing URL format.
+	const keepQuery = ["auth", "requireauth", "authtoken", "universaltoken", "push", "id", "permaid", "history"].some(key => url.searchParams.has(key));
+	if (keepQuery || ["false", "0", "off"].includes(password)) {
+		if (state.password) url.searchParams.set("password", state.password);
+		return;
+	}
+	url.searchParams.delete("p");
+	// Meshcast may already have a publishing endpoint in the fragment.
+	url.hash = (url.hash ? url.hash.slice(1) + "&" : "") + "p=" + encodeURIComponent(password);
+}
+
 function buildDirectorUrl() {
 	const url = new URL("../index.html", window.location.href);
 	const extra = currentExtraParams(true);
@@ -878,23 +893,29 @@ function buildDirectorUrl() {
 	url.searchParams.set("chatbutton", "0");
 	url.searchParams.set("director", state.room);
 	url.searchParams.set("slotmode", "");
-	// Keep the director's return feed out of scenes unless showdirector is requested.
-	if (state.password) {
-		url.searchParams.set("password", state.password);
-	}
 	appendParams(url, extra);
+	setOutputPassword(url);
+	// Keep the director's return feed out of scenes unless showdirector is requested.
 	url.searchParams.delete("broadcast");
 	url.searchParams.delete("bc");
 	return url.href;
 }
 
-async function buildInviteUrl() {
+function buildInviteUrl(askForPassword) {
 	const url = new URL("../index.html", window.location.href);
 	const extra = currentExtraParams();
 	url.searchParams.set("room", state.room);
 	url.searchParams.set("webcam", "");
 	url.searchParams.set("label", "");
-	if (state.password) {
+	if (askForPassword || state.password) extra.delete("p");
+	if (askForPassword) {
+		if (state.inviteHash === null) return "";
+		if (state.inviteHash) {
+			url.searchParams.set("hash", state.inviteHash);
+		} else {
+			url.searchParams.set("password", "");
+		}
+	} else if (state.password) {
 		url.searchParams.set("password", state.password);
 	}
 	appendParams(url, extra);
@@ -903,15 +924,36 @@ async function buildInviteUrl() {
 	} else {
 		url.searchParams.delete("miconly");
 	}
-	if (passwordPrompt.checked && state.password) {
-		url.searchParams.set("password", "");
-		url.searchParams.delete("p");
-	}
 	url.searchParams.delete("codirector");
 	url.searchParams.delete("directorpassword");
 	url.searchParams.delete("dirpass");
 	url.searchParams.delete("dp");
 	return url.href;
+}
+
+function getGuestPassword() {
+	const password = state.password || params.get("p");
+	if (!password || ["false", "0", "off"].includes(password)) return "";
+	// Match the director's URL decoding before guests type the password.
+	try {
+		return decodeURIComponent(password).trim();
+	} catch (error) {
+		return password.trim();
+	}
+}
+
+async function prepareInviteHash(director) {
+	const password = getGuestPassword();
+	if (!password) return;
+	let hash = "";
+	try {
+		const salt = params.get("salt") || director.session.salt;
+		hash = await director.generateHash(director.sanitizePassword(password) + salt, 4);
+	} catch (error) {
+		// Keep the password prompt if hashing is unavailable.
+	}
+	state.inviteHash = hash || "";
+	renderLinks();
 }
 
 function buildSceneUrl(options = {}) {
@@ -944,10 +986,8 @@ function buildSceneUrl(options = {}) {
 			url.searchParams.set("whippush", options.whipEndpoint);
 		}
 	}
-	if (state.password) {
-		url.searchParams.set("password", state.password);
-	}
 	appendParams(url, currentExtraParams());
+	setOutputPassword(url);
 	if (state.sceneOptions.labels !== null) {
 		["showlabels", "showlabel", "sl"].forEach(key => url.searchParams.delete(key));
 		if (state.sceneOptions.labels) url.searchParams.set("showlabels", "");
@@ -1461,6 +1501,7 @@ function renderSources() {
 		action.type = "button";
 		action.className = "button button--secondary source-empty__action";
 		action.textContent = tr("Copy Invite");
+		action.disabled = document.getElementById("copy-invite").disabled;
 		action.addEventListener("click", () => copyText(document.getElementById("invite-link").value, "Invite link"));
 		empty.append(text, action);
 		sourceList.append(empty);
@@ -1881,18 +1922,22 @@ function renderLayout() {
 
 function renderLinks() {
 	document.getElementById("room-copy").textContent = state.room ? `${tr("Room")}: ${state.room}` : "";
-	passwordPrompt.parentElement.classList.toggle("hidden", !state.password || ["false", "0", "off"].includes(state.password));
-	buildInviteUrl().then(url => {
-		document.getElementById("invite-link").value = url;
-	});
+	const password = getGuestPassword();
+	passwordPrompt.parentElement.classList.toggle("hidden", !password);
+	const invite = buildInviteUrl(password && passwordPrompt.checked);
+	document.getElementById("invite-link").value = invite;
+	document.getElementById("copy-invite").disabled = !invite;
+	const copyInvite = sourceList.querySelector(".source-empty__action");
+	if (copyInvite) copyInvite.disabled = !invite;
 	renderSceneLink();
 	const passwordInput = document.getElementById("room-password-display");
 	const passwordCard = document.getElementById("password-card");
 	const copyPassword = document.getElementById("copy-password");
 	if (passwordInput && passwordCard && copyPassword) {
-		passwordInput.value = state.password || tr("No password set");
-		passwordCard.dataset.empty = state.password ? "false" : "true";
-		copyPassword.disabled = !state.password;
+		const displayPassword = password || state.password;
+		passwordInput.value = displayPassword || tr("No password set");
+		passwordCard.dataset.empty = displayPassword ? "false" : "true";
+		copyPassword.disabled = !displayPassword;
 	}
 }
 
@@ -3319,6 +3364,7 @@ function openUrl(url, statusText = "Output window opened") {
 async function startStudio() {
 	state.room = sanitizeRoomName(roomNameInput.value || state.room);
 	state.password = roomPasswordInput.value || "";
+	state.inviteHash = null;
 	state.sourceSnapshotReady = false;
 	if (!state.room) {
 		roomNameInput.focus();
@@ -3398,6 +3444,7 @@ function bindEvents() {
 		directorButton.setAttribute("aria-pressed", "false");
 		stage.dataset.directorOpen = "false";
 		const director = directorFrame.contentWindow;
+		prepareInviteHash(director);
 		registerStudioCommands(director);
 		renderLayout();
 		if (typeof director.miniTranslate === "function") {
@@ -3581,9 +3628,7 @@ function bindEvents() {
 	document.getElementById("room-copy").addEventListener("click", () => copyText(state.room, "Room name"));
 	document.getElementById("copy-invite").addEventListener("click", () => copyText(document.getElementById("invite-link").value, "Invite link"));
 	document.getElementById("copy-password").addEventListener("click", () => {
-		if (state.password) {
-			copyText(state.password, "Room password");
-		}
+		copyText(document.getElementById("room-password-display").value, "Room password");
 	});
 	document.getElementById("copy-scene").addEventListener("click", () => copyText(document.getElementById("scene-link").value, "Scene link"));
 	document.getElementById("scene-settings-toggle").addEventListener("click", () => {

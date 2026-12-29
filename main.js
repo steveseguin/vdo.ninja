@@ -10766,6 +10766,10 @@ async function main() {
 		}
 		//event.target.ondragend = function(){event.target.blur();}
 
+		// OBS reads layer metadata from the query. Keep the already encoded fragment intact.
+		var query = url.split("#")[0];
+		var fragment = url.slice(query.length);
+		url = query;
 		var streamId = url.split("view=");
 		var label = url.split("label=");
 
@@ -10800,7 +10804,7 @@ async function main() {
 		}
 
 		event.dataTransfer.setDragImage(getById("dragImage"), 24, 24);
-		event.dataTransfer.setData("text/uri-list", encodeURI(url));
+		event.dataTransfer.setData("text/uri-list", encodeURI(url) + fragment);
 	});
 
 	if (typeof navigator.getBattery === "function") {

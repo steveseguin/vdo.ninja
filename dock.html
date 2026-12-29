@@ -169,9 +169,10 @@ function generateInvite(){
 	if (getById("invite_password").value.trim().length){
 		generateHash(getById("invite_password").value.trim().replace(/[\W]+/g,"_")+salt,4).then(function(hash){
 			sendstr+="&hash="+hash;
-			viewstr+="&password="+getById("invite_password").value.trim();
+			var password = getById("invite_password").value.trim();
 			sendstr = dir+'?push=' + sid + sendstr;
 			viewstr = dir+'?view=' + sid + viewstr + title;
+			viewstr += ["false", "0", "off"].includes(password) ? "&password=" + password : "#p=" + encodeURIComponent(password);
 			getById("container-setup").style.display="none";
 			getById("container-links").style.display="block";
 			
@@ -202,6 +203,9 @@ document.addEventListener("dragstart", event => {
     if (!url || !url.startsWith('https://')) return;
     if (event.target.dataset.drag !== "1") return;
     
+    var query = url.split("#")[0];
+    var fragment = url.slice(query.length);
+    url = query;
     var streamId = url.split('view=');
     var label = url.split('label=');
 
@@ -214,10 +218,11 @@ document.addEventListener("dragstart", event => {
     url += '&layer-height=1080';
     
     event.dataTransfer.setDragImage(document.querySelector('#dragImage'), 24, 24);
-    event.dataTransfer.setData("text/uri-list", encodeURI(url));
+    var source = encodeURI(url) + fragment;
+    event.dataTransfer.setData("text/uri-list", source);
     
     // Add this line to set the URL as plain text as well
-    event.dataTransfer.setData("text/plain", encodeURI(url));
+    event.dataTransfer.setData("text/plain", source);
 });
 
 </script>
