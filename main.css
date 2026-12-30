@@ -6892,9 +6892,37 @@ a#reshare , a#inviteLinkURL{
 	padding: 0;
 }
 
-#closedList_connectUsers{
-
+#closedList_connectUsers,
+#hideusers {
+	appearance: none;
+	background: none;
+	border: 0;
+	border-radius: 0;
+	color: inherit;
 	cursor: pointer;
+	font: inherit;
+	letter-spacing: inherit;
+	line-height: inherit;
+	margin: 0;
+	padding: 0;
+}
+#closedList_connectUsers > i,
+#hideusers > i {
+	font-size: inherit;
+}
+#closedList_connectUsers:focus,
+#hideusers:focus {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+#closedList_connectUsers:focus {
+	outline-offset: 0;
+}
+#hideusers {
+	float: right;
+	font-size: 1.2em;
+}
+#closedList_connectUsers{
 	color: #d9e4eb;
 	padding: 2px;
 	margin: 2px 2px 0 0;
