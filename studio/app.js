@@ -14,6 +14,8 @@ const guidesButton = document.getElementById("toggle-guides");
 const restoreButton = document.getElementById("restore-layout");
 const restoreGuests = document.getElementById("restore-guests");
 let previousPreset = null;
+// Keep backstage positions with this arrangement only, outside saved shows and output.
+const removedBoxes = new WeakMap();
 const stageEmpty = document.getElementById("stage-empty");
 const presetButtons = document.querySelectorAll(".layout-preset");
 const layoutPresets = Array.from(presetButtons, button => button.dataset.preset);
@@ -30,12 +32,14 @@ let layoutToSave = null;
 let selectedCustomLayout = null;
 const boxInspector = document.getElementById("box-inspector");
 const boxInspectorTitle = document.getElementById("box-inspector-title");
+const boxSlot = document.getElementById("box-slot");
 const sceneList = document.getElementById("scene-list");
 const sourceList = document.getElementById("source-list");
 const activeSceneTitle = document.getElementById("active-scene-title");
 const connectionStatus = document.getElementById("connection-status");
 const joinSoundButton = document.getElementById("toggle-join-sound");
 const audioInvite = document.getElementById("invite-audio-only");
+const hidePreview = document.getElementById("invite-no-preview");
 const passwordPrompt = document.getElementById("invite-password-prompt");
 const meshcastMonitor = document.getElementById("meshcast-monitor");
 let meshcastPublisher = null;
@@ -926,6 +930,12 @@ function buildInviteUrl(askForPassword) {
 	} else {
 		url.searchParams.delete("miconly");
 	}
+	if (!hidePreview.checked) {
+		url.searchParams.delete("nopreview");
+		url.searchParams.delete("np");
+	} else if (!url.searchParams.has("np")) {
+		url.searchParams.set("nopreview", "");
+	}
 	url.searchParams.delete("codirector");
 	url.searchParams.delete("directorpassword");
 	url.searchParams.delete("dirpass");
@@ -1335,7 +1345,7 @@ function sourceLabelForItem(item) {
 	if (source) {
 		return source.label || source.streamID;
 	}
-	return item.label || `Slot ${parseInt(item.slot, 10) + 1}`;
+	return item.label || `${tr("Slot")} ${parseInt(item.slot, 10) + 1}`;
 }
 
 function findSourceBySlot(slotZeroBased) {
@@ -1606,7 +1616,14 @@ function renderSources() {
 			removeButton.addEventListener("click", () => {
 				state.placeholders = state.placeholders.filter(item => item.streamID !== source.streamID);
 				state.scenes.forEach(scene => {
-					scene.layout = scene.layout.filter(item => !sourceMatchesLayoutItem(source, item));
+					for (const item of scene.layout.slice()) {
+						if (sourceMatchesLayoutItem(source, item)) removeLayoutBox(scene, item);
+					}
+					const saved = removedBoxes.get(scene.layout);
+					if (saved) {
+						saved.guests.delete(source.streamID);
+						if (!saved.guests.size) removedBoxes.delete(scene.layout);
+					}
 				});
 				finishLayoutEdit();
 			});
@@ -2041,6 +2058,31 @@ function getSelectedLayoutItem() {
 	return scene.layout.find(item => item.id === state.selectedBoxId) || null;
 }
 
+function renderBoxSlot(scene, item) {
+	const director = directorFrame.contentDocument && directorFrame.contentWindow.session;
+	const limit = (director && director.maxAvailableSlots) || 20;
+	const slots = new Set();
+	for (let i = 1; i <= limit; i++) slots.add(i);
+	// Imported layouts and guest slots can extend beyond the director's picker.
+	for (const box of scene.layout) {
+		if (!box.streamID) slots.add(box.slot + 1);
+	}
+	for (const source of buildSourceList()) {
+		if (source.slot) slots.add(source.slot);
+	}
+	boxSlot.innerHTML = "";
+	const current = sourceForLayoutItem(item);
+	if (item.streamID || (current && !current.placeholder)) {
+		boxSlot.add(new Option(tr("Pinned") + (current && current.slot ? " (" + current.slot + ")" : ""), ""));
+	}
+	for (const number of Array.from(slots).sort((a, b) => a - b)) {
+		const source = findSourceBySlot(number - 1);
+		const label = source && (!source.placeholder || source.sample) ? " - " + source.label : "";
+		boxSlot.add(new Option(number + label, number));
+	}
+	boxSlot.value = item.streamID ? "" : String(item.slot + 1);
+}
+
 function renderBoxInspector() {
 	const scene = getActiveScene();
 	const preset = scene && (scene.auto ? "auto" : scene.preset);
@@ -2063,6 +2105,7 @@ function renderBoxInspector() {
 	boxInspector.dataset.empty = "false";
 	boxInspectorTitle.textContent = sourceLabelForItem(item);
 	boxInspectorTitle.title = boxInspectorTitle.textContent;
+	renderBoxSlot(scene, item);
 	const fitButton = document.getElementById("box-fit-toggle");
 	fitButton.textContent = tr(item.cover === false ? "Fill" : "Fit");
 	fitButton.title = tr(item.cover === false ? "Fill the box by cropping the video edges." : "Show the whole video without cropping.");
@@ -2105,7 +2148,7 @@ function removeSelectedBox() {
 	if (!scene || !item) {
 		return;
 	}
-	scene.layout = scene.layout.filter(box => box.id !== item.id);
+	removeLayoutBox(scene, item, sourceForLayoutItem(item));
 	state.selectedBoxId = null;
 	finishLayoutEdit();
 }
@@ -2368,6 +2411,48 @@ function nextZ(scene) {
 	return scene.layout.reduce((max, item) => Math.max(max, item.z || 0), 0) + 1;
 }
 
+function boxesOverlap(a, b) {
+	return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function removeLayoutBox(scene, item, source) {
+	const layout = scene.layout;
+	if (!scene.preset && source) {
+		if (!removedBoxes.has(layout)) removedBoxes.set(layout, { order: layout.slice(), guests: new Map() });
+		const saved = removedBoxes.get(layout);
+		// Preserve intentional overlaps, such as picture-in-picture, in either return order.
+		const overlaps = saved.order.filter(box => boxesOverlap(item, box));
+		saved.guests.set(source.streamID, { item, overlaps });
+	}
+	layout.splice(layout.indexOf(item), 1);
+}
+
+function restoreLayoutBox(layout, source, position) {
+	const saved = removedBoxes.get(layout);
+	if (!saved || !saved.guests.has(source.streamID)) return false;
+	const { item, overlaps } = saved.guests.get(source.streamID);
+	saved.guests.delete(source.streamID);
+	if (!saved.guests.size) removedBoxes.delete(layout);
+	if (position || layout.some(box => boxesOverlap(item, box) && !overlaps.includes(box))) return false;
+
+	// Keep edits to other layers, including boxes added while the guest was backstage.
+	if (layout.some(box => box.z === item.z)) {
+		for (const box of layout) {
+			if (box.z >= item.z) box.z++;
+		}
+	}
+	let index = 0;
+	for (const box of saved.order) {
+		if (box === item) break;
+		if (layout.includes(box)) index++;
+	}
+	// The guest may have changed slots while backstage. Never bring back a different occupant.
+	if (!sourceMatchesLayoutItem(source, item)) setLayoutItemIdentity(item, sourceIdentityForLayout(source, index));
+	layout.splice(index, 0, item);
+	state.selectedBoxId = item.id;
+	return true;
+}
+
 function addSourceToStage(sourceId, position = null) {
 	const source = getSourceById(sourceId);
 	if (!source) {
@@ -2391,6 +2476,10 @@ function addSourceToStage(sourceId, position = null) {
 		}
 		return;
 	}
+	if (!scene.preset && restoreLayoutBox(scene.layout, source, position)) {
+		finishLayoutEdit();
+		return;
+	}
 	const count = scene.layout.length;
 	const item = layoutItemFromSource(source, count);
 	state.selectedBoxId = item.id;
@@ -2407,7 +2496,10 @@ function addSourceToStage(sourceId, position = null) {
 			w: 40,
 			h: 36
 		};
-		scene.layout.push({ ...item, x: rect.x, y: rect.y, w: rect.w, h: rect.h, z: nextZ(scene) });
+		Object.assign(item, { x: rect.x, y: rect.y, w: rect.w, h: rect.h, z: nextZ(scene) });
+		scene.layout.push(item);
+		const saved = removedBoxes.get(scene.layout);
+		if (saved) saved.order.push(item);
 	}
 	finishLayoutEdit();
 }
@@ -2421,7 +2513,9 @@ function removeSourceFromStage(sourceId) {
 	const scene = ensureEditableScene();
 	// Auto becomes an editable grid. Keep its preset so returning guests fit the grid.
 	if (wasAuto && scene.layout.length <= getPresetLimit("grid")) scene.preset = "grid";
-	scene.layout = scene.layout.filter(item => !sourceMatchesLayoutItem(source, item));
+	for (const item of scene.layout.slice()) {
+		if (sourceMatchesLayoutItem(source, item)) removeLayoutBox(scene, item, source);
+	}
 	if (!scene.layout.some(item => item.id === state.selectedBoxId)) {
 		state.selectedBoxId = null;
 	}
@@ -2446,18 +2540,35 @@ function assignSourceToLayoutItem(sourceId, targetBoxId) {
 		renderLayout();
 		return;
 	}
+	assignLayoutSource(target, sourceIdentityForLayout(source, targetIndex), existing);
+}
+
+function changeBoxSlot() {
+	const target = getSelectedLayoutItem();
+	if (!target || boxSlot.value === (target.streamID ? "" : String(target.slot + 1))) return;
+	cancelBoxDrag();
+	if (!boxSlot.value) {
+		const source = sourceForLayoutItem(target);
+		if (source && !source.placeholder) assignLayoutSource(target, sourceIdentityForLayout(source, target.slot));
+		return;
+	}
+	// A numbered box follows the slot, even when a live guest currently fills it.
+	const slot = Number(boxSlot.value) - 1;
+	const source = findSourceBySlot(slot);
+	const existing = getActiveScene().layout.find(item => item !== target && (item.streamID ? sourceMatchesLayoutItem(source, item) : item.slot === slot));
+	assignLayoutSource(target, { slot }, existing);
+}
+
+function assignLayoutSource(target, identity, existing) {
 	if (existing) {
-		const previousTarget = layoutItemIdentity(target);
-		setLayoutItemIdentity(target, sourceIdentityForLayout(source, targetIndex));
-		setLayoutItemIdentity(existing, previousTarget);
+		setLayoutItemIdentity(existing, layoutItemIdentity(target));
 		setStatus("Swapped sources", "live");
 	} else {
-		setLayoutItemIdentity(target, sourceIdentityForLayout(source, targetIndex));
 		setStatus("Source replaced", "live");
 	}
+	setLayoutItemIdentity(target, identity);
 	state.selectedBoxId = target.id;
-	renderAll();
-	applySceneToFrame();
+	finishLayoutEdit();
 }
 
 // Keep the previous arrangement out of saved shows and links.
@@ -3440,6 +3551,8 @@ function bindEvents() {
 	const directorReturn = document.getElementById("director-return");
 	audioInvite.checked = params.has("miconly");
 	audioInvite.addEventListener("change", renderLinks);
+	hidePreview.checked = params.has("nopreview") || params.has("np");
+	hidePreview.addEventListener("change", renderLinks);
 	passwordPrompt.addEventListener("change", renderLinks);
 	const initialBroadcast = params.get("broadcast") || params.get("bc") || "";
 	directorReturn.checked = (params.has("broadcast") || params.has("bc")) && ["false", "0", "no", "off"].indexOf(initialBroadcast) === -1;
@@ -3589,6 +3702,25 @@ function bindEvents() {
 	document.getElementById("box-forward").addEventListener("click", () => moveSelectedBoxLayer(1));
 	document.getElementById("box-fit-toggle").addEventListener("click", toggleSelectedBoxFit);
 	document.getElementById("box-reset").addEventListener("click", resetSelectedBox);
+	// A closed select can fire change on every arrow press. Only swap the final choice.
+	let browsingSlots = false;
+	boxSlot.addEventListener("keydown", event => {
+		if (event.key === "Escape" && browsingSlots) {
+			renderBoxInspector();
+		} else if (event.key === "Enter" && browsingSlots) {
+			event.preventDefault();
+			changeBoxSlot();
+		}
+		browsingSlots = !event.altKey && (event.key.startsWith("Arrow") || ["Home", "End", "PageDown", "PageUp"].includes(event.key) || (event.key.length === 1 && event.key !== " "));
+	});
+	boxSlot.addEventListener("pointerdown", () => { browsingSlots = false; });
+	boxSlot.addEventListener("change", () => {
+		if (!browsingSlots) changeBoxSlot();
+	});
+	boxSlot.addEventListener("blur", () => {
+		browsingSlots = false;
+		changeBoxSlot();
+	});
 	["box-x", "box-y", "box-w", "box-h"].forEach(id => {
 		const updateBoxField = () => {
 			const values = {};

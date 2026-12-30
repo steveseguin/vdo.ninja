@@ -6,7 +6,7 @@
 		<title>VDO.Ninja Live Studio</title>
 		<link rel="icon" href="../media/favicon.ico" />
 		<link rel="stylesheet" href="../lineawesome/css/line-awesome.min.css" />
-		<link rel="stylesheet" href="./styles.css?ver=20261229-2" />
+		<link rel="stylesheet" href="./styles.css?ver=20261229-3" />
 	</head>
 	<body>
 		<div id="studio-root" class="studio-shell" data-state="setup">
@@ -111,6 +111,7 @@
 								<button type="button" class="button button--secondary" id="toggle-guides" aria-controls="stage-overlay" aria-expanded="true" data-key="studio-toggle-guides" title="Show or hide editing guides in the preview only.">Hide guides</button>
 							</div>
 							<div class="box-inspector__fields">
+								<label class="box-inspector__slot"><span data-translate="studio-slot">Slot</span><select id="box-slot" autocomplete="off" data-key="studio-box-slot" title="Follow a guest slot in this layout. Choosing a slot already in use swaps the two sources."></select></label>
 								<label><span>X</span><input id="box-x" aria-label="X position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" data-key="studio-box-x" title="Left edge as a percentage of the frame width." /></label>
 								<label><span>Y</span><input id="box-y" aria-label="Y position (%)" type="number" min="0" max="100" step="0.1" autocomplete="off" data-key="studio-box-y" title="Top edge as a percentage of the frame height." /></label>
 								<label><span>W</span><input id="box-w" aria-label="Width (%)" type="number" min="7" max="100" step="0.1" autocomplete="off" data-key="studio-box-w" title="Source width as a percentage of the frame width." /></label>
@@ -226,6 +227,10 @@
 							<label class="check-row" data-key="studio-director-return" title="New guest links show the director's video instead of other guests. Existing guests must reopen the updated invite.">
 								<input type="checkbox" id="director-return" autocomplete="off" />
 								<span data-translate="studio-director-return">Director return</span>
+							</label>
+							<label class="check-row" data-key="the-guest-will-not-see-their-own-self-preview-after-joining" title="The guest will not see their own self-preview after joining">
+								<input type="checkbox" id="invite-no-preview" autocomplete="off" />
+								<span data-translate="studio-hide-self-preview">Hide self-preview</span>
 							</label>
 							<label class="check-row" data-key="studio-audio-invite" title="Invite guests to join with just a microphone.">
 								<input type="checkbox" id="invite-audio-only" autocomplete="off" />
@@ -371,6 +376,6 @@
 
 		<div id="toast" class="toast" role="status" aria-live="polite"></div>
 		<script src="../meshcast.js?ver=1"></script>
-		<script type="module" src="./app.js?ver=20261229-2"></script>
+		<script type="module" src="./app.js?ver=20261229-3"></script>
 	</body>
 </html>
