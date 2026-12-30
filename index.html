@@ -48,7 +48,7 @@
 		
 		<meta name="msapplication-TileColor" content="#da532c" />
 		<meta name="theme-color" content="#0f131d" />
-		<link rel="stylesheet" href="./main.css?ver=4083" />
+		<link rel="stylesheet" href="./main.css?ver=4084" />
 		<script type="text/javascript" crossorigin="anonymous" src="./thirdparty/adapter.js"></script>
 		
 		<link rel="shortcut icon" href="data:image/x-icon;," type="image/x-icon" />
@@ -179,8 +179,8 @@
 			<div class="chat-header">
 				<span id="chatHeading">Chat</span>
 				<span>
-					<a id="popOutChat" role="button" tabindex="0" onkeydown="enterPressedClick(event,this);" onkeyup="enterPressedClick(event,this);" aria-label="Open chat in a new window" data-translate-aria="pop-out-chat" onclick="createPopoutChat();"><i class="las la-external-link-alt"></i></a>
-					<a id="closeChat" role="button" tabindex="0" onkeydown="enterPressedClick(event,this);" onkeyup="enterPressedClick(event,this);" aria-label="Close" data-translate-aria="close" onclick="toggleChat();">x</a>
+					<button type="button" id="popOutChat" aria-label="Open chat in a new window" data-translate-aria="pop-out-chat" onmousedown="event.stopPropagation();" onclick="createPopoutChat();"><i class="las la-external-link-alt" aria-hidden="true"></i></button>
+					<button type="button" id="closeChat" aria-label="Close" data-translate-aria="close" onmousedown="event.stopPropagation();" onclick="toggleChat();"><span aria-hidden="true">x</span></button>
 				</span>
 			</div>
 			
