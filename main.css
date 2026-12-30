@@ -11304,3 +11304,19 @@ video.viewchroma-source-hidden {
 }
 
 .tipAmountBtn.selected, .tipConfirmBtn { color: #1a1a2e; }
+
+
+#container-8 .mixer-card-link {
+	color: inherit;
+	text-decoration: none;
+}
+#container-8 .mixer-card-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+#container-8 .mixer-card-link:focus::after {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+	border-radius: 12px;
+}
