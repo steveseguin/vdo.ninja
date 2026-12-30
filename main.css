@@ -3546,6 +3546,9 @@ span[data-action-type="stats-graphs-details-container"]>span{
 	max-width: calc(100% - 20px);
 	box-sizing: border-box;
 }
+#container-6 #previewIframe {
+	max-width: 100%;
+}
 #container-6 .message-card {
 	max-width: 100%;
 	box-sizing: border-box;
