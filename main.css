@@ -6533,6 +6533,21 @@ a#reshare , a#inviteLinkURL{
 	overflow-wrap: anywhere;
 	word-break: normal;
 }
+#inviteQRCode {
+	background: transparent;
+	border: 0;
+	padding: 0;
+	font: inherit;
+	font-size: 92%;
+	cursor: pointer;
+}
+#inviteQRCode:focus {
+	outline: 2px solid #7cc8f7;
+	outline-offset: 2px;
+}
+.whitetheme #inviteQRCode:focus {
+	outline-color: #146293;
+}
 @media (max-width: 800px) {
 	#head9 {
 		display: inline-grid;
@@ -6552,7 +6567,7 @@ a#reshare , a#inviteLinkURL{
 	#copythisurl2 {
 		text-indent: -8px;
 	}
-	#head9 > .la-paperclip, #head9 > span:last-child {
+	#head9 > .la-paperclip, #inviteQRCode {
 		text-align: center;
 		line-height: 28px;
 	}
