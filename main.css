@@ -11304,3 +11304,30 @@ video.viewchroma-source-hidden {
 }
 
 .tipAmountBtn.selected, .tipConfirmBtn { color: #1a1a2e; }
+
+/* Contrast on the remaining dark-surface link and placeholder cases. Keep the
+ * existing white-theme and homepage footer palette overrides. */
+body:not(.whitetheme):not(.darktheme) .infoblob a {
+	color: #a8cdf5;
+}
+body:not(.whitetheme):not(.darktheme) .infoblob a[href$="/known-issues"] > span {
+	color: #ffa6a6 !important;
+}
+body:not(.whitetheme) #director_block_1,
+body:not(.whitetheme) #director_block_3 {
+	color: #a8cdf5 !important;
+}
+body:not(.whitetheme):not(.darktheme) .directorsgrid #fakeguest1,
+body:not(.whitetheme):not(.darktheme) .directorsgrid #fakeguest2,
+body:not(.whitetheme):not(.darktheme) .directorsgrid #fakeguest3,
+body:not(.whitetheme):not(.darktheme) .directorsgrid #fakeguest4 {
+	background-color: #646464;
+}
+body:not(.whitetheme):not(.darktheme) .infoblob a:hover,
+body:not(.whitetheme):not(.darktheme) .infoblob a:focus,
+body:not(.whitetheme) #director_block_1:hover,
+body:not(.whitetheme) #director_block_1:focus,
+body:not(.whitetheme) #director_block_3:hover,
+body:not(.whitetheme) #director_block_3:focus {
+	text-decoration: underline;
+}
