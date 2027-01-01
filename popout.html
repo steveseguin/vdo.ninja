@@ -423,7 +423,7 @@ function sendChatMessage() {
 function sanitize(string) {
 	var temp = document.createElement('div');
 	temp.textContent = string;
-	return temp.innerHTML;
+	return temp.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function decodeHTML(value) {
