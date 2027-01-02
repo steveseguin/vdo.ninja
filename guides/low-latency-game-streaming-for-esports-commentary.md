@@ -30,13 +30,13 @@ Chromium-based desktop browsers offer the widest screen and system-audio choices
 
 ## Quick start: Versus.cam
 
-[Versus.cam](https://versus.cam/) is a VDO.Ninja interface for esports contribution. It makes one-way screen-share invites with game-oriented settings and gives the operator a View Link for each stream.
+1. Enter a room name and password at [Versus.cam](https://versus.cam/) and click **Open room**.
+2. Use **Copy invite link** and **Copy password** to send each game sender the invite and password privately.
+3. Each sender opens the link in Chrome or Edge, selects their game window and shares its audio.
+4. Choose **Copy link** under the player's preview. Use that link in OBS and send it privately to the commentator who needs to watch that player.
+5. Carry the commentator microphone and producer talkback in a separate VDO.Ninja room or [Comms](../steves-helper-apps/comms.md).
 
-1. Enter a private room name and password at [Versus.cam](https://versus.cam/).
-2. Select **Copy Invite Link** and send it to each game sender.
-3. Each sender opens it in Chrome or Edge, selects the game window or display, and shares its audio.
-4. Copy each stream's **View Link** into OBS, and give the commentator the View Link they need.
-5. Carry the commentator microphone and producer talkback in a normal VDO.Ninja room or [Comms](../steves-helper-apps/comms.md).
+See the [Versus.cam screenshots](../steves-helper-apps/versus.cam.md) or [run a tournament with team switching and a caster return](esports-tournament.md).
 
 ## Choose a publishing method
 

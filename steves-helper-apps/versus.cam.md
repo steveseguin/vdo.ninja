@@ -1,38 +1,58 @@
 ---
-description: Focus on ease of use and high-bitrate / e-sports streams
+description: Invite players, preview gameplay, copy individual feeds into OBS and use a VDO.Ninja director alongside Versus.cam.
 ---
 
 # Versus.cam
 
-{% embed url="https://versus.cam/" %}
+Use [Versus.cam](https://versus.cam/) in Chrome or Edge to watch remote players and add individual feeds to OBS. You can keep the VDO.Ninja director open alongside it.
 
-Use [Versus.cam](https://versus.cam/) to monitor players' VDO.Ninja feeds during an esports production. Create a room or add an existing viewer link.
+**Running a tournament?** Start with the [tournament guide](../guides/esports-tournament.md) if you want team voice chat, observer switching or one OBS game source per team.
 
-### Details
+## Open a room and invite players
 
-* Each scene or view link has its own connection graph. Green indicates good reception and red indicates packet loss.
-* It is setup to use a group room by default, with a very simple interface to login and get started without visiting VDO.ninja itself.&#x20;
-* Despite having a group room by default, it works with standalone push/view links as well, via the "Add a stream manually" button, which lets you include normal view links that exist outside rooms.
-* All the scene links and invite links are preconfigured for E-Sports , where video is set to pull around 20-mbps for smooth 1080p60 game play. The idea is, if you choose to use this page for creating links, it's all already setup to be used for ingestion.
-* The room is configured so that guests cannot see or talk to each other. All guests can do is text-chat with the versus host.
+1. Enter a unique **Room name** and **Password**, or use **Generate** for each. For an existing VDO.Ninja room, enter its exact name and password.
+2. Click **Open room**. Choose **Copy invite link** and send the link privately to each player. If you set a password, use **Copy password** and send it separately.
+3. Ask each player to open the link in Chrome or Edge, enter a recognizable name, choose screen sharing and select their game window. Have them share game audio if available and leave their microphone off. Check that voice chat stays out of the game feed.
 
-![](<../.gitbook/assets/image (1) (2) (2).png>)
+<figure><img src="../.gitbook/assets/esports/versus-open.png" alt="Versus.cam welcome screen with room name, password, Open room, Import tournament setup and Multiple rooms" width="445"><figcaption><p>Use Open room for one match. If you already have a private setup file, choose Import tournament setup.</p></figcaption></figure>
 
-* Versus.cam is compatible with a director and the director room, so you can use a director room AND the Versus.cam room at the same time, without conflict.
-* A new feature that Versus.cam has, that will also soon be coming to the normal VDO.Ninja directors' room, is the ability to **dynamically change the resolution and bitrate of remote scenes**. This works by means of the [`&remote`](../general-settings/remote.md) control feature, which is preconfigured in the links already, so no director is needed when using versus. This will then also work with non-room links, so long as [`&remote`](../general-settings/remote.md) is included in their URL.
-* I don't intend to add many advanced features to this site.
-* It's designed to be very simple, elegant, and hyper focused on a single use case and user type.
-* E-Sports and one-way ingestion of very high quality video. I'll likely be making more scenario-specific interfaces in the future like this, to make VDO.Ninja easier and less cluttered for common use cases.
-* Versus.cam is built using the VDO.Ninja IFRAME API, which I hope demonstrates the flexibility of it.
-* Versus.cam is only supported by Chrome/Chromium-based browsers; it isn't yet compatible with Firefox/Safari (they lack the features needed for it to operate).
+## Add a player's feed to OBS
 
+1. Find the player's name above their preview. Click **Copy link** under that preview.
+2. In OBS, choose **Sources > + > Browser**, name the source after the player and paste the link into **URL**.
+3. For a full HD scene, set **Width** to **1920** and **Height** to **1080**. Enable **Control audio via OBS** to mix the game sound in OBS. Click **OK** and check the picture and audio meter.
+
+<figure><img src="../.gitbook/assets/esports/versus-room.png" alt="Two sample feeds with Graph and Copy link below each preview and Copy invite link in the room toolbar"><figcaption><p>Copy invite link is for players joining the room. Copy link under Alex's preview gives OBS just Alex's feed.</p></figcaption></figure>
+
+Repeat for each feed you want to control separately. Keep OBS links private. **Open director** lets you manage the same room from VDO.Ninja. A solo link always follows its player. For a feed that changes when you select a different player, use a [switchable team scene](../guides/esports-tournament.md).
+
+## Monitor the match
+
+* **Graph** shows bitrate over time. Orange or red indicates packet loss. If there are several viewers, select one to check its connection. If you see **Waiting for stats**, open the view link in OBS first.
+* Click the bitrate or resolution below a preview to request a change for that output. The sender needs [remote control](../general-settings/remote.md) enabled. The standard **Copy invite link** includes it.
+* **+ Stream** takes a stream ID. For a link ending in `?view=AlexGame`, enter `AlexGame`. The stream and room must use the same password.
+* **Chat** shows or hides text messages for this room.
+
+## Work with multiple rooms
+
+Choose **Multiple rooms**, enter the first room's details and click **Add room**. Use **+ Room** for each additional room. If you used [Tournament setup](https://vdo.ninja/examples/tournament.html), choose **Import tournament setup** and select the file ending in `-private-setup.json` instead.
+
+Select a tab to start monitoring that room. Switching tabs keeps open monitors connected. Use **Rooms** if the tabs don't fit. To disconnect a monitor, select it, click **x** and confirm.
+
+## Optional Game Capture invites
+
+For a player who needs to capture one application's audio, choose **Game Capture** in a manual room. Use **New ID** for each additional player. With an imported roster, choose **Links** beside the player's name.
+
+<figure><img src="../.gitbook/assets/esports/versus-links.png" alt="Alex's Links dialog with browser links, Copy app invite and the separate producer-only Copy OBS link" width="445"><figcaption><p>Send the app invite to the player. Keep the producer's OBS link for your own Browser Source.</p></figcaption></figure>
+
+Choose **Copy app invite** and send the instructions privately. The imported player invite also includes their team chat link. Use **Copy OBS link** for a dedicated Browser Source. These app invites use a separate feed. For director switching in the tournament's game scene, send the browser invite.
+
+[How to use Game Capture](../guides/using-game-capture-with-vdo.ninja.md)
+
+## Earlier versions
 
 {% embed url="https://youtu.be/I12ASNWHPPI" %}
 [https://youtu.be/I12ASNWHPPI](https://youtu.be/I12ASNWHPPI)
 {% endembed %}
 
-## Updates
-
-{% content-ref url="../updates/updates-versus.cam.md" %}
-[updates-versus.cam.md](../updates/updates-versus.cam.md)
-{% endcontent-ref %}
+[Versus.cam updates](../updates/updates-versus.cam.md)

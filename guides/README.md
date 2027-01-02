@@ -25,6 +25,7 @@ Choose the task you want to complete. New to VDO.Ninja? Start with [a phone came
 * [multi-operator-twitch-production.md](multi-operator-twitch-production.md "mention")
 * [capturing-without-browser-sources.md](capturing-without-browser-sources.md "mention")
 * [how-to-send-the-audio-video-output-of-one-obs-to-another-obs-using-vdo.ninja.md](how-to-send-the-audio-video-output-of-one-obs-to-another-obs-using-vdo.ninja.md "mention")
+* [Run an esports tournament in OBS](esports-tournament.md)
 * [low-latency-game-streaming-for-esports-commentary.md](low-latency-game-streaming-for-esports-commentary.md "mention")
 * [Bring RTMP or SRT into OBS with Meshcast](meshcast-rtmp-srt-to-obs.md)
 * [use-vdo.ninja-as-a-webcam-for-google-hangouts-zoom-and-more.md](use-vdo.ninja-as-a-webcam-for-google-hangouts-zoom-and-more.md "mention")

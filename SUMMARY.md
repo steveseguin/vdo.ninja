@@ -119,6 +119,7 @@
   * [Share OBS Virtual Camera and audio](guides/share-obs-virtual-camera-and-audio.md)
   * [Host a guest panel on a Mac with OBS and Meshcast](guides/mac-guest-panel-with-obs-and-meshcast.md)
   * [Multi-operator Twitch production with VDO.Ninja and OBS](guides/multi-operator-twitch-production.md)
+  * [Run an esports tournament in OBS](guides/esports-tournament.md)
   * [Low-latency game streaming for esports commentary](guides/low-latency-game-streaming-for-esports-commentary.md)
   * [Stream Apple Vision Pro POV and an iPhone camera to TikTok with OBS](guides/stream-apple-vision-pro-and-iphone-to-tiktok-with-obs.md)
   * [Active speaker layouts in OBS](guides/active-speaker-layouts-in-obs.md)
